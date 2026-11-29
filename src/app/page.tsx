@@ -1,5 +1,7 @@
 import { HomeContent } from "@/components/landing/home-content";
 import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { HOME_STRUCTURED_DATA } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/",
@@ -9,5 +11,10 @@ export const metadata = publicPageMetadata({
 });
 
 export default function Home() {
-  return <HomeContent />;
+  return (
+    <>
+      <JsonLd data={HOME_STRUCTURED_DATA} />
+      <HomeContent />
+    </>
+  );
 }

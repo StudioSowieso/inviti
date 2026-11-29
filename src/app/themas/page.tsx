@@ -3,6 +3,8 @@ import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PhoneFrame } from "@/components/landing/phone";
 import { FALLBACK_THEMES } from "@/lib/invitation/fallback-themes";
 import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/themas",
@@ -14,6 +16,7 @@ export const metadata = publicPageMetadata({
 export default function ThemasPage() {
   return (
     <MarketingShell>
+      <JsonLd data={breadcrumb("Thema's", "/themas")} />
       <PageIntro eyebrow="Thema's" title="Negen sfeervolle thema's, elk met een eigen openingsanimatie">
         Dit zijn echte voorbeelden. Kies je favoriet en maak hem helemaal van jullie met eigen kleuren en lettertypes.
       </PageIntro>

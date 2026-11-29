@@ -3,6 +3,8 @@ import { LegalList, LegalPage, LegalSection, MailLink } from "@/components/landi
 import { COMPANY } from "@/lib/company";
 import { PRICE_LABEL } from "@/lib/stripe";
 import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/voorwaarden",
@@ -17,6 +19,7 @@ export default function TermsPage() {
       title="Algemene voorwaarden"
       intro="Heldere afspraken over het gebruik van Proost mee: wat je krijgt, hoe je betaalt, wat je rechten zijn en waar onze verantwoordelijkheid ophoudt."
     >
+      <JsonLd data={breadcrumb("Algemene voorwaarden", "/voorwaarden")} />
       <LegalSection title="1. Wie zijn wij">
         <p>
           {COMPANY.tradeName} is een handelsnaam van {COMPANY.legalName}, een {COMPANY.legalForm} (hierna: “wij”,

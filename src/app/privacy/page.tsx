@@ -2,6 +2,8 @@ import { LegalList, LegalPage, LegalSection, MailLink } from "@/components/landi
 import Link from "next/link";
 import { COMPANY } from "@/lib/company";
 import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/privacy",
@@ -16,6 +18,7 @@ export default function PrivacyPage() {
       title="Privacyverklaring"
       intro="Welke gegevens wij van jou en je gasten verwerken, waarom, met wie we ze delen, hoe lang we ze bewaren en wat je zelf kunt regelen."
     >
+      <JsonLd data={breadcrumb("Privacyverklaring", "/privacy")} />
       <LegalSection title="1. Wie is verantwoordelijk">
         <p>
           {COMPANY.legalName} (handelsnaam {COMPANY.tradeName}), {COMPANY.street}, {COMPANY.postalCode} {COMPANY.city},{" "}

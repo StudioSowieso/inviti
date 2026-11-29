@@ -4,6 +4,8 @@ import { CtaBand, PageIntro } from "@/components/landing/bits";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PRICE_LABEL } from "@/lib/stripe";
 import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/prijzen",
@@ -50,6 +52,7 @@ function Check({ light = false }: { light?: boolean }) {
 export default function PrijzenPage() {
   return (
     <MarketingShell>
+      <JsonLd data={breadcrumb("Prijzen", "/prijzen")} />
       <PageIntro eyebrow="Prijzen" title="Begin gratis, betaal pas als je gaat versturen">
         In de gratis testomgeving ontwerp je jullie uitnodiging, bouw je de gastenlijst op en houd je je to-do&apos;s bij. Dat is
         niet de volledige versie: versturen en RSVP&apos;s ontvangen horen daar bij. Pas dan betaal je, eenmalig en zonder abonnement.

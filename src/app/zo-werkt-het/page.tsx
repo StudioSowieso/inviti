@@ -3,6 +3,8 @@ import { FEATURES, STEPS } from "@/components/landing/content";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PRICE_LABEL } from "@/lib/stripe";
 import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/zo-werkt-het",
@@ -14,6 +16,7 @@ export const metadata = publicPageMetadata({
 export default function ZoWerktHetPage() {
   return (
     <MarketingShell>
+      <JsonLd data={breadcrumb("Zo werkt het", "/zo-werkt-het")} />
       <section>
         <div className="mx-auto grid max-w-6xl gap-14 px-6 pt-36 pb-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:px-10 lg:pt-44 lg:pb-40">
           <div className="lg:sticky lg:top-32 lg:self-start">
