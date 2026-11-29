@@ -55,10 +55,10 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
     return (
       <div className="relative overflow-hidden rounded-xl" style={{ background: c.background, color: c.text, containerType: "inline-size", "--inv-fill": c.background } as CSSProperties}>
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
-        <div className="relative" style={{ aspectRatio: "100 / 112" }}>
+        <div className="relative" style={{ aspectRatio: "100 / 118" }}>
           <Poppy className="absolute" style={{ left: "-7cqw", top: "-3cqw", width: "34cqw", color: c.accent, transform: "rotate(8deg)" }} />
           <PoppyStem className="absolute" style={{ left: "58cqw", top: "22cqw", width: "54cqw", color: c.accent }} />
-          <div className="absolute" style={{ left: "11cqw", top: "44cqw" }}>
+          <div className="absolute" style={{ left: "11cqw", top: "60cqw" }}>
             <p className="uppercase" style={{ fontFamily: fontStack(theme.bodyFont), fontSize: "2.8cqw", letterSpacing: "0.2em", lineHeight: 1.5, marginBottom: "5cqw", width: "30cqw" }}>Wij gaan trouwen</p>
             <p className="uppercase" style={nm}>Emma <span style={{ fontSize: "0.5em" }}>&amp;</span></p>
             <p className="uppercase" style={nm}>Mats</p>
