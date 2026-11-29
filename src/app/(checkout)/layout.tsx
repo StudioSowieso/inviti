@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClinkLoader } from "@/components/clink-loader";
 import { Logo } from "@/components/logo";
 import { getUser } from "@/lib/supabase/server";
+
+// Afrekenen hoort niet in zoekmachines.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Kale omgeving voor afrekenen: alleen het logo, zonder menu of bovenbalk, zodat de klant zich op betalen richt. */
 export default async function CheckoutLayout({ children }: { children: React.ReactNode }) {

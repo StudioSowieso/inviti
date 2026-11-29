@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = {
+  robots: { index: false },
   title: "Proost Mee — Binnenkort online",
   description: "Proost Mee: digitale bruiloftsuitnodigingen en RSVP. Binnenkort online.",
 };

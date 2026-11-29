@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckIcon, Sparkle } from "@/components/icons";
 import { PhoneFrame } from "@/components/landing/phone";
 import { ResetClinkLoader } from "@/components/clink-loader";
 import { Logo } from "@/components/logo";
+
+// Inlog- en aanmaakpagina's horen niet in zoekmachines.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const POINTS = ["Een uitnodiging die voelt als jullie", "Gastenlijst en groepen op één plek", "Alle RSVP's in één overzicht"];
 

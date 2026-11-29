@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PRICE_LABEL } from "@/lib/stripe";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -7,6 +8,9 @@ import { getHasPaid } from "@/lib/billing";
 import { TRIAL_BANNER_HEIGHT, TrialBanner } from "@/components/trial-banner";
 import { ClinkLoader } from "@/components/clink-loader";
 import { getUser } from "@/lib/supabase/server";
+
+// De klantomgeving hoort niet in zoekmachines.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
