@@ -121,6 +121,7 @@ export const invitationTheme = defineType({
           { title: "Landgoed (olijfgroen, boogpanelen, rankenkransen, hart met kant)", value: "landgoed" },
           { title: "Lago (bosgroen en crème, dunne hoofdletters, dubbel kader, strepen)", value: "lago" },
           { title: "Klaproos (gedrukt papier met klaprozen en takjes in één lijn, fijne hoofdletters)", value: "klaproos" },
+          { title: "Winter (greige papier, dennentakken in de hoeken, dennenappel, gespatieerde hoofdletters)", value: "winter" },
           { title: "Groots (enorme handschriftnamen, kleine hoofdletters, dunne lijnen, één inktkleur)", value: "groots" },
           { title: "Illustrated (kobaltblauw op boterkleurig papier, getekende glazen en strikken, rivier van wijn)", value: "illustrated" },
         ],

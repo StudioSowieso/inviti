@@ -15,10 +15,11 @@ export type ButtonShape = "pill" | "rounded" | "square";
  * - lago: bosgroen en crème, dunne hoge hoofdletters, sierlijk schrift, dubbel fotokader en een RSVP-blok met strepen
  * - groots: enorme sierlijke handschriftnamen, kleine hoofdletters met veel letterruimte en dunne lijnen in één inktkleur
  * - klaproos: gedrukt papier met klaprozen en takjes in één dunne lijn, fijne hoofdletters voor de namen en veel witruimte
+ * - winter: greige papier met donkergroene dennentakken in de hoeken, een dennenappel, gecentreerde namen in wijd gespatieerde hoofdletters en schuine kleine regels
  * - illustrated: kobaltblauw op boterkleurig papier, dikke retro-letters in kleine letters, getekende glazen, strikken en een rivier van wijn
  * - modern: editorial zwart-wit met greige, extra grote letters, handschrift en witte kaarten
  */
-export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos";
+export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter";
 
 export type ThemeColors = {
   background: string;

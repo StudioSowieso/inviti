@@ -398,6 +398,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "klaproos",
   },
+  {
+    slug: "winter",
+    title: "Winter",
+    description:
+      "Stil en winters: donkergroene dennentakken in de hoeken, een getekende dennenappel en gespatieerde hoofdletters op greige papier.",
+    colors: {
+      background: "#ebe8e2",
+      surface: "#f5f3ef",
+      surfaceAlt: "#ddd9d0",
+      text: "#2b3228",
+      muted: "#666c5c",
+      line: "#cdc8bc",
+      accent: "#3d5a3a",
+      buttonBackground: "#34502f",
+      buttonText: "#f1efe9",
+      footerBackground: "#2d4a2c",
+      footerText: "#eef0e6",
+      envelope: "#b8ac9a",
+      envelopeCard: "#f5f3ef",
+    },
+    headingFont: "Cormorant Garamond",
+    bodyFont: "EB Garamond",
+    scriptFont: "Mrs Saint Delafield",
+    buttonShape: "square",
+    style: "winter",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({
