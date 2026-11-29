@@ -369,7 +369,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
               <Doodle kind="grapes" w="2.4rem" color="currentColor" />
             </div>
             <p className="mt-4 text-[2.5rem] leading-[1.1]" style={script}>
-              {block.closing || "Tot dan"}
+              {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.82rem] tracking-[0.26em] uppercase" style={heading}>
               {names}

@@ -283,7 +283,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <section data-block="footer" className="text-center" style={{ background: col("footerBackground"), color: col("footerText"), ...CONTAINER }}>
           <div style={{ padding: "16cqw 8cqw 28cqw" }}>
-            <p style={{ ...script, fontSize: "11cqw", lineHeight: 1.1 }}>{block.closing || "Tot dan"}</p>
+            <p style={{ ...script, fontSize: "11cqw", lineHeight: 1.1 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
             <p className="uppercase" style={{ ...heading, fontSize: "9cqw", lineHeight: 1.1, marginTop: "5cqw", letterSpacing: "0.04em" }}>
               {names}
             </p>

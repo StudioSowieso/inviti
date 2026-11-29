@@ -272,7 +272,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
           <FirBranch className="absolute" style={{ left: "-10cqw", top: "-4cqw", width: "50cqw", color: line("dark"), transform: "scaleX(-1)" }} />
           <FirBranch className="absolute" style={{ right: "-10cqw", top: "-4cqw", width: "50cqw", color: line("dark") }} />
           <div style={{ padding: "34cqw 8cqw 28cqw" }}>
-            <p style={{ ...script, fontSize: "17cqw", lineHeight: 1 }}>{block.closing || "Tot dan"}</p>
+            <p style={{ ...script, fontSize: "17cqw", lineHeight: 1 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
             <p className="uppercase" style={{ ...heading, fontSize: "5.6cqw", letterSpacing: "0.18em", marginTop: "7cqw" }}>{names}</p>
             {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.8, 0.24), marginTop: "4cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}

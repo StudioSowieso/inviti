@@ -266,7 +266,7 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
           <Sprig className="absolute" style={{ left: "5cqw", top: "14cqw", width: "24cqw", color: line("dark") }} />
           <Sprig className="absolute" style={{ right: "5cqw", top: "14cqw", width: "24cqw", color: line("dark"), transform: "scaleX(-1)" }} />
           <div style={{ padding: "18cqw 8cqw 30cqw" }}>
-            <p style={{ ...script, fontSize: "17cqw", lineHeight: 1 }}>{block.closing || "Tot dan"}</p>
+            <p style={{ ...script, fontSize: "17cqw", lineHeight: 1 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
             <p className="uppercase" style={{ ...heading, fontSize: "6cqw", letterSpacing: "0.08em", marginTop: "7cqw" }}>{names}</p>
             {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.8, 0.24), marginTop: "4cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}

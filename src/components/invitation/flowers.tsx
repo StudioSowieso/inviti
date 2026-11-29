@@ -255,9 +255,11 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
               </p>
               <p>{config.partner2}</p>
             </div>
-            <p className={`mx-auto mt-7 max-w-[13rem] text-[0.5rem] leading-relaxed ${CAPS}`}>
-              Nodigen je uit om hun bruiloft te vieren
-            </p>
+            {!config.kind && (
+              <p className={`mx-auto mt-7 max-w-[13rem] text-[0.5rem] leading-relaxed ${CAPS}`}>
+                Nodigen je uit om hun bruiloft te vieren
+              </p>
+            )}
             {p && (
               <div className="mt-6">
                 <p className={`text-[0.5rem] ${CAPS}`} style={{ color: col("muted") }}>

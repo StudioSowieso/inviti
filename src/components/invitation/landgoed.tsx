@@ -325,7 +325,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
           <div style={{ padding: "14cqw 8cqw 28cqw" }}>
             <div className="relative" style={{ border: `0.6cqw solid ${col("footerText")}`, borderRadius: "7cqw", padding: "3cqw" }}>
               <div style={{ border: `0.35cqw solid color-mix(in srgb, ${col("footerText")} 60%, transparent)`, borderRadius: "5cqw", padding: "13cqw 6cqw" }}>
-                <p style={{ ...script, fontSize: "14cqw", lineHeight: 1.05 }}>{block.closing || "Tot dan"}</p>
+                <p style={{ ...script, fontSize: "14cqw", lineHeight: 1.05 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
                 <Flourish className="mx-auto w-[34cqw]" color={col("footerText")} />
                 <p className="uppercase" style={{ ...heading, fontSize: "5.2cqw", letterSpacing: "0.16em", marginTop: "5cqw", lineHeight: 1.4 }}>
                   {names}

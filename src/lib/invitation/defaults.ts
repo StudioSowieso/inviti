@@ -181,18 +181,12 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 }
 
 /**
- * Maakt van onbekende JSON altijd een geldige configuratie. Ontbrekende of ongeldige velden
- * krijgen de standaardwaarde, zodat oudere uitnodigingen blijven werken als er blokken bijkomen.
+ * Controleert opgeslagen blokken tegen de blokken die bij deze pagina horen (`base`). Onbekende bloktypes
+ * vallen weg, ontbrekende vaste blokken worden aangevuld. Hero staat altijd eerst, footer altijd laatst.
  */
-export function normalizeConfig(raw: unknown, prefill: Prefill = {}): InvitationConfig {
-  const base = defaultConfig(prefill);
-  if (!isRecord(raw)) return base;
-
-  const date = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : base.date;
-  const time = typeof raw.time === "string" && /^\d{2}:\d{2}$/.test(raw.time) ? raw.time : base.time;
-
-  const rawBlocks = Array.isArray(raw.blocks) ? raw.blocks.filter(isRecord) : [];
-  const defaults = new Map(base.blocks.map((b) => [b.type, b] as const));
+export function mergeBlocks(rawList: unknown, base: Block[]): Block[] {
+  const rawBlocks = Array.isArray(rawList) ? rawList.filter(isRecord) : [];
+  const defaults = new Map(base.flatMap((b) => (b.type === "text" ? [] : [[b.type, b] as const])));
   const seen = new Set<string>();
   const ordered: Block[] = [];
 
@@ -212,19 +206,34 @@ export function normalizeConfig(raw: unknown, prefill: Prefill = {}): Invitation
       });
       continue;
     }
-    const def = typeof rb.type === "string" ? defaults.get(rb.type as Block["type"]) : undefined;
+    const def = typeof rb.type === "string" ? defaults.get(rb.type as Exclude<Block["type"], "text">) : undefined;
     if (!def || seen.has(def.type)) continue;
     seen.add(def.type);
     ordered.push(normalizeBlock(def, rb));
   }
-  for (const def of base.blocks) {
+  // Eigen tekstblokken worden nooit aangevuld: wie er een weggooit, krijgt hem niet terug.
+  for (const def of defaults.values()) {
     if (!seen.has(def.type)) ordered.push(normalizeBlock(def, {}));
   }
 
-  // hero altijd eerst, footer altijd laatst
   const hero = ordered.filter((b) => b.type === "hero");
   const footer = ordered.filter((b) => b.type === "footer");
   const middle = ordered.filter((b) => b.type !== "hero" && b.type !== "footer");
+  return [...hero, ...middle, ...footer];
+}
+
+/**
+ * Maakt van onbekende JSON altijd een geldige configuratie. Ontbrekende of ongeldige velden
+ * krijgen de standaardwaarde, zodat oudere uitnodigingen blijven werken als er blokken bijkomen.
+ */
+export function normalizeConfig(raw: unknown, prefill: Prefill = {}): InvitationConfig {
+  const base = defaultConfig(prefill);
+  if (!isRecord(raw)) return base;
+
+  const date = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : base.date;
+  const time = typeof raw.time === "string" && /^\d{2}:\d{2}$/.test(raw.time) ? raw.time : base.time;
+
+  const blocks = mergeBlocks(raw.blocks, base.blocks);
 
   return {
     version: 1,
@@ -235,6 +244,6 @@ export function normalizeConfig(raw: unknown, prefill: Prefill = {}): Invitation
     city: str(raw.city, base.city, 80),
     animation: raw.animation === "none" || raw.animation === "reveal" ? raw.animation : "envelope",
     palette: typeof raw.palette === "string" && /^[a-z0-9-]{1,30}$/.test(raw.palette) ? raw.palette : "standaard",
-    blocks: [...hero, ...middle, ...footer],
+    blocks,
   };
 }

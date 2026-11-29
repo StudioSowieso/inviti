@@ -434,7 +434,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
           <Frame background={col("footerBackground")} textColor={col("footerText")}>
             <LemonSprig className="mx-auto" />
             <p className="mt-3 text-[2.4rem] leading-[1.1]" style={script}>
-              {block.closing || "Tot dan"}
+              {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.78rem] tracking-[0.3em] uppercase">
               {config.partner1} &amp; {config.partner2}

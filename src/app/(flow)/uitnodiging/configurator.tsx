@@ -39,7 +39,8 @@ import { blockKey, normalizeMapsUrl } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
-import { saveInvitation } from "./actions";
+import { saveExtraInvitation, saveInvitation } from "./actions";
+import { EXTRA_PAGES } from "@/lib/invitation/extras";
 import { VariantSwitcher, type VariantItem } from "./variant-switcher";
 import { Logo } from "@/components/logo";
 
@@ -66,6 +67,7 @@ export function Configurator({
   themes,
   initialThemeSlug,
   initialConfig,
+  isNew = false,
 }: {
   invitationId: string;
   initialTab?: Tab;
@@ -73,11 +75,17 @@ export function Configurator({
   themes: InvitationTheme[];
   initialThemeSlug: string;
   initialConfig: InvitationConfig;
+  /** Save the Date of After Wedding die nog niet eerder is opgeslagen. */
+  isNew?: boolean;
 }) {
   const router = useRouter();
+  // Save the Date en After Wedding: alleen blokken. Thema, gegevens en animatie liggen vast.
+  const kind = initialConfig.kind;
+  const pageTitle = kind ? EXTRA_PAGES[kind].title : "Trouwuitnodiging";
+  const [unsaved, setUnsaved] = useState(isNew);
   const [themeSlug, setThemeSlug] = useState(initialThemeSlug);
   const [config, setConfig] = useState(initialConfig);
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const [tab, setTab] = useState<Tab>(kind ? "blokken" : initialTab);
   const [openBlock, setOpenBlock] = useState<string | null>(null);
   const themeGroups = useMemo(() => groupThemes(themes), [themes]);
   // Accordeon: er staat maximaal één themacategorie tegelijk open.
@@ -98,7 +106,9 @@ export function Configurator({
 
   const snapshot = (slug: string, c: InvitationConfig) => JSON.stringify([slug, c]);
   const savedSnapshot = useRef(snapshot(initialThemeSlug, initialConfig));
-  const dirty = snapshot(themeSlug, config) !== savedSnapshot.current;
+  const changed = snapshot(themeSlug, config) !== savedSnapshot.current;
+  // Een nieuwe pagina kun je ook zonder wijzigingen opslaan; de waarschuwing bij weggaan hoort alleen bij wijzigingen.
+  const dirty = unsaved || changed;
 
   const baseTheme = useMemo(() => themes.find((t) => t.slug === themeSlug) ?? themes[0], [themes, themeSlug]);
   const theme = useMemo(() => applyPalette(baseTheme, config.palette), [baseTheme, config.palette]);
@@ -183,6 +193,11 @@ export function Configurator({
     );
   }
 
+  const blockMeta = (type: BlockType) =>
+    kind === "after_wedding" && type === "story"
+      ? { ...BLOCK_META.story, label: "Terugblik", hint: "Een paar woorden over de dag, met een foto" }
+      : BLOCK_META[type];
+
   const activeBlocks = config.blocks.filter((b) => b.enabled);
   const inactiveBlocks = config.blocks.filter((b) => !b.enabled && b.type !== "text");
   const textCount = config.blocks.filter((b) => b.type === "text").length;
@@ -195,13 +210,13 @@ export function Configurator({
   ];
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!changed) return;
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [changed]);
 
   useEffect(() => {
     if (!fullPreview) return;
@@ -263,9 +278,12 @@ export function Configurator({
 
   function save() {
     startTransition(async () => {
-      const res = await saveInvitation(invitationId, themeSlug, config);
+      const res = kind
+        ? await saveExtraInvitation(kind, config.blocks)
+        : await saveInvitation(invitationId, themeSlug, config);
       if (res.ok) {
         savedSnapshot.current = snapshot(themeSlug, config);
+        setUnsaved(false);
         setStatus({ kind: "saved" });
       } else {
         setStatus({ kind: "error", message: res.error });
@@ -282,7 +300,7 @@ export function Configurator({
         if (!res.ok) return setStatus({ kind: "error", message: res.error });
         savedSnapshot.current = snapshot(themeSlug, config);
       }
-      router.push(`/uitnodiging?v=${id}&tab=${tab}`);
+      router.push(`/uitnodiging/trouwuitnodiging?v=${id}&tab=${tab}`);
     });
   }
 
@@ -295,6 +313,7 @@ export function Configurator({
       : dirty
         ? "Niet-opgeslagen wijzigingen"
         : "Alles is opgeslagen";
+  const statusLabel = unsaved && !changed && !pending && status.kind !== "error" ? "Nog niet opgeslagen" : statusText;
 
   const revealText =
     theme.style === "leaf"
@@ -330,23 +349,26 @@ export function Configurator({
       <header className="sticky top-[var(--banner-h,0px)] z-30 border-b border-line bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link
-            href="/dashboard"
+            href="/uitnodiging"
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper py-2 pr-4 pl-2.5 text-sm font-medium hover:bg-sage/60"
           >
             <ChevronLeftIcon width={18} height={18} />
-            <span className="hidden sm:inline">Dashboard</span>
+            <span className="hidden sm:inline">Overzicht</span>
             <span className="sm:hidden">Terug</span>
           </Link>
           <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-1">
             <Logo className="hidden w-28 text-ink sm:block" />
             <span className="hidden h-5 w-px bg-line sm:block" />
-            <h1 className="truncate font-serif text-xl font-medium">Uitnodiging maken</h1>
+            <h1 className="truncate font-serif text-xl font-medium">
+              {pageTitle}
+              <span className="hidden sm:inline"> maken</span>
+            </h1>
           </div>
           <p
             role="status"
             className={`hidden min-w-0 truncate text-sm md:block ${status.kind === "error" ? "text-[#7a3f2c]" : dirty ? "text-clay" : "text-muted"}`}
           >
-            {statusText}
+            {statusLabel}
           </p>
           <button
             type="button"
@@ -361,31 +383,39 @@ export function Configurator({
       </header>
 
       <main className="mx-auto w-full max-w-[90rem] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
-        {/* Tabbalk */}
-        <div className="rounded-full bg-sage/70 p-1.5">
-          <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Onderdelen van de uitnodiging">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => {
-                  setTab(t.id);
-                  setMobileView("edit");
-                }}
-                className={`flex min-w-fit flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition ${
-                  tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
-                }`}
-              >
-                {t.label}
-                {t.badge !== undefined && (
-                  <span className="rounded-full bg-forest px-1.5 text-xs leading-5 text-paper">{t.badge}</span>
-                )}
-              </button>
-            ))}
+        {kind ? (
+          <p className="rounded-2xl bg-sage/70 px-5 py-3.5 text-sm leading-relaxed text-forest">
+            Thema, kleuren, namen, datum en plaats komen uit jullie trouwuitnodiging en er is geen openingsanimatie.{" "}
+            <Link href="/uitnodiging/trouwuitnodiging?tab=details" className="font-semibold underline underline-offset-4">
+              Aanpassen in de trouwuitnodiging
+            </Link>
+          </p>
+        ) : (
+          <div className="rounded-full bg-sage/70 p-1.5">
+            <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Onderdelen van de uitnodiging">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => {
+                    setTab(t.id);
+                    setMobileView("edit");
+                  }}
+                  className={`flex min-w-fit flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition ${
+                    tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {t.label}
+                  {t.badge !== undefined && (
+                    <span className="rounded-full bg-forest px-1.5 text-xs leading-5 text-paper">{t.badge}</span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Mobiel: wisselen tussen bewerken en voorbeeld */}
         <div className="mt-4 flex rounded-full border border-line bg-paper p-1 text-sm lg:hidden" role="tablist">
@@ -409,12 +439,16 @@ export function Configurator({
           {/* ---------- Instellingen ---------- */}
           <div className={`card min-w-0 p-5 sm:p-8 ${mobileView === "preview" ? "hidden lg:block" : ""}`}>
             <div className="flex items-start gap-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush font-serif text-lg font-semibold text-clay">
-                {stepNumber}
-              </span>
+              {!kind && (
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush font-serif text-lg font-semibold text-clay">
+                  {stepNumber}
+                </span>
+              )}
               <div>
                 <h2 className="font-serif text-3xl leading-tight font-medium">{sectionTitle[tab].title}</h2>
-                <p className="mt-1 text-sm text-muted">{sectionTitle[tab].text}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {kind ? `Bepaal welke onderdelen er op jullie ${pageTitle} staan en in welke volgorde.` : sectionTitle[tab].text}
+                </p>
               </div>
             </div>
 
@@ -543,7 +577,7 @@ export function Configurator({
 
               {tab === "blokken" && (
                 <div className="space-y-8">
-                  <VariantSwitcher variants={variants} activeId={invitationId} onOpen={openVariant} />
+                  {!kind && <VariantSwitcher variants={variants} activeId={invitationId} onOpen={openVariant} />}
                   <div>
                     <p className="eyebrow text-clay">Actieve blokken ({activeBlocks.length})</p>
                     <ul className="mt-3 space-y-2.5">
@@ -551,7 +585,7 @@ export function Configurator({
                         const key = blockKey(b);
                         const fixed = FIXED.includes(b.type);
                         const open = openBlock === key;
-                        const meta = BLOCK_META[b.type];
+                        const meta = blockMeta(b.type);
                         const isText = b.type === "text";
                         const movable = activeBlocks.filter((x) => !FIXED.includes(x.type));
                         const idx = movable.findIndex((x) => blockKey(x) === key);
@@ -656,7 +690,7 @@ export function Configurator({
                           </li>
                         )}
                         {inactiveBlocks.map((b) => {
-                          const meta = BLOCK_META[b.type];
+                          const meta = blockMeta(b.type);
                           const key = blockKey(b);
                           return (
                             <li key={key}>
@@ -687,24 +721,26 @@ export function Configurator({
               )}
             </div>
 
-            <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
-              <button
-                type="button"
-                disabled={stepNumber === 1}
-                onClick={() => setTab(TABS[stepNumber - 2].id)}
-                className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-medium transition hover:bg-cream disabled:opacity-40"
-              >
-                Vorige
-              </button>
-              <button
-                type="button"
-                disabled={stepNumber === TABS.length}
-                onClick={() => setTab(TABS[stepNumber].id)}
-                className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
-              >
-                Volgende
-              </button>
-            </div>
+            {!kind && (
+              <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
+                <button
+                  type="button"
+                  disabled={stepNumber === 1}
+                  onClick={() => setTab(TABS[stepNumber - 2].id)}
+                  className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-medium transition hover:bg-cream disabled:opacity-40"
+                >
+                  Vorige
+                </button>
+                <button
+                  type="button"
+                  disabled={stepNumber === TABS.length}
+                  onClick={() => setTab(TABS[stepNumber].id)}
+                  className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
+                >
+                  Volgende
+                </button>
+              </div>
+            )}
           </div>
 
           {/* ---------- Live voorbeeld ---------- */}
@@ -713,9 +749,11 @@ export function Configurator({
               <div className="flex items-center justify-between border-b border-line px-5 py-3">
                 <p className="eyebrow text-clay">Live voorbeeld{activeVariant ? ` · ${activeVariant.name}` : ""}</p>
                 <div className="flex items-center gap-0.5">
-                  <ToolButton label="Animatie opnieuw afspelen" disabled={config.animation === "none"} onClick={replay}>
-                    <RefreshIcon width={17} height={17} />
-                  </ToolButton>
+                  {!kind && (
+                    <ToolButton label="Animatie opnieuw afspelen" disabled={config.animation === "none"} onClick={replay}>
+                      <RefreshIcon width={17} height={17} />
+                    </ToolButton>
+                  )}
                   <ToolButton label="Volledig voorbeeld" onClick={() => setFullPreview(true)}>
                     <ExpandIcon width={17} height={17} />
                   </ToolButton>
@@ -751,7 +789,7 @@ export function Configurator({
           className="fixed inset-0 z-50 grid place-items-center bg-ink/70 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Volledig voorbeeld van de uitnodiging"
+          aria-label={`Volledig voorbeeld: ${pageTitle}`}
         >
           <button
             type="button"

@@ -351,7 +351,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
           >
             <Bow size={36} className="mx-auto" />
             <p className="mt-4 text-[2.6rem] leading-[1.1]" style={script}>
-              {block.closing || "Tot dan"}
+              {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.8rem] tracking-[0.3em]">{names}</p>
             {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}

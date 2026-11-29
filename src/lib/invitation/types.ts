@@ -123,7 +123,12 @@ export type BlockType = Block["type"];
  */
 export type InvitationAnimation = "envelope" | "reveal" | "none";
 
+/** De twee extra pagina's naast de trouwuitnodiging. */
+export type ExtraKind = "save_the_date" | "after_wedding";
+
 export type InvitationConfig = {
+  /** Alleen gezet bij een Save the Date of After Wedding; zonder dit veld is het de trouwuitnodiging. */
+  kind?: ExtraKind;
   version: 1;
   partner1: string;
   partner2: string;

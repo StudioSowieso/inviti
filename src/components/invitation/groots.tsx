@@ -259,7 +259,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
       return (
         <section data-block="footer" className="relative overflow-hidden text-center" style={{ background: col("footerBackground"), color: col("footerText"), ...CONTAINER }}>
           <div style={{ padding: "16cqw 8cqw 30cqw" }}>
-            <p style={{ ...heading, fontSize: "12cqw", lineHeight: 1.05 }}>{block.closing || "Tot dan"}</p>
+            <p style={{ ...heading, fontSize: "12cqw", lineHeight: 1.05 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
             <p style={{ ...caps(3.8, 0.26), marginTop: "7cqw" }}>{names}</p>
             {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.8, 0.24), marginTop: "4cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}

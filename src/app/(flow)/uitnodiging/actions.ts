@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizeConfig } from "@/lib/invitation/defaults";
+import { isExtraKind, normalizeExtraBlocks } from "@/lib/invitation/extras";
 import { validPalette } from "@/lib/invitation/palettes";
 import { getThemes } from "@/lib/invitation/themes";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +19,7 @@ export async function createInvitation(formData: FormData) {
   const slug = String(formData.get("theme") ?? "");
   const { themes } = await getThemes();
   const chosen = themes.find((t) => t.slug === slug);
-  if (!chosen) redirect("/uitnodiging");
+  if (!chosen) redirect("/uitnodiging/trouwuitnodiging");
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -44,8 +45,8 @@ export async function createInvitation(formData: FormData) {
     if (error) console.error("[createInvitation]", error);
   }
 
-  revalidatePath("/uitnodiging");
-  redirect("/uitnodiging");
+  revalidatePath("/uitnodiging", "layout");
+  redirect("/uitnodiging/trouwuitnodiging");
 }
 
 export type SaveResult = { ok: true; savedAt: string } | { ok: false; error: string };
@@ -100,7 +101,7 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
       .eq("id", o.id as string);
   }
 
-  revalidatePath("/uitnodiging");
+  revalidatePath("/uitnodiging", "layout");
   return { ok: true, savedAt: data.updated_at as string };
 }
 
@@ -121,7 +122,7 @@ async function currentUser() {
 }
 
 function revalidateVariants() {
-  revalidatePath("/uitnodiging");
+  revalidatePath("/uitnodiging", "layout");
   revalidatePath("/gasten");
   revalidatePath("/versturen");
 }
@@ -202,4 +203,37 @@ export async function deleteVariant(id: string): Promise<VariantResult> {
   await supabase.from("guest_groups").delete().eq("id", inv.group_id);
   revalidateVariants();
   return { ok: true };
+}
+
+// ---------- Save the Date en After Wedding ----------
+
+/** Bewaart de blokken van een Save the Date of After Wedding. Al het andere komt uit de trouwuitnodiging. */
+export async function saveExtraInvitation(kind: string, rawBlocks: unknown): Promise<SaveResult> {
+  const { supabase, user } = await currentUser();
+  if (!user) return { ok: false, error: "Je bent uitgelogd. Log opnieuw in om op te slaan." };
+  if (!isExtraKind(kind)) return { ok: false, error: "Deze pagina bestaat niet." };
+
+  const { data: main } = await supabase
+    .from("invitations")
+    .select("config")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (!main) return { ok: false, error: "Maak eerst jullie trouwuitnodiging." };
+
+  const blocks = normalizeExtraBlocks(kind, rawBlocks, normalizeConfig(main.config));
+  const { data, error } = await supabase
+    .from("extra_invitations")
+    .upsert({ owner_id: user.id, kind, config: { version: 1, blocks } }, { onConflict: "owner_id,kind" })
+    .select("updated_at")
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error("[saveExtraInvitation]", error);
+    if (error) await logError("saveExtraInvitation", error.message, { detail: { code: error.code, kind } });
+    return { ok: false, error: "Opslaan is niet gelukt. Probeer het opnieuw." };
+  }
+
+  revalidatePath("/uitnodiging", "layout");
+  return { ok: true, savedAt: data.updated_at as string };
 }

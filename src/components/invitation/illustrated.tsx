@@ -315,7 +315,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
           <div style={{ padding: "16cqw 8cqw 30cqw" }}>
             <Bow className="inv-sway mx-auto" style={{ width: "24cqw", color: col("footerText") }} />
             <p className="lowercase" style={{ ...heading, fontSize: "15cqw", lineHeight: 1.02, marginTop: "8cqw" }}>
-              {block.closing || "Tot dan"}
+              {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="lowercase" style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1.1, marginTop: "5cqw", opacity: 0.9 }}>
               {names}

@@ -200,7 +200,7 @@ export function SendView({
       {!hasInvitation && (
         <p className="rounded-xl bg-blush px-4 py-3 text-sm text-[#7a3f2c]">
           Je hebt nog geen uitnodiging gemaakt, dus de links tonen nog niets.{" "}
-          <Link href="/uitnodiging" className="font-semibold underline underline-offset-4">
+          <Link href="/uitnodiging/trouwuitnodiging" className="font-semibold underline underline-offset-4">
             Maak eerst je uitnodiging
           </Link>
           .

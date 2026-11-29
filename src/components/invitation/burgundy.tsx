@@ -160,9 +160,11 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
                 </p>
                 {config.city && <p className="text-right font-bold tracking-[0.06em] uppercase">{config.city}</p>}
               </div>
-              <p className="text-center" style={{ ...script, color: col("text"), fontSize: "10cqw", lineHeight: 1, marginTop: "9cqw" }}>
-                graag tot dan
-              </p>
+              {config.kind !== "after_wedding" && (
+                <p className="text-center" style={{ ...script, color: col("text"), fontSize: "10cqw", lineHeight: 1, marginTop: "9cqw" }}>
+                  graag tot dan
+                </p>
+              )}
             </div>
           </div>
         </section>
@@ -259,7 +261,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
           style={{ background: col("footerBackground"), color: col("footerText") }}
         >
           <p className="text-[2.4rem] leading-[1.1]" style={script}>
-            {block.closing || "Tot dan"}
+            {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
           </p>
           <p className="mt-3 text-[1.5rem] leading-tight uppercase" style={heading}>
             {names}

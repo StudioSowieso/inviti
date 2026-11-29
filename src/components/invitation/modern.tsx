@@ -422,7 +422,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           style={{ background: col("footerBackground"), color: col("footerText") }}
         >
           <p className="text-[2.4rem] leading-[1.2]" style={script}>
-            {block.closing || "Tot dan"}
+            {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
           </p>
           <p className="mt-3 text-[1.35rem] tracking-[0.06em]" style={heading}>
             {names}

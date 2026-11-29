@@ -6,10 +6,10 @@ import { normalizeConfig } from "@/lib/invitation/defaults";
 import { getThemes, pickTheme } from "@/lib/invitation/themes";
 import { ensureVariants } from "@/lib/invitation/variants";
 import { createClient, getUser } from "@/lib/supabase/server";
-import { createInvitation } from "./actions";
-import { Configurator } from "./configurator";
+import { createInvitation } from "../actions";
+import { Configurator } from "../configurator";
 
-export const metadata: Metadata = { title: "Uitnodiging — Proost Mee" };
+export const metadata: Metadata = { title: "Trouwuitnodiging — Proost Mee" };
 
 export default async function InvitationPage({ searchParams }: { searchParams: Promise<{ v?: string; tab?: string }> }) {
   const { v, tab } = await searchParams;
@@ -21,7 +21,7 @@ export default async function InvitationPage({ searchParams }: { searchParams: P
   if (!invitation) {
     return (
       <div data-themes-source={source} data-themes-reason={reason}>
-        <FlowHeader title="Uitnodiging maken" />
+        <FlowHeader title="Trouwuitnodiging maken" backHref="/uitnodiging" backLabel="Overzicht" />
         <section className="mx-auto w-full max-w-[90rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
           <p className="eyebrow flex items-center gap-2 text-clay">
             Stap 1 <Sparkle width={9} height={9} />

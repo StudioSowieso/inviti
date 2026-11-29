@@ -189,9 +189,14 @@ export function InvitationView({
         .filter((b) => b.enabled && (b.type === "text" || CHAPTER_LABEL[b.type]))
         .map((b) => ({
           key: blockKey(b),
-          label: b.type === "text" ? b.title.trim() || "Tekst" : (CHAPTER_LABEL[b.type] as string),
+          label:
+            b.type === "text"
+              ? b.title.trim() || "Tekst"
+              : b.type === "story" && config.kind === "after_wedding"
+                ? "Terugblik"
+                : (CHAPTER_LABEL[b.type] as string),
         })),
-    [config.blocks],
+    [config.blocks, config.kind],
   );
   const [active, setActive] = useState<string>("hero");
   const [navOpen, setNavOpen] = useState(false);
@@ -564,7 +569,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M12 4v16m0-16-4 4m4-4 4 4m-4 12-4-4m4 4 4-4" />
             </svg>
-            Scroll om onze uitnodiging te bekijken
+            {config.kind ? "Scroll om verder te lezen" : "Scroll om onze uitnodiging te bekijken"}
           </p>
         </Section>
       );
