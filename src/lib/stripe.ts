@@ -45,6 +45,8 @@ export type StripeSession = {
   client_reference_id: string | null;
   payment_intent: string | null;
   livemode: boolean;
+  /** Aanmaaktijd in seconden sinds 1970. */
+  created?: number;
 };
 
 async function stripe<T>(path: string, init?: { method?: string; body?: URLSearchParams }): Promise<T> {

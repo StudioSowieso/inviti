@@ -191,8 +191,8 @@ export default function PrivacyPage() {
         <p>
           <strong>Statistieken, alleen met jouw toestemming.</strong> Pas als je op Accepteren klikt, laden we Google Tag
           Manager en daarmee Google Analytics. Weiger je of kies je niets, dan laden we die niet. We meten alleen op onze
-          openbare pagina&apos;s en op de pagina&apos;s om in te loggen en een account aan te maken, niet op
-          uitnodigingen van gasten of in je account.
+          openbare pagina&apos;s, op de pagina&apos;s om in te loggen en een account aan te maken en op de korte
+          bedankpagina na een betaling, niet op uitnodigingen van gasten of in je account.
         </p>
         <LegalList>
           <li>
@@ -203,6 +203,11 @@ export default function PrivacyPage() {
             We verwerken hiermee onder meer een uniek cookienummer, de bekeken pagina&apos;s en tijdstippen, de pagina
             waar je vandaan komt, gegevens over je apparaat en browser en je geschatte locatie. Je IP-adres wordt naar
             Google gestuurd om de verbinding te maken.
+          </li>
+          <li>
+            Koop je de volledige versie, dan melden we op de bedankpagina ook de aankoop aan Google Analytics: het
+            bedrag, de munt, wat je kocht en het betaalnummer van Stripe. Je naam, e-mailadres en gastgegevens sturen
+            we niet mee. Om de aankoop niet twee keer te melden, bewaart je browser dat betaalnummer.
           </li>
           <li>
             We gebruiken geen advertentiecookies. Toestemming voor advertentieopslag en gepersonaliseerde advertenties

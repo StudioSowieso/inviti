@@ -21,6 +21,12 @@ import {
  */
 const MEASURED_PATHS = ["/", "/zo-werkt-het", "/themas", "/prijzen", "/voorwaarden", "/privacy", "/inloggen", "/account-aanmaken"];
 
+/**
+ * De bedankpagina na een betaling laadt Google Tag Manager zelf, alleen met toestemming, om de aankoop te melden
+ * (zie purchase-tracking.tsx). Daar tonen we geen banner en herladen we niet.
+ */
+const SELF_MANAGED_PATHS = ["/bedankt"];
+
 const gtmIsLoaded = () => "google_tag_manager" in window || document.getElementById("gtm-js") !== null;
 
 /** Stopt de metingen: toestemming intrekken, cookies wissen en herladen zodat Google Tag Manager echt weg is. */
@@ -32,7 +38,9 @@ function stopAnalytics() {
 }
 
 export function CookieConsent() {
-  const measured = MEASURED_PATHS.includes(usePathname());
+  const pathname = usePathname();
+  const measured = MEASURED_PATHS.includes(pathname);
+  const selfManaged = SELF_MANAGED_PATHS.includes(pathname);
   // undefined = nog niet uitgelezen (op de server en bij de eerste weergave), null = nog geen keuze gemaakt.
   const [choice, setChoice] = useState<ConsentChoice | null | undefined>(undefined);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -73,8 +81,8 @@ export function CookieConsent() {
   // Een geladen script blijft actief als je binnen de site doorklikt. Gaat iemand van een openbare pagina naar een
   // niet-gemeten pagina, dan laden we die opnieuw, zonder Google Tag Manager.
   useEffect(() => {
-    if (!measured && gtmIsLoaded()) window.location.reload();
-  }, [measured]);
+    if (!measured && !selfManaged && gtmIsLoaded()) window.location.reload();
+  }, [measured, selfManaged]);
 
   const choose = useCallback((next: ConsentChoice) => {
     writeConsent(next);
