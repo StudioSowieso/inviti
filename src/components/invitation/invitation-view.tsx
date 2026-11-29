@@ -110,6 +110,8 @@ export type InvitationViewProps = {
   onStageChange?: (stage: Stage) => void;
   /** Scrollt naar dit blok (bijvoorbeeld het blok dat je net bewerkt). */
   focusBlock?: string | null;
+  /** Alleen op de gastpagina: wordt aangeroepen als een gast op de RSVP-knop tikt. */
+  onRsvp?: () => void;
   className?: string;
 };
 
@@ -121,6 +123,7 @@ export function InvitationView({
   playKey = 0,
   onStageChange,
   focusBlock = null,
+  onRsvp,
   className = "",
 }: InvitationViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -335,7 +338,14 @@ export function InvitationView({
     >
       <link rel="stylesheet" href={fontsHref} precedence="inviti-fonts" />
 
-      <div ref={scrollRef} className="relative h-full overflow-y-auto overscroll-contain">
+      {/* Elk thema tekent zijn eigen RSVP-knop; we vangen de klik hier op één plek op. */}
+      <div
+        ref={scrollRef}
+        onClick={(e) => {
+          if (onRsvp && (e.target as Element).closest('[data-block="rsvp"] button')) onRsvp();
+        }}
+        className="relative h-full overflow-y-auto overscroll-contain"
+      >
         <div className="relative flow-root">
           {sweet && <div aria-hidden="true" className="absolute inset-0" style={SWEET_STRIPES} />}
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}

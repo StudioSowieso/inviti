@@ -12,7 +12,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
-import { firstName, greeting, coupleInitials } from "@/lib/format";
+import { firstName, greeting, coupleInitials, formatResponded } from "@/lib/format";
 import { getHasPaid } from "@/lib/billing";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { syncSystemTodos } from "@/lib/system-todos";
@@ -31,7 +31,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const [{ data: profile }, { data: guests }, { data: todos }, { data: invs }, { data: groups }, { themes }] = await Promise.all([
     supabase.from("profiles").select("full_name, partner_name").eq("id", user!.id).maybeSingle(),
-    supabase.from("guests").select("rsvp_status"),
+    supabase
+      .from("guests")
+      .select("id, first_name, last_name, plus_one_name, dietary, rsvp_status, rsvp_response, rsvp_responded_at, rsvp_plus_one"),
     supabase
       .from("todos")
       .select("id, title, due_date, done")
@@ -57,6 +59,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const yes = list.filter((g) => g.rsvp_status === "attending").length;
   const no = list.filter((g) => g.rsvp_status === "declined").length;
   const pending = total - yes - no;
+  // Introducées die zich via het formulier hebben aangemeld, bij gasten die komen.
+  const extra = list.filter((g) => g.rsvp_status === "attending" && g.rsvp_plus_one && g.plus_one_name).length;
+  const replies = list
+    .filter((g) => g.rsvp_response && g.rsvp_responded_at)
+    .sort((a, b) => Date.parse(b.rsvp_responded_at as string) - Date.parse(a.rsvp_responded_at as string))
+    .slice(0, 5);
 
   const todoList = todos ?? [];
   const todoTotal = todoList.length;
@@ -179,6 +187,50 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </ul>
               </div>
             </div>
+          </section>
+
+          {/* Reacties die gasten zelf via hun uitnodiging hebben gestuurd */}
+          <section aria-labelledby="reacties" className="card self-start p-5 sm:p-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="reacties" className="font-serif text-2xl font-medium">Laatste reacties</h2>
+              <Link href="/gasten" className="text-sm font-medium text-forest underline-offset-4 hover:underline">
+                Gastenlijst
+              </Link>
+            </div>
+            {yes > 0 && (
+              <p className="mt-1 text-sm text-muted">
+                Verwacht: {yes + extra} {yes + extra === 1 ? "persoon" : "personen"}
+                {extra > 0 ? ` (waarvan ${extra} introducée${extra === 1 ? "" : "s"})` : ""}
+              </p>
+            )}
+            {replies.length === 0 ? (
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                Nog geen reacties. Zodra een gast via de uitnodiging reageert, zie je het hier.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-line">
+                {replies.map((g) => {
+                  const coming = g.rsvp_response === "attending";
+                  return (
+                    <li key={g.id} className="flex items-start justify-between gap-3 py-3">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{`${g.first_name} ${g.last_name ?? ""}`.trim()}</span>
+                        <span className="block text-xs text-muted">{formatResponded(g.rsvp_responded_at as string)}</span>
+                        {coming && g.plus_one_name && g.rsvp_plus_one !== null && (
+                          <span className="block text-xs text-muted">
+                            {g.plus_one_name} {g.rsvp_plus_one ? "komt mee" : "komt niet mee"}
+                          </span>
+                        )}
+                        {coming && g.dietary && <span className="block text-xs break-words text-muted">Dieetwens: {g.dietary}</span>}
+                      </span>
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${coming ? "bg-sage text-forest" : "bg-blush text-clay"}`}>
+                        {coming ? "Aangemeld" : "Afgemeld"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
 
           {/* Snel starten */}

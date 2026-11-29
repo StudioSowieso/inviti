@@ -19,6 +19,8 @@ export type Guest = {
   /** Wat de gast zelf via het RSVP-formulier heeft ingevuld (null = nog niet gereageerd). */
   response: "attending" | "declined" | null;
   respondedAt: string | null;
+  /** Komt de genodigde (+1) mee volgens het formulier? null = onbekend. */
+  plusOneComing: boolean | null;
   group: string | null;
 };
 
@@ -217,15 +219,20 @@ const BADGE: Record<RsvpStatus, string> = {
 
 const STATUSES: RsvpStatus[] = ["attending", "pending", "declined"];
 
+function plusOneNote(g: Guest) {
+  if (!g.plusOne || g.plusOneComing === null) return "";
+  return g.plusOneComing ? "komt mee" : "komt niet mee";
+}
+
 function fullName(g: Guest) {
   return `${g.firstName} ${g.lastName}`.trim();
 }
 
 function exportCsv(guests: Guest[]) {
-  const header = ["Voornaam", "Achternaam", "E-mailadres", "Telefoonnummer", "Introducée", "Groep", "Dieetwensen", "Status"];
+  const header = ["Voornaam", "Achternaam", "E-mailadres", "Telefoonnummer", "Introducée", "Groep", "Dieetwensen", "Status", "Introducée volgens RSVP", "Gereageerd op"];
   const esc = (v: string | null) => `"${(v ?? "").replace(/"/g, '""')}"`;
   const lines = guests.map((g) =>
-    [g.firstName, g.lastName, g.email, g.phone, g.plusOne, g.group, g.dietary, RSVP_LABEL[g.status]]
+    [g.firstName, g.lastName, g.email, g.phone, g.plusOne, g.group, g.dietary, RSVP_LABEL[g.status], plusOneNote(g), g.respondedAt]
       .map(esc)
       .join(";"),
   );
@@ -382,7 +389,9 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{fullName(g)}</span>
-                    <span className="block truncate text-sm text-muted">{g.plusOne ? `+ ${g.plusOne}` : "Zonder introducée"}</span>
+                    <span className="block truncate text-sm text-muted">
+                      {g.plusOne ? `+ ${g.plusOne}${plusOneNote(g) ? ` (${plusOneNote(g)})` : ""}` : "Zonder introducée"}
+                    </span>
                   </span>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${BADGE[g.status]}`}>
                     {RSVP_LABEL[g.status]}
@@ -416,6 +425,7 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
                           Via RSVP-formulier: {g.response === "attending" ? "aangemeld" : "afgemeld"}
                         </span>
                         {g.respondedAt ? ` op ${g.respondedAt}` : ""}
+                        {plusOneNote(g) ? ` · ${g.plusOne} ${plusOneNote(g)}` : ""}
                         {g.status !== g.response && (
                           <span className="text-clay"> · status is handmatig aangepast naar {RSVP_LABEL[g.status].toLowerCase()}</span>
                         )}

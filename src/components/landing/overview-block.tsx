@@ -40,7 +40,7 @@ export function OverviewBlock() {
         </h2>
         <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-forest">
           In jullie gastenlijst zien jullie per gast de contactgegevens, +1, dieetwensen, groep en RSVP. Jullie zetten
-          zelf wie aanwezig is of zich afmeldt; het overzicht telt direct mee.
+          Reageert een gast op de uitnodiging, dan staat het antwoord er direct bij. Zelf aanpassen kan ook.
         </p>
 
         <div className="mt-14 grid items-start gap-6 text-left md:grid-cols-3">

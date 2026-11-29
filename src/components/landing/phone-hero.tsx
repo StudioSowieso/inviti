@@ -178,12 +178,12 @@ export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: strin
 
       <div className="relative mx-auto max-w-5xl">
         <h1 className="mx-auto mt-5 max-w-3xl font-serif text-[clamp(2.25rem,5.6vw,4.25rem)] leading-[1.05] font-medium tracking-tight text-balance text-forest">
-          Digitale uitnodiging voor jullie <span className="italic">bruiloft</span>
+          Digitale uitnodiging voor jullie <span className="italic">bruiloft</span>, met RSVP
         </h1>
 
         <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink/70">
-          Maak jullie online trouwuitnodiging, verstuur hem via WhatsApp, e-mail of een link per groep en houd per gast
-          de RSVP bij. Gastenlijst en dieetwensen staan op dezelfde plek.
+          Maak jullie online trouwuitnodiging en verstuur hem via WhatsApp, e-mail of een link per groep. Gasten reageren
+          op de uitnodiging zelf; jullie zien wie er komt, met +1 en dieetwensen.
         </p>
 
         {/* Notitie rechts van de kop (alleen in de klassieke uitvoering) */}

@@ -20,7 +20,7 @@ export function HomeContent() {
           Een uitnodiging die voelt als het begin van het feest. Mooi om te ontvangen, makkelijk om te beheren.
         </p>
         <p data-reveal className="mx-auto mt-10 max-w-lg leading-relaxed text-ink/70">
-          Proost Mee is een online dienst voor digitale bruiloftsuitnodigingen met een gastenlijst en RSVP-overzicht.
+          Proost Mee is een online dienst voor digitale bruiloftsuitnodigingen met online RSVP en een gastenlijst.
           Adressen, reacties en dieetwensen bijhouden is veel werk. Bij ons staat alles in jullie eigen dashboard.
         </p>
       </section>

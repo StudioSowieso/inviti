@@ -5,8 +5,7 @@ import { PhoneFrame } from "@/components/landing/phone";
 import { PRICE_LABEL } from "@/lib/stripe";
 
 // De tekstblokken van de homepage, opgebouwd volgens het SEO/GEO-plan: elke kop krijgt meteen een
-// direct antwoord. Zet hier alleen beloften neer die de app vandaag echt waarmaakt. Gasten kunnen
-// nog niet zelf online reageren; zolang dat zo is, houdt het bruidspaar de RSVP per gast bij.
+// direct antwoord. Zet hier alleen beloften neer die de app vandaag echt waarmaakt.
 
 const H2 = "font-serif text-4xl leading-[1.06] font-medium sm:text-5xl";
 const LEAD = "mt-6 leading-relaxed text-ink/75";
@@ -84,8 +83,8 @@ const STEPS = [
     text: "Voeg gasten toe of importeer ze uit een spreadsheet (CSV-bestand). Per gast bewaren jullie de contactgegevens, +1, dieetwensen en de groep.",
   },
   {
-    title: "3. Verstuur en houd de RSVP's bij",
-    text: "Jullie versturen de huwelijksuitnodiging zelf: via WhatsApp, e-mail of een link per groep. Daarna zetten jullie per gast op aanwezig, afgemeld of geen reactie.",
+    title: "3. Verstuur en ontvang de RSVP's",
+    text: "Jullie versturen de huwelijksuitnodiging zelf: via WhatsApp, e-mail of een link per groep. Gasten tikken op de RSVP-knop en hun antwoord komt in jullie gastenlijst.",
   },
 ];
 
@@ -97,8 +96,8 @@ export function StepsSection() {
           In drie stappen van uitnodiging naar RSVP
         </h2>
         <p className={`max-w-2xl ${LEAD}`}>
-          Jullie maken de online trouwuitnodiging, zetten de gastenlijst klaar en versturen de uitnodiging zelf. Wie er
-          komt, houden jullie bij in dezelfde lijst.
+          Jullie maken de online trouwuitnodiging, zetten de gastenlijst klaar en versturen de uitnodiging zelf. De reacties
+          van gasten komen in dezelfde lijst binnen.
         </p>
         <ol className="mt-12 grid gap-5 md:grid-cols-3">
           {STEPS.map((s) => (
@@ -128,7 +127,7 @@ const COMPARISON: [string, string, string][] = [
   ],
   [
     "Reacties bijhouden",
-    "Per gast in jullie gastenlijst, naast +1 en dieetwensen.",
+    "Gasten reageren op de uitnodiging. Het antwoord staat in jullie gastenlijst, met +1 en dieetwens.",
     "Zelf op een lijst, tenzij jullie daar iets anders voor regelen.",
   ],
   ["Bewaren", "Een link: handig, maar niet tastbaar.", "Een blijvend aandenken, voor op de koelkast of in een plakboek."],
@@ -194,6 +193,7 @@ const PLANS = [
       "Alles uit de gratis versie",
       "Persoonlijke uitnodiging naar al jullie gasten sturen",
       "Versturen via WhatsApp, e-mail of een link per groep",
+      "Gasten reageren online en jullie zien wie er komt",
     ],
   },
 ];
@@ -241,7 +241,11 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Hebben gasten een app of account nodig?",
-    a: "Nee. Gasten tikken op de link en de uitnodiging opent in de browser van hun telefoon of computer.",
+    a: "Nee. Gasten tikken op de link en de uitnodiging opent in de browser van hun telefoon of computer. Daar reageren ze ook, zonder in te loggen.",
+  },
+  {
+    q: "Hoe reageren gasten op de uitnodiging?",
+    a: "Gasten tikken op de RSVP-knop in de uitnodiging en kiezen of ze komen. Hebben jullie een +1 bij hun naam gezet, dan geven ze aan of die meekomt. Ze kunnen ook dieetwensen invullen. Via een persoonlijke link kunnen ze hun antwoord later aanpassen. Via een groepslink typen ze eerst hun voor- en achternaam, zoals op jullie gastenlijst.",
   },
   {
     q: "Kunnen daggasten en avondgasten een andere uitnodiging krijgen?",
@@ -249,7 +253,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Hoe houden we RSVP's, dieetwensen en een +1 bij?",
-    a: "In de gastenlijst staat per gast de naam, de contactgegevens, een eventuele +1, de dieetwens en de groep. Jullie zetten zelf de status op aanwezig, afgemeld of geen reactie. Het overzicht telt de aantallen op en de lijst kunnen jullie downloaden als CSV-bestand.",
+    a: "In de gastenlijst staat per gast de naam, de contactgegevens, een eventuele +1, de dieetwens en de groep. Reacties van gasten komen daar automatisch bij, en jullie kunnen de status ook zelf aanpassen. Het overzicht telt de aantallen op en de lijst kunnen jullie downloaden als CSV-bestand.",
   },
   {
     q: "Is Proost Mee gratis?",

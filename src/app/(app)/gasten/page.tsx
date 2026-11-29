@@ -2,24 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon, PlusIcon } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
-import { firstName, greeting, coupleInitials, type RsvpStatus } from "@/lib/format";
+import { firstName, greeting, coupleInitials, formatResponded, type RsvpStatus } from "@/lib/format";
 import { pruneEmptyGroups } from "@/lib/prune-groups";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { GuestList, type Guest, type GroupInfo } from "./guest-list";
 
 export const metadata: Metadata = { title: "Gastenlijst — Proost Mee" };
-
-// Op de server opgemaakt in Nederlandse tijd, zodat server en browser hetzelfde tonen.
-function formatResponded(iso: string) {
-  return new Intl.DateTimeFormat("nl-NL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Amsterdam",
-  }).format(new Date(iso));
-}
 
 export default async function GuestsPage({
   searchParams,
@@ -41,7 +29,7 @@ export default async function GuestsPage({
     supabase
       .from("guests")
       .select(
-        "id, first_name, last_name, email, phone, plus_one_name, dietary, rsvp_status, rsvp_response, rsvp_responded_at, created_at, guest_groups(name)",
+        "id, first_name, last_name, email, phone, plus_one_name, dietary, rsvp_status, rsvp_response, rsvp_responded_at, rsvp_plus_one, created_at, guest_groups(name)",
       )
       .order("created_at", { ascending: false }),
   ]);
@@ -62,6 +50,7 @@ export default async function GuestsPage({
       status: r.rsvp_status as RsvpStatus,
       response: (r.rsvp_response as "attending" | "declined" | null) ?? null,
       respondedAt: r.rsvp_responded_at ? formatResponded(r.rsvp_responded_at as string) : null,
+      plusOneComing: r.rsvp_response ? ((r.rsvp_plus_one as boolean | null) ?? null) : null,
       group: groupName,
     };
   });

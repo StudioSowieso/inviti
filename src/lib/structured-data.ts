@@ -42,7 +42,7 @@ export const HOME_STRUCTURED_DATA = {
       "@id": `${HOME}#app`,
       name: "Proost Mee",
       url: HOME,
-      description: "Proost Mee, digitale bruiloftsuitnodigingen met een gastenlijst en RSVP-overzicht.",
+      description: "Proost Mee, digitale bruiloftsuitnodigingen met online RSVP en een gastenlijst.",
       applicationCategory: "LifestyleApplication",
       operatingSystem: "Web",
       inLanguage: "nl-NL",

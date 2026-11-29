@@ -211,9 +211,9 @@ function PillButton({ children, href }: { children: ReactNode; href?: string }) 
       {children}
     </a>
   ) : (
-    <span className={cls} style={style}>
+    <button type="button" className={cls} style={style}>
       {children}
-    </span>
+    </button>
   );
 }
 

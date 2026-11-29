@@ -118,8 +118,11 @@ export default function PrivacyPage() {
             {COMPANY.tradeName} zet. Voor de gegevens van je gasten ben jij verantwoordelijk.
           </li>
           <li>
-            Een uitnodigingslink geeft alleen toegang tot die ene uitnodiging en de reactie van die gast. Deel een link
-            alleen met de gast voor wie hij bedoeld is.
+            Een persoonlijke uitnodigingslink geeft alleen toegang tot die ene uitnodiging en de reactie van die gast.
+            Deel zo&apos;n link alleen met de gast voor wie hij bedoeld is. Met een groepslink kan iemand die de voor- en
+            achternaam van een groepslid typt, voor die persoon reageren zolang er nog niet is gereageerd. Hij of zij
+            ziet dan de voornaam en de naam van een eventuele +1, maar geen contactgegevens of dieetwensen. Deel een
+            groepslink alleen binnen die groep.
           </li>
           <li>
             Wil een gast inzage in of verwijdering van zijn gegevens? Dan verwijst hij of zij naar jou door. Wij helpen

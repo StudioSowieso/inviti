@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InvitationView } from "@/components/invitation/invitation-view";
 import { normalizeConfig } from "@/lib/invitation/defaults";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { getThemes, pickTheme } from "@/lib/invitation/themes";
 import { createClient } from "@/lib/supabase/server";
 import { INVITE_SHARE_IMAGE, sharing } from "@/lib/seo";
+import { GuestInvitation } from "./guest-invitation";
 
 export const metadata: Metadata = {
   title: "Je bent uitgenodigd",
@@ -32,7 +32,7 @@ export default async function PublicInvitationPage({ params }: { params: Promise
     // Op een telefoon vult de uitnodiging het scherm; op een breder scherm tonen we hem als telefoon.
     <div className="h-dvh sm:grid sm:place-items-center sm:bg-sage/40 sm:p-6">
       <div className="h-dvh overflow-hidden sm:h-[min(54rem,calc(100dvh-3rem))] sm:w-[26rem] sm:rounded-[2.25rem] sm:border-[7px] sm:border-ink/90 sm:shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
-        <InvitationView config={config} theme={theme} className="h-full" />
+        <GuestInvitation token={token} config={config} theme={theme} />
       </div>
     </div>
   );
