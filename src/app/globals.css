@@ -320,7 +320,8 @@ summary::-webkit-details-marker {
 }
 
 /* Glaseffect: doorschijnende vlakken met blur over zachte kleurvlekken. */
-.brand-wine header:not(.bg-cream):not(.nav-pill) {
+/* Niet voor de koppen binnen een voorbeelduitnodiging: die gebruiken ook <header>. */
+.brand-wine header:not(.bg-cream):not(.nav-pill):not(:where([data-block] *)) {
   background: rgb(253 244 240 / 0.5);
   backdrop-filter: blur(22px) saturate(1.5);
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
