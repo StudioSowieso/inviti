@@ -26,8 +26,8 @@ export function HomeContent() {
       </section>
 
       <ExampleSection />
-      <StepsSection />
       <OverviewBlock />
+      <StepsSection />
       <ComparisonSection />
       <PriceSection />
       <FaqSection />
