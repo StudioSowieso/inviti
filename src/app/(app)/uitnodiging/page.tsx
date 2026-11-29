@@ -14,7 +14,7 @@ const EXTRAS: { kind: ExtraKind; eyebrow: string; text: string }[] = [
   {
     kind: "save_the_date",
     eyebrow: "Eerder in het traject",
-    text: "Laat je gasten alvast de datum noteren, voordat de uitnodiging volgt.",
+    text: "Stuur een vooraankondiging zodat iedereen je trouwdatum alvast weet.",
   },
   {
     kind: "after_wedding",

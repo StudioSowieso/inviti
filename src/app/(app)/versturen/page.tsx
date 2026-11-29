@@ -59,7 +59,7 @@ export default async function SendHubPage() {
         <Link href="/versturen/save-the-date" className="card group p-6 transition hover:bg-sage/40">
           <p className="eyebrow text-clay">Eerder in het traject</p>
           <h2 className="mt-3 font-serif text-2xl font-medium">Save the Date versturen</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Laat je gasten alvast de datum noteren, voordat de uitnodiging volgt.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Stuur een vooraankondiging zodat iedereen je trouwdatum alvast weet.</p>
           <span className="mt-5 inline-block text-sm font-medium text-forest">Openen →</span>
         </Link>
 
