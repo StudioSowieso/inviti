@@ -374,7 +374,7 @@ const THEMES: ThemeInput[] = [
   },
   {
     slug: "klaproos",
-    title: "Klaproos",
+    title: "Roos",
     description:
       "Rustig en botanisch: klaprozen en takjes in één dunne lijn, fijne hoofdletters en veel witruimte op warm papier.",
     colors: {

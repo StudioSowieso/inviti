@@ -57,9 +57,9 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
         <div className="relative" style={{ aspectRatio: "100 / 112" }}>
           <Poppy className="absolute" style={{ left: "-7cqw", top: "-3cqw", width: "34cqw", color: c.accent, transform: "rotate(8deg)" }} />
-          <PoppyStem className="absolute" style={{ left: "54cqw", top: "22cqw", width: "54cqw", color: c.accent }} />
+          <PoppyStem className="absolute" style={{ left: "58cqw", top: "22cqw", width: "54cqw", color: c.accent }} />
           <div className="absolute" style={{ left: "11cqw", top: "44cqw" }}>
-            <p className="uppercase" style={{ fontFamily: fontStack(theme.bodyFont), fontSize: "3cqw", letterSpacing: "0.22em", marginBottom: "5cqw", whiteSpace: "nowrap" }}>Wij gaan trouwen</p>
+            <p className="uppercase" style={{ fontFamily: fontStack(theme.bodyFont), fontSize: "2.8cqw", letterSpacing: "0.2em", lineHeight: 1.5, marginBottom: "5cqw", width: "30cqw" }}>Wij gaan trouwen</p>
             <p className="uppercase" style={nm}>Emma <span style={{ fontSize: "0.5em" }}>&amp;</span></p>
             <p className="uppercase" style={nm}>Mats</p>
             <p className="uppercase" style={{ fontFamily: fontStack(theme.bodyFont), fontSize: "3.4cqw", letterSpacing: "0.14em", marginTop: "6cqw" }}>12.09.2027</p>
