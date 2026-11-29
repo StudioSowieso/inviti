@@ -169,7 +169,7 @@ export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: strin
     <section
       id="hero"
       aria-label="Proost Mee"
-      className="overflow-hidden bg-gradient-to-b from-blush/70 to-cream px-4 pt-28 pb-12 text-center md:pt-32"
+      className="overflow-hidden bg-gradient-to-b from-blush/70 to-cream px-4 pt-24 pb-12 text-center md:pt-28"
     >
       <p className="hero-pill mx-auto inline-flex items-center gap-2 rounded-full bg-blush px-4 py-1.5 text-sm text-forest">
         <Sparkle width={11} height={11} className="text-clay" />
@@ -177,11 +177,11 @@ export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: strin
       </p>
 
       <div className="relative mx-auto max-w-5xl">
-        <h1 className="mx-auto mt-5 max-w-3xl font-serif text-[clamp(2.25rem,5.6vw,4.25rem)] leading-[1.05] font-medium tracking-tight text-balance text-forest">
+        <h1 className="mx-auto mt-4 max-w-5xl font-serif text-[clamp(2.25rem,5.6vw,4.25rem)] leading-[1.05] font-medium tracking-tight text-balance text-forest">
           Digitale uitnodiging voor jullie <span className="italic">bruiloft</span>, met RSVP
         </h1>
 
-        <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink/70">
+        <p className="mx-auto mt-3 max-w-xl text-[0.95rem] leading-normal text-ink/70 md:mt-4 md:max-w-2xl md:text-base md:leading-relaxed">
           Maak jullie online trouwuitnodiging en verstuur hem via WhatsApp, e-mail of een link per groep. Gasten reageren
           op de uitnodiging zelf; jullie zien wie er komt, met +1 en dieetwensen.
         </p>
@@ -214,7 +214,7 @@ export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: strin
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        className="relative mt-10 h-[37em] cursor-grab touch-pan-y text-[clamp(0.6rem,1.05vw,0.9rem)] select-none active:cursor-grabbing md:mt-14"
+        className="relative mt-5 h-[37em] cursor-grab touch-pan-y text-[clamp(0.6rem,1.05vw,0.9rem)] select-none active:cursor-grabbing md:mt-8"
       >
         {/* Telefoon: staat vast in het midden en toont het item dat daar op dit moment staat */}
         <div className="pointer-events-none absolute top-1/2 left-1/2 z-30 w-[17em] -translate-x-1/2 -translate-y-1/2">
