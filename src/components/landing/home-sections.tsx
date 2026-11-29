@@ -11,6 +11,18 @@ import { PRICE_LABEL } from "@/lib/stripe";
 const H2 = "font-serif text-4xl leading-[1.06] font-medium sm:text-5xl";
 const LEAD = "mt-6 leading-relaxed text-ink/75";
 
+/** Duidelijke knop onder een blok. */
+function ButtonLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="cta mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-forest px-7 py-3.5 text-center font-semibold text-paper shadow-[0_10px_24px_-12px_rgb(90_65_54/0.55)] transition"
+    >
+      {children} <ChevronRightIcon width={16} height={16} className="shrink-0" />
+    </Link>
+  );
+}
+
 function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link href={href} className="mt-8 inline-flex items-center gap-2 font-medium text-forest underline-offset-4 hover:underline">
@@ -57,7 +69,7 @@ export function ExampleSection() {
               </li>
             ))}
           </ul>
-          <TextLink href="/themas">Bekijk alle trouwkaartthema&apos;s</TextLink>
+          <ButtonLink href="/themas">Bekijk alle trouwkaartthema&apos;s</ButtonLink>
         </div>
         <div className="grid grid-cols-3 items-start gap-3 sm:gap-6">
           {EXAMPLES.map((e, i) => (
@@ -108,7 +120,7 @@ export function StepsSection() {
             </li>
           ))}
         </ol>
-        <TextLink href="/zo-werkt-het">Lees hoe Proost Mee werkt</TextLink>
+        <ButtonLink href="/zo-werkt-het">Lees hoe Proost Mee werkt</ButtonLink>
       </div>
     </section>
   );
