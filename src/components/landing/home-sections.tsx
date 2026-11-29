@@ -1,7 +1,7 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, Sparkle } from "@/components/icons";
 import { Eyebrow } from "@/components/landing/bits";
-import { PAPER_COST_SUMMARY, PaperCosts } from "@/components/landing/paper-costs";
 import { PhoneFrame } from "@/components/landing/phone";
 import { PRICE_LABEL } from "@/lib/stripe";
 
@@ -114,11 +114,23 @@ export function StepsSection() {
   );
 }
 
-const COMPARISON: [string, string, string][] = [
+// Rekenvoorbeeld papier (prijspeil november 2026). Dit is vergelijkende reclame: controleer minstens elke januari.
+// Drukken: gemiddeld €1 tot €3 per kaart (The Perfect Wedding). Porto: PostNL 20-50 gram, €3,04 vanaf 1 januari 2027.
+const PAPER_COSTS = (
+  <>
+    <span className="block">Drukken: ongeveer €100 tot €300</span>
+    <span className="mt-1 block">Versturen met PostNL (20 tot 50 gram): €304</span>
+    <span className="mt-1 block text-[0.9em]">Voorbeeld met 100 kaarten*</span>
+  </>
+);
+
+const SOURCE_LINK = "underline underline-offset-2";
+
+const COMPARISON: [string, ReactNode, ReactNode][] = [
   [
     "Kosten",
     `Gratis maken. Versturen kost eenmalig ${PRICE_LABEL}, niet per gast.`,
-    PAPER_COST_SUMMARY,
+    PAPER_COSTS,
   ],
   ["Versturen", "Zelf, via WhatsApp, e-mail of een link per groep.", "Per post of persoonlijk afgeven. Eerst adressen verzamelen."],
   [
@@ -131,8 +143,6 @@ const COMPARISON: [string, string, string][] = [
     "Gasten reageren op de uitnodiging. Het antwoord staat in jullie gastenlijst, met +1 en dieetwens.",
     "Zelf op een lijst, tenzij jullie daar iets anders voor regelen.",
   ],
-  ["Bewaren", "Een link: handig, maar niet tastbaar.", "Een blijvend aandenken, voor op de koelkast of in een plakboek."],
-  ["Voor wie handig", "Gasten met een smartphone of computer.", "Ook gasten die liever niets op een scherm doen."],
 ];
 
 export function ComparisonSection() {
@@ -142,9 +152,11 @@ export function ComparisonSection() {
         Digitaal of papieren trouwkaarten?
       </h2>
       <p className={`max-w-2xl ${LEAD}`}>
-        Digitale trouwkaarten zijn handig als jullie niet per kaart willen betalen en reacties en gastgegevens op één
-        plek willen houden. Papier wint als jullie een tastbaar aandenken belangrijk vinden of veel gasten niet online
-        zijn. Combineren kan ook: papier voor wie dat fijn vindt, een link voor de rest.
+        Papieren trouwkaarten zijn klassiek, mooi en horen bij de traditie, maar met een digitale trouwkaart regelen
+        jullie veel makkelijker. Jullie betalen niet per kaart en ook geen porto, en versturen de uitnodiging zelf via
+        WhatsApp, e-mail of een link. Verandert er iets, dan hoeft er niets opnieuw gedrukt te worden: gasten zien via
+        dezelfde link de nieuwe versie. Ze reageren online, en in jullie gastenlijst zien jullie wie er komt, met +1 en
+        dieetwensen.
       </p>
       <div className="mt-10 overflow-hidden rounded-[1.25rem] border border-line bg-paper">
         <table className="w-full table-fixed text-left text-[0.8rem] leading-relaxed sm:text-[0.95rem]">
@@ -175,7 +187,27 @@ export function ComparisonSection() {
           </tbody>
         </table>
       </div>
-      <PaperCosts />
+      <p className="mt-3 text-sm leading-relaxed text-ink/60">
+        * Schatting. Drukken: gemiddeld €1 tot €3 per kaart volgens{" "}
+        <a
+          href="https://www.theperfectwedding.nl/artikelen/2065/wat-kosten-trouwkaarten"
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          className={SOURCE_LINK}
+        >
+          The Perfect Wedding
+        </a>
+        ; ontwerp op maat, luxe afwerking en enveloppen kunnen extra kosten. Porto: 100 × €3,04,{" "}
+        <a
+          href="https://www.postnl.nl/api/assets/blt43aa441bfc1e29f2/bltbbf1c4a1222d298d/tarievenboekje-januari-2027.pdf"
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          className={SOURCE_LINK}
+        >
+          PostNL-tarief vanaf 1 januari 2027
+        </a>
+        .
+      </p>
     </section>
   );
 }
