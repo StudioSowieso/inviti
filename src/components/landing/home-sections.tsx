@@ -141,7 +141,7 @@ const COMPARISON: [string, ReactNode, ReactNode][] = [
   [
     "Reacties bijhouden",
     "Gasten reageren op de uitnodiging. Het antwoord staat in jullie gastenlijst, met +1 en dieetwens.",
-    "Zelf op een lijst, tenzij jullie daar iets anders voor regelen.",
+    "Zelf een lijst bijhouden, dit vaak aanpassen en alles handmatig doorvoeren. Veel werk en foutgevoelig.",
   ],
 ];
 
