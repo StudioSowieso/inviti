@@ -121,6 +121,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             Een persoonlijke uitnodigingslink geeft alleen toegang tot die ene uitnodiging en de reactie van die gast.
+            De links naar een Save the Date of After Wedding tonen alleen die pagina; reageren kan daar niet.
             Deel zo&apos;n link alleen met de gast voor wie hij bedoeld is. Met een groepslink kan iemand die de voor- en
             achternaam van een groepslid typt, voor die persoon reageren zolang er nog niet is gereageerd. Hij of zij
             ziet dan de voornaam en de naam van een eventuele +1, maar geen contactgegevens of dieetwensen. Deel een

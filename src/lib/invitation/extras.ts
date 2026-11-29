@@ -77,3 +77,17 @@ export function buildExtraConfig(kind: ExtraKind, mainRaw: unknown, savedConfig:
   const blocks = normalizeExtraBlocks(kind, (savedConfig as { blocks?: unknown } | null)?.blocks, main);
   return { ...main, kind, animation: "none", blocks };
 }
+
+/**
+ * Wat een gast ziet. `raw` komt uit `public_extra_invitation`: alleen de gegevens van de trouwuitnodiging en de
+ * blokken die aan staan. Het aanvullen van ontbrekende blokken (nodig in de editor) mag hier niets toevoegen:
+ * een blok dat het bruidspaar uit heeft gezet, zou dan weer verschijnen.
+ */
+export function buildGuestExtraConfig(kind: ExtraKind, raw: unknown): InvitationConfig {
+  const saved = (raw as { blocks?: unknown } | null)?.blocks;
+  const list = Array.isArray(saved) ? saved : [];
+  const config = buildExtraConfig(kind, { ...(raw as object), blocks: undefined }, { blocks: list });
+  const key = (b: { type?: unknown; id?: unknown }) => (b.type === "text" || b.type === "image" ? `${b.type}:${b.id}` : String(b.type));
+  const wanted = new Set(list.map((b) => key((b ?? {}) as { type?: unknown; id?: unknown })));
+  return { ...config, blocks: config.blocks.filter((b) => b.enabled && wanted.has(key(b))) };
+}

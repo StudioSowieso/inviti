@@ -21,18 +21,17 @@ import { PRICE_LABEL } from "@/lib/stripe";
 import { seoPageStructuredData } from "@/lib/structured-data";
 
 // Zoekterm: "save the date bruiloft / maken" (ook: betekenis, tekst, wanneer versturen, digitaal).
-// LET OP: een Save the Date maken kan, VERSTUREN via Proost Mee nog niet. Werkt versturen wel, pas dan hier
-// SENDING_NOTE, de stappen, de vragen, de titel en de beschrijving aan.
+// Versturen: de gebruiker stuurt zelf, met een eigen link per gast of per groep (WhatsApp, eigen mail of kopiëren).
+// Net als bij de uitnodiging hoort dat bij de volledige versie.
 
-const SENDING_NOTE =
-  "Goed om te weten: jullie kunnen de Save the Date in Proost Mee maken en bekijken. Versturen vanuit Proost Mee is nog niet beschikbaar.";
+const SENDING_NOTE = `Maken is gratis. Versturen hoort bij de volledige versie: eenmalig ${PRICE_LABEL}, samen met de trouwuitnodiging.`;
 
 const PAGE = {
   path: "/save-the-date",
   name: "Save the date",
   title: "Save the date bruiloft maken: tips en teksten | Proost Mee",
   description:
-    "Wanneer stuur je een save the date en wat zet je erop? Met voorbeeldteksten. Maak jullie digitale save the date in de stijl van jullie trouwuitnodiging.",
+    "Wanneer stuur je een save the date en wat zet je erop? Met voorbeeldteksten. Maak een digitale save the date en verstuur hem via WhatsApp of mail.",
 };
 
 export const metadata = publicPageMetadata(PAGE);
@@ -60,7 +59,7 @@ const FAQ = [
   },
   {
     q: "Kunnen we de save the date via Proost Mee versturen?",
-    a: "Nog niet. Jullie kunnen de Save the Date wel maken en in het voorbeeld bekijken. In de app staat het versturen vermeld als ‘Binnenkort beschikbaar’. Willen jullie de datum nu al doorgeven, stuur dan zelf een bericht met een van de voorbeeldteksten op deze pagina.",
+    a: `Ja. Jullie versturen hem zelf: via WhatsApp, met jullie eigen e-mail of door een link te kopiëren. Elke gast heeft een eigen link en er is ook een link per groep. Versturen hoort bij de volledige versie van eenmalig ${PRICE_LABEL}.`,
   },
 ];
 
@@ -111,6 +110,10 @@ const STEPS = [
   {
     title: "3. Kies de blokken",
     text: "Standaard staan de datum, een aftelklok en het bericht ‘Uitnodiging volgt’ klaar. Verhaal, locatie, programma, dresscode, tekst en afbeeldingen kun je toevoegen.",
+  },
+  {
+    title: "4. Verstuur hem",
+    text: "Sla de pagina op en ga naar ‘Versturen’. Stuur per gast een WhatsApp of mail, of deel een link per groep. Wat je hebt verstuurd, vink je zelf af.",
   },
 ];
 
@@ -228,11 +231,14 @@ export default function SaveTheDatePage() {
           kleuren en dezelfde gegevens, zodat alles bij elkaar past. Er is geen openingsanimatie en geen RSVP: gasten zien
           meteen de datum.
         </p>
-        <Cards items={STEPS} columns={3} />
-        <h3 className={`mt-12 ${H3}`}>Kunnen jullie hem al versturen?</h3>
+        <Cards items={STEPS} columns={2} />
+        <h3 className={`mt-12 ${H3}`}>Een save the date via WhatsApp versturen</h3>
         <p className={`max-w-2xl ${TEXT}`}>
-          {SENDING_NOTE} De trouwuitnodiging versturen kan wel, met de volledige versie voor eenmalig {PRICE_LABEL}.
+          In Proost Mee staat per gast een WhatsApp-knop klaar als je een telefoonnummer hebt ingevuld. Het bericht met de
+          naam en de eigen link is al ingevuld; je kunt de tekst aanpassen. Jij verstuurt het vanaf je eigen telefoon. Die
+          link toont alleen de Save the Date, niet jullie trouwuitnodiging.
         </p>
+        <p className={`max-w-2xl ${TEXT}`}>{SENDING_NOTE}</p>
       </Section>
 
       <Faq items={FAQ} title="Veelgestelde vragen over de save the date" />
@@ -248,7 +254,7 @@ export default function SaveTheDatePage() {
       <CtaBand
         title="Begin met jullie trouwdatum"
         text="Kies een thema, maak jullie trouwuitnodiging en daarna de Save the Date in dezelfde stijl."
-        note="Maken is gratis. Een Save the Date versturen vanuit Proost Mee kan nog niet."
+        note={SENDING_NOTE}
       />
     </MarketingShell>
   );

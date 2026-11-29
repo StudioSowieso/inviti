@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { LinkIcon, MailIcon, Sparkle } from "@/components/icons";
+import { SEND_COPY, type SendKind } from "@/lib/invitation/send";
 import { acceptWithdrawalWaiver, saveInviteMessage, setInviteSent } from "./actions";
 
 export type SendGuest = {
@@ -15,6 +16,8 @@ export type SendGuest = {
   sent: boolean;
   token: string;
   group: string | null;
+  /** Alleen bij de After Wedding: wat de gast op de uitnodiging heeft geantwoord. */
+  rsvp?: string;
 };
 export type SendGroup = { id: string; name: string; token: string; members: string[] };
 type Couple = { partner1: string; partner2: string; date: string };
@@ -35,9 +38,6 @@ function whatsappNumber(phone: string) {
   if (digits.startsWith("0")) return `31${digits.slice(1)}`;
   return digits;
 }
-
-export const DEFAULT_MESSAGE =
-  "Hoi {voornaam},\n\nWe gaan trouwen op {datum}! Wij nodigen {je/jullie} graag uit voor onze bruiloft. Bekijk hier {je/jullie} persoonlijke uitnodiging:\n{link}\n\nLiefs,\n{namen}";
 
 const PLACEHOLDERS = ["{voornaam}", "{je/jullie}", "{jou/jullie}", "{namen}", "{datum}", "{link}"] as const;
 
@@ -120,6 +120,7 @@ function CopyButton({ text, label = "Link kopiëren", className = "", onCopied, 
 }
 
 export function SendView({
+  kind = "invitation",
   origin,
   guests,
   groups,
@@ -128,6 +129,7 @@ export function SendView({
   couple,
   savedMessage,
 }: {
+  kind?: SendKind;
   origin: string;
   guests: SendGuest[];
   groups: SendGroup[];
@@ -136,7 +138,8 @@ export function SendView({
   couple: Couple | null;
   savedMessage: string | null;
 }) {
-  const [template, setTemplate] = useState(savedMessage ?? DEFAULT_MESSAGE);
+  const copy = SEND_COPY[kind];
+  const [template, setTemplate] = useState(savedMessage ?? copy.defaultMessage);
   const [view, setView] = useState<"personal" | "groups">("personal");
   const [tipOpen, setTipOpen] = useState(false);
   // Bij het eerste versturen vragen we eenmalig om afstand van het herroepingsrecht te bevestigen
@@ -148,7 +151,7 @@ export function SendView({
   async function toggleSent(id: string, value: boolean) {
     if (value && !waived) return guard(() => void toggleSent(id, true));
     setSent((s) => ({ ...s, [id]: value }));
-    const res = await setInviteSent(id, value);
+    const res = await setInviteSent(id, value, kind);
     if (!res.ok) setSent((s) => ({ ...s, [id]: !value }));
   }
   const url = (token: string) => `${origin}/u/${token}`;
@@ -158,6 +161,7 @@ export function SendView({
       {tipOpen && <BroadcastTip onClose={() => setTipOpen(false)} />}
       {consent && (
         <WaiverDialog
+          kind={kind}
           onCancel={() => setConsent(null)}
           onAccepted={() => {
             const run = consent.run;
@@ -170,7 +174,8 @@ export function SendView({
       <MessageEditor
         template={template}
         onChange={setTemplate}
-        saved={savedMessage ?? DEFAULT_MESSAGE}
+        kind={kind}
+        saved={savedMessage ?? copy.defaultMessage}
         sampleFirst={guests[0]?.firstName ?? "Emma"}
         samplePlusOne={guests[0]?.plusOne ?? ""}
         sampleLink={url(guests[0]?.token ?? "voorbeeld")}
@@ -180,8 +185,8 @@ export function SendView({
       <div className="flex rounded-full border border-line bg-paper p-1 text-sm sm:max-w-xl" role="tablist">
         {(
           [
-            ["personal", "Persoonlijke uitnodiging links"],
-            ["groups", "Uitnodiging links per groep"],
+            ["personal", copy.personalTab],
+            ["groups", copy.groupTab],
           ] as const
         ).map(([v, label]) => (
           <button
@@ -213,13 +218,13 @@ export function SendView({
         ) : (
           <>
           <p className="text-sm text-muted">
-            <strong className="font-medium text-ink">{sentCount} van {guests.length} verstuurd.</strong> Proost Mee kan niet zien of je een uitnodiging echt hebt verstuurd, dus vink dit zelf handmatig af per gast.
+            <strong className="font-medium text-ink">{sentCount} van {guests.length} verstuurd.</strong> Proost Mee kan niet zien {copy.sentHint}, dus vink dit zelf handmatig af per gast.
           </p>
           <ul className="grid gap-3 xl:grid-cols-2">
             {guests.map((g) => {
               const link = url(g.token);
               const text = message(template, addressee(g.firstName, g.plusOne), link, couple, !!g.plusOne.trim());
-              const subject = couple ? `Uitnodiging bruiloft ${couple.partner1} & ${couple.partner2}` : "Uitnodiging bruiloft";
+              const subject = couple ? `${copy.subject} ${couple.partner1} & ${couple.partner2}` : copy.subject;
               const wa = g.phone ? `https://wa.me/${whatsappNumber(g.phone)}?text=${encodeURIComponent(text)}` : null;
               const mail = g.email ? `mailto:${g.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` : null;
               return (
@@ -229,7 +234,10 @@ export function SendView({
                       {`${g.firstName} ${g.lastName}`.trim()}
                       {g.plusOne && <span className="font-normal text-muted"> &amp; {g.plusOne}</span>}
                     </p>
-                    {g.group && <span className="shrink-0 rounded-full bg-cream px-2.5 py-0.5 text-xs text-muted">{g.group}</span>}
+                    <span className="flex shrink-0 gap-1.5">
+                      {g.rsvp && <span className="rounded-full bg-sage px-2.5 py-0.5 text-xs text-forest">{g.rsvp}</span>}
+                      {g.group && <span className="rounded-full bg-cream px-2.5 py-0.5 text-xs text-muted">{g.group}</span>}
+                    </span>
                   </div>
                   <p className="mt-0.5 truncate text-sm text-muted">{[g.phone, g.email].filter(Boolean).join(" · ") || "Geen telefoonnummer of e-mailadres"}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -264,7 +272,7 @@ export function SendView({
                       <MailIcon width={15} height={15} /> Mail
                     </a>
                     <CopyButton text={link} label="Link" guard={guard} />
-                    <label title="Handmatige checkbox: vink af zodra je de uitnodiging zelf hebt verstuurd" className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
+                    <label title="Handmatige checkbox: vink af zodra je dit zelf hebt verstuurd" className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
                       <input
                         type="checkbox"
                         checked={!!sent[g.id]}
@@ -310,7 +318,7 @@ export function SendView({
                 <div className="mt-3 flex flex-wrap gap-2">
                   <CopyButton text={link} label="Groepslink kopiëren" onCopied={() => setTipOpen(true)} guard={guard} />
                   <a href={link} target="_blank" rel="noopener noreferrer" className={ACTION}>
-                    Bekijk uitnodiging
+                    {copy.view}
                   </a>
                 </div>
               </li>
@@ -323,6 +331,7 @@ export function SendView({
 }
 
 function MessageEditor({
+  kind,
   template,
   onChange,
   saved,
@@ -331,6 +340,7 @@ function MessageEditor({
   sampleLink,
   couple,
 }: {
+  kind: SendKind;
   template: string;
   onChange: (v: string) => void;
   saved: string;
@@ -343,12 +353,13 @@ function MessageEditor({
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const shownPlusOne = samplePlusOne.trim();
+  const fallback = SEND_COPY[kind].defaultMessage;
   const dirty = template !== saved;
 
   function save() {
     setStatus(null);
     start(async () => {
-      const res = await saveInviteMessage(template === DEFAULT_MESSAGE ? "" : template);
+      const res = await saveInviteMessage(template === fallback ? "" : template, kind);
       setStatus(res.ok ? { kind: "ok", text: "Opgeslagen" } : { kind: "error", text: res.error });
       if (res.ok) setEditing(false);
     });
@@ -384,7 +395,7 @@ function MessageEditor({
           <div className="rounded-2xl rounded-tl-md bg-blush/70 px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap">
             {messageParts(template, addressee(sampleFirst, shownPlusOne), sampleLink, couple, !!shownPlusOne).map((p, i) =>
               p.auto ? (
-                <span key={i} className="rounded bg-clay/20 px-1 break-all">
+                <span key={i} className="rounded bg-clay/20 px-1 [overflow-wrap:anywhere]">
                   {p.text}
                 </span>
               ) : (
@@ -420,7 +431,7 @@ function MessageEditor({
               <button type="button" onClick={save} disabled={pending || !dirty} className="btn-primary w-auto! px-5 py-2 text-sm disabled:opacity-50">
                 {pending ? "Opslaan…" : "Opslaan"}
               </button>
-              <button type="button" onClick={() => onChange(DEFAULT_MESSAGE)} className={ACTION}>
+              <button type="button" onClick={() => onChange(fallback)} className={ACTION}>
                 Voorbeeldtekst herstellen
               </button>
               <button
@@ -501,7 +512,7 @@ function Empty({ text, hint }: { text: string; hint: string }) {
 }
 
 /** Eenmalige bevestiging bij het eerste versturen: de dienst is dan uitgevoerd en het herroepingsrecht vervalt. */
-function WaiverDialog({ onCancel, onAccepted }: { onCancel: () => void; onAccepted: () => void }) {
+function WaiverDialog({ kind, onCancel, onAccepted }: { kind: SendKind; onCancel: () => void; onAccepted: () => void }) {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -515,7 +526,7 @@ function WaiverDialog({ onCancel, onAccepted }: { onCancel: () => void; onAccept
   async function accept() {
     setBusy(true);
     setError(null);
-    const res = await acceptWithdrawalWaiver();
+    const res = await acceptWithdrawalWaiver(kind);
     if (res.ok) onAccepted();
     else {
       setBusy(false);
@@ -538,6 +549,11 @@ function WaiverDialog({ onCancel, onAccepted }: { onCancel: () => void; onAccept
         <h2 id="waiver-title" className="mt-3 font-serif text-3xl leading-tight font-medium">
           Je herroepingsrecht vervalt zodra je de eerste uitnodiging verstuurt
         </h2>
+        {kind !== "invitation" && (
+          <p className="mt-3 rounded-xl bg-blush px-4 py-3 text-sm leading-relaxed text-[#7a3f2c]">
+            Let op: je {SEND_COPY[kind].name} versturen telt hierbij als je eerste uitnodiging.
+          </p>
+        )}
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Als consument kun je een aankoop normaal binnen 14 dagen ongedaan maken. Zodra je je eerste uitnodiging
           verstuurt, is onze dienst uitgevoerd. Je doet dan afstand van dat recht en kunt de aankoop niet meer

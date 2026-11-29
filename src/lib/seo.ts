@@ -16,6 +16,9 @@ export const INVITE_SHARE_IMAGE = {
   alt: "Je bent uitgenodigd",
 };
 
+export const SAVE_THE_DATE_SHARE_IMAGE = { url: "/images/delen-save-the-date.png", width: 1200, height: 630, alt: "Save the date" };
+export const AFTER_WEDDING_SHARE_IMAGE = { url: "/images/delen-after-wedding.png", width: 1200, height: 630, alt: "Een bericht voor jou" };
+
 export function sharing(image: typeof SHARE_IMAGE, url?: string): Pick<Metadata, "openGraph" | "twitter"> {
   return {
     // Titel en beschrijving neemt Next.js over van de pagina zelf.
