@@ -100,8 +100,13 @@ export type RsvpBlock = {
   text: string;
   buttonLabel: string;
 };
-/** Een extra tekstblok met alleen een titel en een beschrijving. Er kunnen er meerdere zijn; `id` onderscheidt ze. */
-export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string };
+/**
+ * Een extra tekstblok met een titel en een beschrijving. Er kunnen er meerdere zijn; `id` onderscheidt ze.
+ * `buttonUrl` (optioneel) geeft een knop naar een andere pagina; `buttonLabel` is de tekst erop.
+ */
+export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string };
+/** Een extra afbeelding (foto uit de eigen bucket) met een optioneel bijschrift. Er kunnen er meerdere zijn. */
+export type ImageBlock = { type: "image"; id: string; enabled: boolean; photo: string; caption: string };
 export type FooterBlock = { type: "footer"; enabled: boolean; closing: string; contactEmail: string };
 
 export type Block =
@@ -113,6 +118,7 @@ export type Block =
   | DresscodeBlock
   | RsvpBlock
   | TextBlock
+  | ImageBlock
   | FooterBlock;
 
 export type BlockType = Block["type"];

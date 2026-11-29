@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -373,6 +374,13 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
         </LSection>
       );
 
+    case "image":
+      return (
+        <LSection type={blockKey(block)} bg="surface">
+          <BlockImage block={block} />
+        </LSection>
+      );
+
     case "text":
       return (
         <LSection type={blockKey(block)} bg="surface">
@@ -382,6 +390,13 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
               {block.text}
             </p>
           )}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
         </LSection>
       );
 

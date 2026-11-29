@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -187,11 +188,25 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
         </Plain>
       );
 
+    case "image":
+      return (
+        <Striped type={blockKey(block)}>
+          <BlockImage block={block} />
+        </Striped>
+      );
+
     case "text":
       return (
         <Striped type={blockKey(block)}>
           {block.title && <Head title={block.title} />}
           {block.text && <Body className="mt-5">{block.text}</Body>}
+          <TextCta block={block}>
+            {(cta) => (
+              <Button href={cta.href}>
+                {cta.label}
+              </Button>
+            )}
+          </TextCta>
         </Striped>
       );
 

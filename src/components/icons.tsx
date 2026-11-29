@@ -216,6 +216,13 @@ export const ExternalIcon = (p: P) => (
     <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
   </Base>
 );
+export const ImageIcon = (p: P) => (
+  <Base {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="m21 16-5-5-9 9" />
+  </Base>
+);
 export const GripIcon = (p: P) => (
   <Base {...p} fill="currentColor" stroke="none">
     <circle cx="9" cy="6" r="1.5" />

@@ -1,4 +1,4 @@
-import type { Block } from "./types";
+import type { Block, TextBlock } from "./types";
 
 /** Hulpfuncties voor datums in de uitnodiging. Datums zijn 'YYYY-MM-DD' en tijdzone-onafhankelijk. */
 
@@ -96,7 +96,37 @@ export function mapsHref(mapsUrl: string | undefined, title: string, city: strin
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([title, city].filter(Boolean).join(" "))}`;
 }
 
-/** Unieke sleutel van een blok: het type, of bij een tekstblok "text:<id>" (er kunnen er meerdere zijn). */
+/**
+ * De link achter de knop van een tekstblok, of "" als het geen veilige webpagina is. Alleen http(s) naar een
+ * echte domeinnaam; zonder "https://" erbij werkt ook. Andere protocollen (javascript:, data:, mailto:) niet.
+ */
+export function normalizeLinkUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  let v = value.trim();
+  if (!v || v.length > 600 || /\s/.test(v)) return "";
+  if (!/^https?:\/\//i.test(v)) {
+    if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(v) || v.startsWith("/")) return "";
+    v = `https://${v}`;
+  }
+  let u: URL;
+  try {
+    u = new URL(v);
+  } catch {
+    return "";
+  }
+  if (u.username || u.password || !/\.[a-z0-9-]{2,}$/i.test(u.hostname)) return "";
+  return u.toString();
+}
+
+export const DEFAULT_CTA_LABEL = "Bekijk meer";
+
+/** De knop van een tekstblok, of null als er geen (geldige) link is ingevuld. */
+export function textCta(block: TextBlock): { href: string; label: string } | null {
+  const href = normalizeLinkUrl(block.buttonUrl);
+  return href ? { href, label: block.buttonLabel?.trim() || DEFAULT_CTA_LABEL } : null;
+}
+
+/** Unieke sleutel van een blok: het type, of bij een tekst- of afbeeldingsblok "text:<id>" / "image:<id>". */
 export function blockKey(b: Block): string {
-  return b.type === "text" ? `text:${b.id}` : b.type;
+  return b.type === "text" || b.type === "image" ? `${b.type}:${b.id}` : b.type;
 }

@@ -11,6 +11,7 @@ import {
   ExternalIcon,
   GripIcon,
   HomeIcon,
+  ImageIcon,
   ListIcon,
   MailIcon,
   PenIcon,
@@ -34,8 +35,8 @@ import type {
   InvitationTheme,
   ProgramItem,
 } from "@/lib/invitation/types";
-import { MAX_TEXT_BLOCKS, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
-import { blockKey, normalizeMapsUrl } from "@/lib/invitation/format";
+import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
+import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
@@ -55,6 +56,7 @@ const BLOCK_META: Record<BlockType, { label: string; hint: string; icon: (p: { w
   dresscode: { label: "Dresscode", hint: "Kledingwens met kleurenpalet", icon: (p) => <SlidersIcon {...p} /> },
   rsvp: { label: "RSVP", hint: "Oproep om te reageren", icon: (p) => <SendIcon {...p} /> },
   text: { label: "Tekstblok", hint: "Een eigen titel met beschrijving", icon: (p) => <PenIcon {...p} /> },
+  image: { label: "Afbeelding", hint: "Een eigen foto, met een bijschrift als je wilt", icon: (p) => <ImageIcon {...p} /> },
   footer: { label: "Afsluiting", hint: "Groet en contactgegevens", icon: (p) => <MailIcon {...p} /> },
 };
 
@@ -199,8 +201,15 @@ export function Configurator({
       : BLOCK_META[type];
 
   const activeBlocks = config.blocks.filter((b) => b.enabled);
-  const inactiveBlocks = config.blocks.filter((b) => !b.enabled && b.type !== "text");
+  const inactiveBlocks = config.blocks.filter((b) => !b.enabled && b.type !== "text" && b.type !== "image");
   const textCount = config.blocks.filter((b) => b.type === "text").length;
+  const imageCount = config.blocks.filter((b) => b.type === "image").length;
+  // Deze blokken kun je vaker toevoegen; weggooien haalt ze helemaal weg.
+  const EXTRA_BLOCKS = [
+    { type: "text", label: "Tekstblok toevoegen", hint: "Titel en tekst, met een knop als je wilt", create: newTextBlock, show: textCount < MAX_TEXT_BLOCKS },
+    { type: "image", label: "Afbeelding toevoegen", hint: BLOCK_META.image.hint, create: newImageBlock, show: imageCount < MAX_IMAGE_BLOCKS },
+  ] as const;
+  const addable = EXTRA_BLOCKS.filter((x) => x.show);
 
   const TABS: { id: Tab; label: string; badge?: number }[] = [
     { id: "thema", label: "Thema" },
@@ -235,11 +244,9 @@ export function Configurator({
     setStatus({ kind: "idle" });
   }
 
-  /** Voegt een extra tekstblok toe, vlak voor de afsluiting, en klapt het open. */
-  function addTextBlock() {
-    const block = newTextBlock();
+  /** Voegt een extra blok toe, vlak voor de afsluiting, en klapt het open. */
+  function addBlock(block: Block) {
     setConfig((c) => {
-      if (c.blocks.filter((b) => b.type === "text").length >= MAX_TEXT_BLOCKS) return c;
       const footerAt = c.blocks.findIndex((b) => b.type === "footer");
       const blocks = [...c.blocks];
       blocks.splice(footerAt < 0 ? blocks.length : footerAt, 0, block);
@@ -586,7 +593,7 @@ export function Configurator({
                         const fixed = FIXED.includes(b.type);
                         const open = openBlock === key;
                         const meta = blockMeta(b.type);
-                        const isText = b.type === "text";
+                        const removable = b.type === "text" || b.type === "image";
                         const movable = activeBlocks.filter((x) => !FIXED.includes(x.type));
                         const idx = movable.findIndex((x) => blockKey(x) === key);
                         return (
@@ -626,7 +633,7 @@ export function Configurator({
                                 <span className="min-w-0 flex-1">
                                   <span className="block font-medium">{meta.label}</span>
                                   <span className="block truncate text-sm text-muted">
-                                    {b.type === "text" ? b.title || meta.hint : meta.hint}
+                                    {(b.type === "text" ? b.title : b.type === "image" ? b.caption : "") || meta.hint}
                                   </span>
                                 </span>
                                 <ChevronDownIcon
@@ -644,7 +651,7 @@ export function Configurator({
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      if (isText) removeBlock(key);
+                                      if (removable) removeBlock(key);
                                       else patchBlock(key, { enabled: false });
                                       if (open) setOpenBlock(null);
                                     }}
@@ -667,33 +674,33 @@ export function Configurator({
                     </ul>
                   </div>
 
-                  {(inactiveBlocks.length > 0 || textCount < MAX_TEXT_BLOCKS) && (
+                  {(inactiveBlocks.length > 0 || addable.length > 0) && (
                     <div>
                       <p className="eyebrow text-clay">Beschikbare blokken</p>
                       <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                        {textCount < MAX_TEXT_BLOCKS && (
-                          <li>
+                        {addable.map((x) => (
+                          <li key={x.type} className="min-w-0">
                             <button
                               type="button"
-                              onClick={addTextBlock}
+                              onClick={() => addBlock(x.create())}
                               className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-muted/60 bg-cream/40 p-2.5 text-left transition hover:bg-cream"
                             >
                               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest">
-                                {BLOCK_META.text.icon({ width: 18, height: 18 })}
+                                {BLOCK_META[x.type].icon({ width: 18, height: 18 })}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block font-medium">Tekstblok toevoegen</span>
-                                <span className="block truncate text-sm text-muted">{BLOCK_META.text.hint}</span>
+                                <span className="block font-medium">{x.label}</span>
+                                <span className="block truncate text-sm text-muted">{x.hint}</span>
                               </span>
                               <PlusIcon width={18} height={18} className="mr-1 shrink-0 text-forest" />
                             </button>
                           </li>
-                        )}
+                        ))}
                         {inactiveBlocks.map((b) => {
                           const meta = blockMeta(b.type);
                           const key = blockKey(b);
                           return (
-                            <li key={key}>
+                            <li key={key} className="min-w-0">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -775,6 +782,7 @@ export function Configurator({
                     playKey={playKey}
                     onStageChange={setViewStage}
                     focusBlock={tab === "blokken" ? openBlock : null}
+                    showEmptyImages
                     className="h-full"
                   />
                 </div>
@@ -1079,6 +1087,47 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
         <>
           <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           <TextArea label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
+          <fieldset className="space-y-4 rounded-2xl border border-line bg-paper p-4">
+            <legend className="px-1 text-sm font-medium">Knop naar een andere pagina</legend>
+            <Row>
+              <Input
+                label="Link"
+                hint="Optioneel"
+                type="url"
+                value={block.buttonUrl ?? ""}
+                onChange={(v) => onChange({ buttonUrl: v })}
+              />
+              <Input
+                label="Tekst op de knop"
+                hint={`Leeg = "${DEFAULT_CTA_LABEL}"`}
+                value={block.buttonLabel ?? ""}
+                onChange={(v) => onChange({ buttonLabel: v.slice(0, 40) })}
+              />
+            </Row>
+            <p className="text-xs text-muted">
+              Bijvoorbeeld jullie cadeaulijst, een hotel in de buurt of een fotoalbum. Plak het adres van de pagina bij Link;
+              zonder link komt er geen knop.
+            </p>
+            {block.buttonUrl?.trim() && !normalizeLinkUrl(block.buttonUrl) && (
+              <p role="alert" className="text-xs text-clay">
+                Dit is geen geldig webadres, daarom staat er geen knop. Gebruik bijvoorbeeld https://www.voorbeeld.nl
+              </p>
+            )}
+          </fieldset>
+        </>
+      );
+
+    case "image":
+      return (
+        <>
+          <PhotoField
+            label="Afbeelding"
+            prefix="image"
+            value={block.photo}
+            onChange={(url) => onChange({ photo: url })}
+            hint="De hele afbeelding wordt getoond, zonder bijsnijden. Zonder afbeelding zien gasten dit blok niet. Vergeet niet op te slaan."
+          />
+          <Input label="Bijschrift" hint="Optioneel" value={block.caption} onChange={(v) => onChange({ caption: v.slice(0, 200) })} />
         </>
       );
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { blockKey, formatDateLong, mapsHref } from "@/lib/invitation/format";
@@ -314,6 +315,14 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
         </FSection>
       );
 
+    case "image":
+      return (
+        <FSection type={blockKey(block)} bg="surface" corners={corners} seed={index * 5 + 2}>
+          <BlockImage block={block} />
+          <SprigDivider className="mt-8" />
+        </FSection>
+      );
+
     case "text":
       return (
         <FSection type={blockKey(block)} bg="surface" corners={corners} seed={index * 5 + 2}>
@@ -323,6 +332,13 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
               {block.text}
             </p>
           )}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
           <SprigDivider className="mt-8" />
         </FSection>
       );

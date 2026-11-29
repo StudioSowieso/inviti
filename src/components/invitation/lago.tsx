@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -185,6 +186,17 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
         </Wrap>
       );
 
+    case "image":
+      return (
+        <Wrap type={blockKey(block)} tone="cream" pad="8cqw 6cqw">
+          <div style={{ border: `0.5cqw solid ${col("text")}`, padding: "2.4cqw" }}>
+            <div style={{ border: `0.5cqw solid ${col("text")}`, padding: "4cqw" }}>
+              <BlockImage block={block} />
+            </div>
+          </div>
+        </Wrap>
+      );
+
     case "text":
       return (
         <Wrap type={blockKey(block)} tone="cream" pad="8cqw 6cqw">
@@ -192,6 +204,13 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
             <div style={{ border: `0.5cqw solid ${col("text")}`, padding: "12cqw 6cqw" }}>
               {block.title && <p style={{ ...script, color: col("text"), fontSize: "11cqw", lineHeight: 1.1 }}>{block.title}</p>}
               {block.text && <Text tone="cream" className="mt-[5cqw]">{block.text}</Text>}
+              <TextCta block={block}>
+                {(cta) => (
+                  <Button tone="cream" href={cta.href}>
+                    {cta.label}
+                  </Button>
+                )}
+              </TextCta>
             </div>
           </div>
         </Wrap>

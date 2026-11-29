@@ -1,5 +1,5 @@
 import { SUPABASE_URL } from "@/lib/supabase/config";
-import { normalizeMapsUrl } from "./format";
+import { normalizeLinkUrl, normalizeMapsUrl } from "./format";
 import type {
   Block,
   DresscodeBlock,
@@ -16,6 +16,7 @@ export function photoUrl(value: unknown): string {
 }
 
 export const MAX_TEXT_BLOCKS = 10;
+export const MAX_IMAGE_BLOCKS = 10;
 
 /** Een willekeurig id voor een nieuw tekstblok. */
 export function makeBlockId() {
@@ -30,6 +31,10 @@ export function newTextBlock(id = makeBlockId()): Block {
     title: "Goed om te weten",
     text: "Schrijf hier wat je met jullie gasten wilt delen.",
   };
+}
+
+export function newImageBlock(id = makeBlockId()): Block {
+  return { type: "image", id, enabled: true, photo: "", caption: "" };
 }
 
 export const MOVABLE_TYPES = ["countdown", "story", "program", "location", "dresscode", "rsvp"] as const;
@@ -174,39 +179,53 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         buttonLabel: str(raw.buttonLabel, base.buttonLabel, 40),
       };
     case "text":
+    case "image":
       return base;
     case "footer":
       return { ...base, enabled, closing: str(raw.closing, base.closing, 40), contactEmail: str(raw.contactEmail, base.contactEmail, 120) };
   }
 }
 
+/** Blokken die je zo vaak mag toevoegen als je wilt (tot een maximum); ze hebben elk een eigen id. */
+type RepeatableType = "text" | "image";
+
 /**
  * Controleert opgeslagen blokken tegen de blokken die bij deze pagina horen (`base`). Onbekende bloktypes
  * vallen weg, ontbrekende vaste blokken worden aangevuld. Hero staat altijd eerst, footer altijd laatst.
+ * Tekst- en afbeeldingsblokken mogen op elke pagina.
  */
 export function mergeBlocks(rawList: unknown, base: Block[]): Block[] {
   const rawBlocks = Array.isArray(rawList) ? rawList.filter(isRecord) : [];
-  const defaults = new Map(base.flatMap((b) => (b.type === "text" ? [] : [[b.type, b] as const])));
+  const defaults = new Map(base.flatMap((b) => (b.type === "text" || b.type === "image" ? [] : [[b.type, b] as const])));
   const seen = new Set<string>();
   const ordered: Block[] = [];
 
-  const textIds = new Set<string>();
+  const ids: Record<RepeatableType, Set<string>> = { text: new Set(), image: new Set() };
+  const limits: Record<RepeatableType, number> = { text: MAX_TEXT_BLOCKS, image: MAX_IMAGE_BLOCKS };
   for (const rb of rawBlocks) {
-    if (rb.type === "text") {
-      if (textIds.size >= MAX_TEXT_BLOCKS) continue;
-      let id = typeof rb.id === "string" && /^[a-z0-9]{4,12}$/.test(rb.id) && !textIds.has(rb.id) ? rb.id : "";
-      for (let n = textIds.size + 1; !id; n++) if (!textIds.has(`t${n}x`)) id = `t${n}x`;
-      textIds.add(id);
-      ordered.push({
-        type: "text",
-        id,
-        enabled: typeof rb.enabled === "boolean" ? rb.enabled : true,
-        title: str(rb.title, "", 120),
-        text: str(rb.text, ""),
-      });
+    if (rb.type === "text" || rb.type === "image") {
+      const used = ids[rb.type];
+      if (used.size >= limits[rb.type]) continue;
+      let id = typeof rb.id === "string" && /^[a-z0-9]{4,12}$/.test(rb.id) && !used.has(rb.id) ? rb.id : "";
+      for (let n = used.size + 1; !id; n++) if (!used.has(`t${n}xx`)) id = `t${n}xx`;
+      used.add(id);
+      const enabled = typeof rb.enabled === "boolean" ? rb.enabled : true;
+      ordered.push(
+        rb.type === "text"
+          ? {
+              type: "text",
+              id,
+              enabled,
+              title: str(rb.title, "", 120),
+              text: str(rb.text, ""),
+              buttonLabel: str(rb.buttonLabel, "", 40),
+              buttonUrl: normalizeLinkUrl(rb.buttonUrl),
+            }
+          : { type: "image", id, enabled, photo: photoUrl(rb.photo), caption: str(rb.caption, "", 200) },
+      );
       continue;
     }
-    const def = typeof rb.type === "string" ? defaults.get(rb.type as Exclude<Block["type"], "text">) : undefined;
+    const def = typeof rb.type === "string" ? defaults.get(rb.type as Exclude<Block["type"], RepeatableType>) : undefined;
     if (!def || seen.has(def.type)) continue;
     seen.add(def.type);
     ordered.push(normalizeBlock(def, rb));

@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -332,11 +333,25 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
         </Card>
       );
 
+    case "image":
+      return (
+        <Card type={blockKey(block)}>
+          <BlockImage block={block} />
+        </Card>
+      );
+
     case "text":
       return (
         <Card type={blockKey(block)}>
           {block.title && <Script className="text-center">{block.title}</Script>}
           {block.text && <Muted className="mx-auto mt-5 max-w-[17rem] text-center">{block.text}</Muted>}
+          <TextCta block={block}>
+            {(cta) => (
+              <SquareButton href={cta.href}>
+                {cta.label}
+              </SquareButton>
+            )}
+          </TextCta>
         </Card>
       );
 

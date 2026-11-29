@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -184,6 +185,13 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
         </Wrap>
       );
 
+    case "image":
+      return (
+        <Wrap type={blockKey(block)} tone="paper" pad="8cqw 9cqw 12cqw">
+          <BlockImage block={block} />
+        </Wrap>
+      );
+
     case "text":
       return (
         <Wrap type={blockKey(block)} tone="paper" pad="8cqw 9cqw 12cqw">
@@ -194,6 +202,13 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
             </InvHeading>
           )}
           {block.text && <Text tone="paper" className="mt-[5cqw]">{block.text}</Text>}
+          <TextCta block={block}>
+            {(cta) => (
+              <Button tone="paper" href={cta.href}>
+                {cta.label}
+              </Button>
+            )}
+          </TextCta>
         </Wrap>
       );
 

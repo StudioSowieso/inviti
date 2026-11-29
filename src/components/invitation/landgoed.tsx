@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -244,12 +245,28 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
         </Arch>
       );
 
+    case "image":
+      return (
+        <Green type={blockKey(block)}>
+          <div style={{ color: col("surface") }}>
+            <BlockImage block={block} />
+          </div>
+        </Green>
+      );
+
     case "text":
       return (
         <Green type={blockKey(block)}>
           {block.title && <Title title={block.title} tone="green" />}
           <Flourish className="mx-auto mt-[4cqw] w-[30cqw]" color={col("surface")} />
           {block.text && <Text tone="green" className="mt-[4cqw]">{block.text}</Text>}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton tone="green" href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
         </Green>
       );
 

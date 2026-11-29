@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -262,11 +263,25 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
         </ArchCard>
       );
 
+    case "image":
+      return (
+        <ArchCard type={blockKey(block)} arch={false}>
+          <BlockImage block={block} />
+        </ArchCard>
+      );
+
     case "text":
       return (
         <ArchCard type={blockKey(block)} arch={false}>
           {block.title && <Head title={block.title} />}
           {block.text && <Body className="mt-5">{block.text}</Body>}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
         </ArchCard>
       );
 

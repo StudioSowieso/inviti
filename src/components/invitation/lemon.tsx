@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -352,11 +353,25 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
         </Card>
       );
 
+    case "image":
+      return (
+        <Card type={blockKey(block)}>
+          <BlockImage block={block} />
+        </Card>
+      );
+
     case "text":
       return (
         <Card type={blockKey(block)}>
           {block.title ? <Head title={block.title} /> : <LemonSprig className="mx-auto" />}
           {block.text && <Body className="mt-5">{block.text}</Body>}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
         </Card>
       );
 

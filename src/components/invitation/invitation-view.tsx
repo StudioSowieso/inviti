@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
@@ -67,6 +68,24 @@ const CHAPTER_LABEL: Partial<Record<BlockType, string>> = {
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 
+/** Rand-knop met pijltje van het klassieke thema. */
+function LinkButton({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-5 inline-flex items-center gap-1.5 border px-4 py-2 text-[0.58rem]"
+      style={{ borderColor: col("text"), borderRadius: "var(--inv-radius)" }}
+    >
+      {children}
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </svg>
+    </a>
+  );
+}
+
 function HeroDate({ date, city }: { date: string; city: string }) {
   const d = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return null;
@@ -112,6 +131,8 @@ export type InvitationViewProps = {
   focusBlock?: string | null;
   /** Alleen op de gastpagina: wordt aangeroepen als een gast op de RSVP-knop tikt. */
   onRsvp?: () => void;
+  /** Alleen in de editor: toont ook een afbeeldingsblok waar nog geen foto in zit. */
+  showEmptyImages?: boolean;
   className?: string;
 };
 
@@ -124,6 +145,7 @@ export function InvitationView({
   onStageChange,
   focusBlock = null,
   onRsvp,
+  showEmptyImages = false,
   className = "",
 }: InvitationViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -246,7 +268,8 @@ export function InvitationView({
     if (top !== null) scrollRef.current?.scrollTo({ top, behavior: "smooth" });
   }, [focusBlock, stage, sectionTop]);
 
-  const visibleBlocksKey = config.blocks.filter((b) => b.enabled).map(blockKey).join("|");
+  const isShown = (b: Block) => b.enabled && (b.type !== "image" || showEmptyImages || !!b.photo);
+  const visibleBlocksKey = config.blocks.filter(isShown).map(blockKey).join("|");
   // Zacht binnenkomen: elk blok verschijnt (opacity + licht omhoog) zodra het in beeld scrolt. De CSS staat in
   // globals.css en staat uit bij "minder beweging". Zonder IntersectionObserver blijft alles gewoon zichtbaar.
   useEffect(() => {
@@ -330,7 +353,7 @@ export function InvitationView({
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
   const nature = theme.style !== "classic";
-  const visibleBlocks = config.blocks.filter((b) => b.enabled);
+  const visibleBlocks = config.blocks.filter(isShown);
   // De navigatiebalk volgt in "nature" de knopkleuren van het thema in plaats van donkerbruin.
   const navBg = nature ? "color-mix(in srgb, var(--inv-buttonBackground) 94%, transparent)" : "rgb(58 55 51 / 0.92)";
   const navMenuBg = nature ? "color-mix(in srgb, var(--inv-buttonBackground) 97%, black)" : "rgb(58 55 51 / 0.96)";
@@ -601,6 +624,13 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
         </Section>
       );
 
+    case "image":
+      return (
+        <Section type={blockKey(block)} bg="surface">
+          <BlockImage block={block} />
+        </Section>
+      );
+
     case "text":
       return (
         <Section type={blockKey(block)} bg="surface">
@@ -610,6 +640,13 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
               {block.text}
             </p>
           )}
+          <TextCta block={block}>
+            {(cta) => (
+              <LinkButton href={cta.href}>
+                {cta.label}
+              </LinkButton>
+            )}
+          </TextCta>
         </Section>
       );
 
@@ -651,18 +688,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
           <p className="mt-5 text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
             {block.address}
           </p>
-          <a
-            href={mapsHref(block.mapsUrl, block.title, config.city)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-1.5 border px-4 py-2 text-[0.58rem]"
-            style={{ borderColor: col("text"), borderRadius: "var(--inv-radius)" }}
-          >
-            Bekijk route
-            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M7 17 17 7M8 7h9v9" />
-            </svg>
-          </a>
+          <LinkButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</LinkButton>
         </Section>
       );
     }

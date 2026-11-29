@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { blockKey, formatDateLong, mapsHref } from "@/lib/invitation/format";
@@ -207,6 +208,15 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
         </section>
       );
 
+    case "image":
+      return (
+        <section data-block={blockKey(block)} className={wrap} style={{ background: col("background") }}>
+          <Card className="px-4 py-4 text-center" rot={rot}>
+            <BlockImage block={block} />
+          </Card>
+        </section>
+      );
+
     case "text":
       return (
         <section data-block={blockKey(block)} className={wrap} style={{ background: col("background") }}>
@@ -217,6 +227,13 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
                 {block.text}
               </p>
             )}
+            <TextCta block={block}>
+              {(cta) => (
+                <Button href={cta.href}>
+                  {cta.label}
+                </Button>
+              )}
+            </TextCta>
           </Card>
         </section>
       );

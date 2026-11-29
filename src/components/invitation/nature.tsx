@@ -1,5 +1,6 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -460,6 +461,14 @@ export function NatureBlockSection({
         </NSection>
       );
 
+    case "image":
+      return (
+        <NSection type={blockKey(block)} bg="background" index={index}>
+          <BlockImage block={block} />
+          <SprigDivider className="mt-9" />
+        </NSection>
+      );
+
     case "text":
       return (
         <NSection type={blockKey(block)} bg="background" index={index}>
@@ -469,6 +478,13 @@ export function NatureBlockSection({
               {block.text}
             </p>
           )}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
           <SprigDivider className="mt-9" />
         </NSection>
       );
