@@ -94,16 +94,17 @@ export function CookieConsent() {
     <>
       {choice === "granted" && <GoogleTagManager />}
       {visible && (
-        // Geen cookiemuur: de pagina blijft gewoon te gebruiken zonder te kiezen.
+        // Geen cookiemuur: de pagina blijft gewoon te gebruiken zonder te kiezen. Alleen de kaart is zichtbaar en
+        // klikbaar; de laag eromheen is doorzichtig (.brand-wine zet zelf een achtergrond, vandaar bg-transparent!).
         <div
           ref={banner}
           role="region"
           aria-label="Cookiekeuze"
           tabIndex={-1}
           data-nosnippet
-          className="brand-wine fixed inset-x-0 bottom-0 z-[60] p-3 text-ink outline-none sm:p-5"
+          className="brand-wine pointer-events-none fixed inset-x-0 bottom-0 z-[60] bg-transparent! p-3 text-ink outline-none sm:p-5"
         >
-          <div className="mx-auto flex max-h-[min(85dvh,36rem)] max-w-3xl flex-col rounded-3xl border border-line bg-paper p-4 shadow-[0_12px_50px_rgb(0_0_0/0.2)] sm:p-6">
+          <div className="pointer-events-auto mx-auto flex max-h-[min(85dvh,36rem)] max-w-3xl flex-col rounded-3xl border border-line bg-paper p-4 shadow-[0_4px_16px_rgb(0_0_0/0.1)] sm:p-6">
             {/* Alleen de tekst scrolt op een klein scherm; de knoppen blijven altijd in beeld. */}
             <div data-lenis-prevent className="min-h-0 overflow-y-auto">
               <div className="flex items-start justify-between gap-4">
