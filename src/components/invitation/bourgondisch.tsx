@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -150,9 +151,9 @@ function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
         <Doodle kind="heart" w="1.1rem" className="inv-pulse" />
       </div>
       {eyebrow && <Caps className="mt-3">{eyebrow}</Caps>}
-      <h2 className="mt-2 text-[2.3rem] leading-[1.1]" style={{ ...script, color: col("text") }}>
+      <InvHeading className="mt-2 text-[2.3rem] leading-[1.1]" style={{ ...script, color: col("text") }}>
         {title}
-      </h2>
+      </InvHeading>
     </header>
   );
 }
@@ -238,13 +239,13 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
                   {dateDots}
                 </p>
               )}
-              <h1
+              <InvTitle
                 className="mt-3 leading-[1.1] text-balance"
                 style={{ ...script, color: col("text"), fontSize: "min(12cqw, 3.4rem)" }}
                 aria-label={names}
               >
                 {config.partner1} <span style={{ color: col("accent") }}>&amp;</span> {config.partner2}
-              </h1>
+              </InvTitle>
               <p className="mt-5 text-[0.62rem] tracking-[0.28em] uppercase" style={{ ...heading, color: col("text") }}>
                 {block.eyebrow}
               </p>

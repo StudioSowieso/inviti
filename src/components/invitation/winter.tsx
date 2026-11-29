@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -58,9 +59,9 @@ function Title({ title, eyebrow, tone, size = 9.5 }: { title: string; eyebrow?: 
   return (
     <header className="text-center">
       {eyebrow && <p style={{ ...body, fontStyle: "italic", fontSize: "4cqw", letterSpacing: "0.1em", color: soft(tone), marginBottom: "4cqw" }}>{eyebrow}</p>}
-      <h2 className="uppercase" style={{ ...heading, color: ink(tone), fontSize: `${size}cqw`, lineHeight: 1.1, letterSpacing: "0.14em" }}>
+      <InvHeading className="uppercase" style={{ ...heading, color: ink(tone), fontSize: `${size}cqw`, lineHeight: 1.1, letterSpacing: "0.14em" }}>
         {title}
-      </h2>
+      </InvHeading>
     </header>
   );
 }
@@ -127,7 +128,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
 
             <div className="absolute inset-x-0 text-center" style={{ top: "40cqw" }}>
               {block.eyebrow && <p style={{ ...body, fontStyle: "italic", fontSize: "3.8cqw", letterSpacing: "0.12em", color: soft("paper"), marginBottom: "10cqw" }}>{block.eyebrow}</p>}
-              <h1 aria-label={names}>
+              <InvTitle aria-label={names}>
                 <span className="block" style={nameStyle}>
                   {config.partner1}
                 </span>
@@ -137,7 +138,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
                 <span className="block" style={nameStyle}>
                   {config.partner2}
                 </span>
-              </h1>
+              </InvTitle>
               <div style={{ marginTop: "12cqw" }}>
                 {date && <p style={{ ...caps(3.6, 0.24), color: col("text") }}>{date}</p>}
                 {(config.time || config.city) && (
@@ -194,9 +195,9 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
         <Wrap type={blockKey(block)} tone="paper" pad="8cqw 9cqw 12cqw">
           <PineSprig className="mx-auto" style={{ width: "34cqw", color: col("accent") }} />
           {block.title && (
-            <h2 className="uppercase" style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1.15, letterSpacing: "0.14em", marginTop: "7cqw" }}>
+            <InvHeading className="uppercase" style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1.15, letterSpacing: "0.14em", marginTop: "7cqw" }}>
               {block.title}
-            </h2>
+            </InvHeading>
           )}
           {block.text && <Text tone="paper" className="mt-[5cqw]">{block.text}</Text>}
         </Wrap>

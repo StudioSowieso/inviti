@@ -379,7 +379,7 @@ summary::-webkit-details-marker {
 
 /* Hero-kop iets kleiner in de bordeaux-uitvoering. */
 .brand-wine #hero h1 {
-  font-size: clamp(2.6rem, 6.4vw, 5.75rem);
+  font-size: clamp(2.4rem, 5.4vw, 4.75rem);
 }
 
 

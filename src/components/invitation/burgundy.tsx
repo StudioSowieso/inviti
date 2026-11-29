@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -30,9 +31,9 @@ function Head({ eyebrow, title, light }: { eyebrow?: string; title: string; ligh
           {eyebrow}
         </p>
       )}
-      <h2 className="mt-1 text-[2.3rem] leading-[1.05] uppercase" style={{ ...heading, color }}>
+      <InvHeading className="mt-1 text-[2.3rem] leading-[1.05] uppercase" style={{ ...heading, color }}>
         {title}
-      </h2>
+      </InvHeading>
     </header>
   );
 }
@@ -139,7 +140,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
               {block.eyebrow}
             </p>
 
-            <h1 className="text-center break-words" aria-label={names}>
+            <InvTitle className="text-center break-words" aria-label={names}>
               <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "21cqw", lineHeight: 1.02 }}>
                 {config.partner1}
               </span>
@@ -149,7 +150,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
               <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "21cqw", lineHeight: 1.02 }}>
                 {config.partner2}
               </span>
-            </h1>
+            </InvTitle>
 
             <div>
               <div className="flex items-end justify-between gap-[4cqw]" style={{ ...mono, color: col("text"), fontSize: "3.6cqw", lineHeight: 1.6 }}>

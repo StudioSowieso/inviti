@@ -22,7 +22,7 @@ export function DashboardMock() {
     <div className="flex h-full flex-col gap-4 bg-cream px-4 pt-7 pb-4 text-ink">
       <div>
         <p className="text-[11px] text-ink/60">Goedemorgen, Emma</p>
-        <h3 className="font-serif text-3xl leading-none font-medium">Welkom terug</h3>
+        <p className="font-serif text-3xl leading-none font-medium">Welkom terug</p>
       </div>
 
       <section className="rounded-2xl bg-forest p-4 text-paper">
@@ -51,7 +51,7 @@ export function DashboardMock() {
       </section>
 
       <section>
-        <h4 className="font-serif text-xl font-medium">Snel starten</h4>
+        <p className="font-serif text-xl font-medium">Snel starten</p>
         <ul className="mt-2 space-y-2">
           {quick.map(({ title, text, icon: Icon }) => (
             <li key={title} className="flex items-center gap-3 rounded-2xl border border-line bg-paper p-3">
@@ -83,7 +83,7 @@ export function VersturenMock() {
   return (
     <div className="flex h-full flex-col bg-cream px-4 pt-7 pb-4 text-ink">
       <p className="text-[10px] tracking-[0.2em] text-clay uppercase">Versturen</p>
-      <h3 className="mt-1 font-serif text-3xl leading-none font-medium">Uitnodigingen</h3>
+      <p className="mt-1 font-serif text-3xl leading-none font-medium">Uitnodigingen</p>
 
       <div className="mt-4 flex gap-1 rounded-full bg-paper p-1 text-[10px]">
         {tabs.map((t, i) => (
@@ -141,7 +141,7 @@ export function TodoMock() {
     <div className="flex h-full flex-col bg-cream px-4 pt-7 pb-4 text-ink">
       <p className="text-[10px] tracking-[0.2em] text-clay uppercase">To-do lijst</p>
       <div className="mt-1 flex items-end justify-between">
-        <h3 className="font-serif text-3xl leading-none font-medium">2 van 6</h3>
+        <p className="font-serif text-3xl leading-none font-medium">2 van 6</p>
         <span className="rounded-full bg-forest px-3 py-1.5 text-[11px] font-medium text-paper">+ To-do</span>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">

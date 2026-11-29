@@ -53,9 +53,9 @@ export function MarketingFooter({ brand = "wine" }: { brand?: "classic" | "wine"
         ))}
       </div>
       <div className="mx-auto max-w-6xl space-y-2 border-t border-paper/15 px-6 py-6 text-sm lg:px-10">
-        <p>© {new Date().getFullYear()} {COMPANY.tradeName}. Jullie dag, mooi geregeld.</p>
+        <p>© {new Date().getFullYear()} Proost Mee. Jullie dag, mooi geregeld.</p>
         <p className="text-paper/60">
-          {COMPANY.tradeName} is een handelsnaam van {COMPANY.legalName} · KvK {COMPANY.kvk} · btw {COMPANY.vat} ·{" "}
+          Proost Mee is een handelsnaam van {COMPANY.legalName} · KvK {COMPANY.kvk} · btw {COMPANY.vat} ·{" "}
           {COMPANY.street}, {COMPANY.postalCode} {COMPANY.city} ·{" "}
           <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-4 hover:text-paper">
             {COMPANY.email}

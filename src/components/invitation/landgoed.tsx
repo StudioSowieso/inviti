@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -33,7 +34,7 @@ function Title({ eyebrow, title, tone }: { eyebrow?: string; title: string; tone
           {eyebrow}
         </p>
       )}
-      <h2 style={{ ...script, color: ink(tone), fontSize: "15cqw", lineHeight: 1.05 }}>{title}</h2>
+      <InvHeading style={{ ...script, color: ink(tone), fontSize: "15cqw", lineHeight: 1.05 }}>{title}</InvHeading>
     </header>
   );
 }
@@ -162,7 +163,7 @@ function LandgoedHero({ block, config, names }: { block: Extract<Block, { type: 
         </p>
         <div className="mx-auto" style={{ height: "0.3cqw", width: "16cqw", marginTop: "4cqw", background: col("accent"), opacity: 0.6 }} />
 
-        <h1 aria-label={names} style={{ marginTop: "11cqw" }}>
+        <InvTitle aria-label={names} style={{ marginTop: "11cqw" }}>
           <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "15.5cqw", lineHeight: 1.05, fontWeight: 400 }}>
             {config.partner1}
           </span>
@@ -172,7 +173,7 @@ function LandgoedHero({ block, config, names }: { block: Extract<Block, { type: 
           <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "15.5cqw", lineHeight: 1.05, fontWeight: 400 }}>
             {config.partner2}
           </span>
-        </h1>
+        </InvTitle>
 
         {/* Hartje tussen twee lijnen */}
         <div className="flex items-center justify-center" style={{ gap: "3cqw", marginTop: "12cqw" }}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { blockKey, formatDateLong, mapsHref } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
@@ -195,9 +196,9 @@ function SectionHead({ eyebrow, title }: { eyebrow?: string; title: string }) {
           {eyebrow}
         </p>
       )}
-      <h2 className="mt-3 text-[1.45rem] leading-tight tracking-[0.14em] uppercase" style={heading}>
+      <InvHeading className="mt-3 text-[1.45rem] leading-tight tracking-[0.14em] uppercase" style={heading}>
         {title}
-      </h2>
+      </InvHeading>
     </div>
   );
 }

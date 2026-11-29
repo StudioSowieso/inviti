@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DemoContext } from "@/components/invitation/inv-title";
 import { InvitationView } from "@/components/invitation/invitation-view";
 import { defaultConfig } from "@/lib/invitation/defaults";
 import { FALLBACK_THEMES } from "@/lib/invitation/fallback-themes";
@@ -80,10 +81,11 @@ export function PhoneScreen({ slug, tone }: { slug: string; tone?: Tone }) {
   }, []);
 
   return (
-    <div ref={box} className="no-scrollbar absolute inset-0 overflow-hidden">
+    // Demo-inhoud: niet voorlezen en niet gebruiken als zoekfragment.
+    <div ref={box} aria-hidden data-nosnippet="" className="no-scrollbar absolute inset-0 overflow-hidden">
       {size && (
         <div style={{ width: SCREEN_W, height: size.h, transform: `scale(${size.k})`, transformOrigin: "top left" }}>
-          {renderScreen(slug, config, theme)}
+          <DemoContext.Provider value>{renderScreen(slug, config, theme)}</DemoContext.Provider>
         </div>
       )}
     </div>

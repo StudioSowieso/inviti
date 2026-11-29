@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
 import {
   formatDateLong,
@@ -483,9 +484,9 @@ function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <header className="text-center">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-2 text-[1.7rem] leading-[1.1] font-medium" style={heading}>
+      <InvHeading className="mt-2 text-[1.7rem] leading-[1.1] font-medium" style={heading}>
         {title}
-      </h2>
+      </InvHeading>
       <span className="mx-auto mt-3 block h-px w-8" style={{ background: col("accent") }} />
     </header>
   );

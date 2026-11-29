@@ -68,7 +68,7 @@ function wrap(i: number, pos: number) {
  * Hero zonder scroll-effecten: een lus met voorbeelden die je kunt slepen of met pijltjes bedient.
  * Het item in het midden wordt de telefoon; de rest staat als kaart naar het midden gedraaid.
  */
-export function PhoneHero({ tone }: { tone?: Tone }) {
+export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: string }) {
   const [pos, setPos] = useState(0);
   const posRef = useRef(0);
   const raf = useRef(0);
@@ -173,16 +173,17 @@ export function PhoneHero({ tone }: { tone?: Tone }) {
     >
       <p className="hero-pill mx-auto inline-flex items-center gap-2 rounded-full bg-blush px-4 py-1.5 text-sm text-forest">
         <Sparkle width={11} height={11} className="text-clay" />
-        Digitale bruiloftsuitnodigingen
+        Jullie dag, mooi geregeld.
       </p>
 
       <div className="relative mx-auto max-w-5xl">
-        <h1 className="mt-5 font-serif text-[clamp(1.6rem,6.6vw,5rem)] leading-[1.05] whitespace-nowrap font-medium tracking-tight text-forest">
-          Jullie dag, <span className="italic">mooi geregeld.</span>
+        <h1 className="mx-auto mt-5 max-w-3xl font-serif text-[clamp(2.25rem,5.6vw,4.25rem)] leading-[1.05] font-medium tracking-tight text-balance text-forest">
+          Digitale uitnodiging voor jullie <span className="italic">bruiloft</span>
         </h1>
 
         <p className="mx-auto mt-6 max-w-xl leading-relaxed text-ink/70">
-          Ontwerp een persoonlijke digitale uitnodiging, beheer jullie gastenlijst en houd alle RSVP&apos;s bij op één rustige plek.
+          Maak jullie online trouwuitnodiging, verstuur hem via WhatsApp, e-mail of een link per groep en houd per gast
+          de RSVP bij. Gastenlijst en dieetwensen staan op dezelfde plek.
         </p>
 
         {/* Notitie rechts van de kop (alleen in de klassieke uitvoering) */}
@@ -286,7 +287,7 @@ export function PhoneHero({ tone }: { tone?: Tone }) {
           Zo werkt het
         </Link>
       </div>
-      <p className="mt-4 text-sm text-ink/60">Begin gratis in de testomgeving. Je betaalt pas als je gaat versturen.</p>
+      <p className="mt-4 text-sm text-ink/60">Gratis uitproberen. Versturen kan voor eenmalig {priceLabel}, zonder abonnement.</p>
     </section>
   );
 }

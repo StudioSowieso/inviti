@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -57,9 +58,9 @@ function Wrap({ type, tone, children, className = "", pad = "14cqw 9cqw" }: { ty
 function Title({ title, eyebrow, tone }: { title: string; eyebrow?: string; tone: Tone }) {
   return (
     <header className="text-center">
-      <h2 className="uppercase" style={{ ...heading, color: ink(tone), fontSize: "11cqw", lineHeight: 1.05, letterSpacing: "0.03em" }}>
+      <InvHeading className="uppercase" style={{ ...heading, color: ink(tone), fontSize: "11cqw", lineHeight: 1.05, letterSpacing: "0.03em" }}>
         {title}
-      </h2>
+      </InvHeading>
       {eyebrow && (
         <p style={{ ...script, color: soft(tone), fontSize: "6.2cqw", lineHeight: 1.3, marginTop: "2.4cqw" }}>{eyebrow}</p>
       )}
@@ -127,7 +128,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
             {/* Eigen foto (anders de standaardfoto van het thema) met een doorzichtige groene laag eroverheen, zodat de tekst leesbaar blijft */}
             <StoryImg src={block.photo || LAGO_HERO_PHOTO} />
             <div aria-hidden="true" className="absolute inset-0" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${col("footerBackground")} 58%, transparent), color-mix(in srgb, ${col("footerBackground")} 74%, transparent))` }} />
-            <h1 className="relative" aria-label={names} style={{ color: col("background") }}>
+            <InvTitle className="relative" aria-label={names} style={{ color: col("background") }}>
               <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
                 {config.partner1}
               </span>
@@ -137,7 +138,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
               <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
                 {config.partner2}
               </span>
-            </h1>
+            </InvTitle>
             <p className="relative uppercase" style={{ ...heading, color: col("background"), fontSize: "4.4cqw", letterSpacing: "0.3em", marginTop: "9cqw" }}>
               {block.eyebrow}
             </p>
@@ -262,9 +263,9 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
         <section data-block="rsvp" className="relative" style={{ background: col("footerBackground"), ...CONTAINER }}>
           <div className="grid" style={{ gridTemplateColumns: "1fr 24%" }}>
             <div className="text-left" style={{ padding: "14cqw 8cqw" }}>
-              <h2 className="uppercase" style={{ ...heading, color: col("background"), fontSize: "11cqw", lineHeight: 1.05 }}>
+              <InvHeading className="uppercase" style={{ ...heading, color: col("background"), fontSize: "11cqw", lineHeight: 1.05 }}>
                 {block.title}
-              </h2>
+              </InvHeading>
               {block.eyebrow && <p style={{ ...script, color: soft("green"), fontSize: "6cqw", marginTop: "2cqw" }}>{block.eyebrow}</p>}
               <p className="whitespace-pre-line" style={{ ...body, color: soft("green"), fontSize: "4cqw", lineHeight: 1.65, marginTop: "6cqw" }}>
                 {block.text}

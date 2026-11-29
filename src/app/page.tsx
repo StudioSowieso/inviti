@@ -5,9 +5,9 @@ import { HOME_STRUCTURED_DATA } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/",
-  title: "Proost Mee — Digitale bruiloftsuitnodigingen en RSVP",
+  title: "Digitale uitnodiging bruiloft en RSVP-lijst | Proost Mee",
   description:
-    "Ontwerp jullie digitale bruiloftsuitnodiging, beheer de gastenlijst en volg alle RSVP's op één rustige plek.",
+    "Maak jullie digitale bruiloftsuitnodiging, beheer de gastenlijst en houd RSVP's bij. Gratis uitproberen, versturen voor eenmalig €99.",
 });
 
 export default function Home() {

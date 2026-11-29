@@ -2,6 +2,7 @@
 
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { formatDateDots } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { useCountdown } from "./use-countdown";
@@ -166,9 +167,9 @@ function Card({
 
 function Script({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <h2 className={`text-[2.6rem] leading-[1.05] ${className}`} style={script}>
+    <InvHeading className={`text-[2.6rem] leading-[1.05] ${className}`} style={script}>
       {children}
-    </h2>
+    </InvHeading>
   );
 }
 

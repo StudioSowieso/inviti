@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -59,7 +60,7 @@ function Title({ title, eyebrow, tone, size = 17 }: { title: string; eyebrow?: s
   return (
     <header className="text-center">
       {eyebrow && <p style={{ ...caps(3.2, 0.26), color: soft(tone), marginBottom: "3cqw" }}>{eyebrow}</p>}
-      <h2 style={{ ...heading, color: ink(tone), fontSize: `${size * 0.62}cqw`, lineHeight: 1.1, letterSpacing: "0.01em" }}>{title}</h2>
+      <InvHeading style={{ ...heading, color: ink(tone), fontSize: `${size * 0.62}cqw`, lineHeight: 1.1, letterSpacing: "0.01em" }}>{title}</InvHeading>
     </header>
   );
 }
@@ -118,7 +119,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
                 {block.eyebrow}
               </p>
             )}
-            <h1 className="absolute inset-x-0" aria-label={names} style={{ top: "17cqw" }}>
+            <InvTitle className="absolute inset-x-0" aria-label={names} style={{ top: "17cqw" }}>
               <span className="block" style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, marginLeft: "-1.5cqw", paddingLeft: "3cqw", whiteSpace: "nowrap" }}>
                 {config.partner1}
               </span>
@@ -126,7 +127,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
                 <span style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1, textTransform: "uppercase", marginBottom: "6cqw", letterSpacing: "0.04em" }}>en</span>
                 <span style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, whiteSpace: "nowrap", marginRight: "-6cqw" }}>{config.partner2}</span>
               </span>
-            </h1>
+            </InvTitle>
             <div className="absolute inset-x-0 text-center" style={{ top: "78cqw" }}>
               <Rule h={11} />
               {date && (
@@ -180,7 +181,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
         <Wrap type={blockKey(block)} tone="paper" pad="8cqw 9cqw">
           <Rule h={10} />
           {block.title && (
-            <h2 style={{ ...heading, fontSize: "9cqw", lineHeight: 1.15, marginTop: "7cqw" }}>{block.title}</h2>
+            <InvHeading style={{ ...heading, fontSize: "9cqw", lineHeight: 1.15, marginTop: "7cqw" }}>{block.title}</InvHeading>
           )}
           {block.text && <Text tone="paper" className="mt-[5cqw]">{block.text}</Text>}
         </Wrap>

@@ -1,0 +1,299 @@
+import Link from "next/link";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, Sparkle } from "@/components/icons";
+import { Eyebrow } from "@/components/landing/bits";
+import { PhoneFrame } from "@/components/landing/phone";
+import { PRICE_LABEL } from "@/lib/stripe";
+
+// De tekstblokken van de homepage, opgebouwd volgens het SEO/GEO-plan: elke kop krijgt meteen een
+// direct antwoord. Zet hier alleen beloften neer die de app vandaag echt waarmaakt. Gasten kunnen
+// nog niet zelf online reageren; zolang dat zo is, houdt het bruidspaar de RSVP per gast bij.
+
+const H2 = "font-serif text-4xl leading-[1.06] font-medium sm:text-5xl";
+const LEAD = "mt-6 leading-relaxed text-ink/75";
+
+function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="mt-8 inline-flex items-center gap-2 font-medium text-forest underline-offset-4 hover:underline">
+      {children} <ChevronRightIcon width={16} height={16} />
+    </Link>
+  );
+}
+
+const EXAMPLES = [
+  { slug: "leaf", name: "Leaf" },
+  { slug: "flowers", name: "Flowers" },
+  { slug: "modern", name: "Modern" },
+];
+
+const CONTENTS = [
+  "Een openingsanimatie, bijvoorbeeld een envelop die opengaat",
+  "Jullie namen, de datum en een aftelklok",
+  "Jullie verhaal, met foto's als jullie dat willen",
+  "Het programma van de dag en de locatie",
+  "De dresscode, met de kleuren erbij",
+  "Eigen tekstblokken voor alles wat gasten moeten weten",
+];
+
+export function ExampleSection() {
+  return (
+    <section aria-labelledby="trouwkaart" className="mx-auto max-w-6xl px-6 py-24 lg:px-10 lg:py-32">
+      <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <Eyebrow>Digitale trouwkaart</Eyebrow>
+          <h2 id="trouwkaart" className={`mt-5 ${H2}`}>
+            Zo ziet jullie digitale trouwkaart eruit
+          </h2>
+          <p className={LEAD}>
+            Jullie digitale trouwkaart is een uitnodiging die gasten openen via een link, gewoon op hun telefoon. Jullie
+            kiezen een thema en een kleurenpalet en bepalen zelf welke onderdelen erin staan:
+          </p>
+          <ul className="mt-6 space-y-3">
+            {CONTENTS.map((c) => (
+              <li key={c} className="flex gap-3 text-[0.95rem] leading-relaxed">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-sage text-forest">
+                  <CheckIcon width={11} height={11} />
+                </span>
+                {c}
+              </li>
+            ))}
+          </ul>
+          <TextLink href="/themas">Bekijk alle trouwkaartthema&apos;s</TextLink>
+        </div>
+        <div className="grid grid-cols-3 items-start gap-3 sm:gap-6">
+          {EXAMPLES.map((e, i) => (
+            <figure key={e.slug} className={i === 1 ? "sm:mt-10" : ""}>
+              <div role="img" aria-label={`Voorbeeld van een digitale trouwuitnodiging in het thema ${e.name}`}>
+                <PhoneFrame slugs={[e.slug]} className="w-full" />
+              </div>
+              <figcaption className="mt-3 text-center text-sm text-ink/65">Thema {e.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const STEPS = [
+  {
+    title: "1. Maak jullie uitnodiging",
+    text: "Kies een thema en vul jullie namen, de trouwdatum en de onderdelen van de dag in. Nodigen jullie daggasten en avondgasten uit? Dan krijgt elke groep een eigen versie.",
+  },
+  {
+    title: "2. Zet jullie gastenlijst klaar",
+    text: "Voeg gasten toe of importeer ze uit een spreadsheet (CSV-bestand). Per gast bewaren jullie de contactgegevens, +1, dieetwensen en de groep.",
+  },
+  {
+    title: "3. Verstuur en houd de RSVP's bij",
+    text: "Jullie versturen de huwelijksuitnodiging zelf: via WhatsApp, e-mail of een link per groep. Daarna zetten jullie per gast op aanwezig, afgemeld of geen reactie.",
+  },
+];
+
+export function StepsSection() {
+  return (
+    <section aria-labelledby="stappen" className="border-y border-line/70 bg-paper px-6 py-24 lg:px-10 lg:py-32">
+      <div className="mx-auto max-w-6xl">
+        <h2 id="stappen" className={`max-w-2xl ${H2}`}>
+          In drie stappen van uitnodiging naar RSVP
+        </h2>
+        <p className={`max-w-2xl ${LEAD}`}>
+          Jullie maken de online trouwuitnodiging, zetten de gastenlijst klaar en versturen de uitnodiging zelf. Wie er
+          komt, houden jullie bij in dezelfde lijst.
+        </p>
+        <ol className="mt-12 grid gap-5 md:grid-cols-3">
+          {STEPS.map((s) => (
+            <li key={s.title} data-card className="card p-7">
+              <h3 className="font-serif text-2xl leading-tight font-medium">{s.title}</h3>
+              <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/70">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <TextLink href="/zo-werkt-het">Lees hoe Proost Mee werkt</TextLink>
+      </div>
+    </section>
+  );
+}
+
+const COMPARISON: [string, string, string][] = [
+  [
+    "Kosten",
+    `Gratis maken. Versturen kost eenmalig ${PRICE_LABEL}, niet per gast.`,
+    "Drukwerk, enveloppen en meestal postzegels. Hoe meer kaarten, hoe hoger de rekening.",
+  ],
+  ["Versturen", "Zelf, via WhatsApp, e-mail of een link per groep.", "Per post of persoonlijk afgeven. Eerst adressen verzamelen."],
+  [
+    "Iets wijzigen",
+    "Passen jullie iets aan, dan zien gasten via dezelfde link de nieuwe versie.",
+    "Na het drukken is een nieuwe kaart of een los bericht nodig.",
+  ],
+  [
+    "Reacties bijhouden",
+    "Per gast in jullie gastenlijst, naast +1 en dieetwensen.",
+    "Zelf op een lijst, tenzij jullie daar iets anders voor regelen.",
+  ],
+  ["Bewaren", "Een link: handig, maar niet tastbaar.", "Een blijvend aandenken, voor op de koelkast of in een plakboek."],
+  ["Voor wie handig", "Gasten met een smartphone of computer.", "Ook gasten die liever niets op een scherm doen."],
+];
+
+export function ComparisonSection() {
+  return (
+    <section aria-labelledby="vergelijking" className="mx-auto max-w-5xl px-6 py-24 lg:py-32">
+      <h2 id="vergelijking" className={`max-w-2xl ${H2}`}>
+        Digitaal of papieren trouwkaarten?
+      </h2>
+      <p className={`max-w-2xl ${LEAD}`}>
+        Digitale trouwkaarten zijn handig als jullie niet per kaart willen betalen en reacties en gastgegevens op één
+        plek willen houden. Papier wint als jullie een tastbaar aandenken belangrijk vinden of veel gasten niet online
+        zijn. Combineren kan ook: papier voor wie dat fijn vindt, een link voor de rest.
+      </p>
+      <div className="mt-10 overflow-hidden rounded-[1.25rem] border border-line bg-paper">
+        <table className="w-full table-fixed text-left text-[0.8rem] leading-relaxed sm:text-[0.95rem]">
+          <caption className="sr-only">Vergelijking van een digitale uitnodiging met Proost Mee en papieren trouwkaarten</caption>
+          <thead className="bg-sage/70">
+            <tr>
+              <th scope="col" className="w-[26%] p-3 sm:p-4">
+                <span className="sr-only">Onderdeel</span>
+              </th>
+              <th scope="col" className="p-3 align-bottom font-semibold text-forest sm:p-4">
+                Digitaal met Proost Mee
+              </th>
+              <th scope="col" className="p-3 align-bottom font-semibold sm:p-4">
+                Papieren trouwkaarten
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {COMPARISON.map(([what, digital, paper]) => (
+              <tr key={what} className="align-top">
+                <th scope="row" className="p-3 font-semibold break-words hyphens-auto sm:p-4">
+                  {what}
+                </th>
+                <td className="p-3 sm:p-4">{digital}</td>
+                <td className="p-3 text-ink/70 sm:p-4">{paper}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+const PLANS = [
+  {
+    name: "Gratis uitproberen",
+    price: "€0",
+    note: "Zonder betaalgegevens",
+    items: ["Uitnodiging ontwerpen met thema en openingsanimatie", "Gastenlijst opbouwen en importeren", "To-do lijst met deadlines"],
+  },
+  {
+    name: "Volledige versie",
+    price: PRICE_LABEL,
+    note: "Eenmalig, geen abonnement",
+    items: [
+      "Alles uit de gratis versie",
+      "Persoonlijke uitnodiging naar al jullie gasten sturen",
+      "Versturen via WhatsApp, e-mail of een link per groep",
+    ],
+  },
+];
+
+export function PriceSection() {
+  return (
+    <section aria-labelledby="kosten" className="bg-sage/60 px-6 py-24 lg:py-32">
+      <div className="mx-auto max-w-4xl">
+        <h2 id="kosten" className={H2}>
+          Wat kost Proost Mee?
+        </h2>
+        <p className={`max-w-2xl ${LEAD}`}>
+          Proost Mee kost eenmalig {PRICE_LABEL} als jullie de uitnodiging gaan versturen. Er is geen abonnement.
+          Ontwerpen en de gastenlijst voorbereiden is gratis.
+        </p>
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          {PLANS.map((p) => (
+            <div key={p.name} data-card className="card p-8">
+              <h3 className="font-serif text-2xl font-medium">{p.name}</h3>
+              <p className="mt-3 font-serif text-5xl leading-none font-medium">{p.price}</p>
+              <p className="mt-2 text-sm text-ink/65">{p.note}</p>
+              <ul className="mt-6 space-y-3 text-[0.95rem]">
+                {p.items.map((t) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-sage text-forest">
+                      <CheckIcon width={11} height={11} />
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <TextLink href="/prijzen">Bekijk de prijzen en wat erbij zit</TextLink>
+      </div>
+    </section>
+  );
+}
+
+const FAQ: { q: string; a: React.ReactNode }[] = [
+  {
+    q: "Kunnen we de bruiloftsuitnodiging via WhatsApp versturen?",
+    a: "Ja. Bij elke gast met een telefoonnummer staat een WhatsApp-knop. Die opent een kant-en-klaar bericht met de naam en de persoonlijke link, dat jullie vanaf je eigen nummer versturen. Versturen kan ook via jullie eigen e-mail of met een link per groep, en hoort bij de volledige versie.",
+  },
+  {
+    q: "Hebben gasten een app of account nodig?",
+    a: "Nee. Gasten tikken op de link en de uitnodiging opent in de browser van hun telefoon of computer.",
+  },
+  {
+    q: "Kunnen daggasten en avondgasten een andere uitnodiging krijgen?",
+    a: "Ja. Elke groep uit jullie gastenlijst kan een eigen uitnodiging krijgen. De onderdelen, zoals het programma en de teksten, verschillen per groep. Thema, kleuren, openingsanimatie en de algemene gegevens van jullie bruiloft blijven gelijk.",
+  },
+  {
+    q: "Hoe houden we RSVP's, dieetwensen en een +1 bij?",
+    a: "In de gastenlijst staat per gast de naam, de contactgegevens, een eventuele +1, de dieetwens en de groep. Jullie zetten zelf de status op aanwezig, afgemeld of geen reactie. Het overzicht telt de aantallen op en de lijst kunnen jullie downloaden als CSV-bestand.",
+  },
+  {
+    q: "Is Proost Mee gratis?",
+    a: `Uitproberen is gratis: jullie ontwerpen de uitnodiging, bouwen de gastenlijst op en gebruiken de to-do lijst. Versturen kan met de volledige versie. Die kost eenmalig ${PRICE_LABEL}, zonder abonnement.`,
+  },
+  {
+    q: "Wat gebeurt er met de gegevens van onze gasten?",
+    a: (
+      <>
+        Jullie gastgegevens gebruiken we niet voor reclame en verkopen we niet door. We bewaren ze uiterlijk 12 maanden
+        na de ingevulde trouwdatum en daarna verwijderen of anonimiseren we ze. Alles staat in onze{" "}
+        <Link href="/privacy" className="font-medium text-forest underline underline-offset-4">
+          privacyverklaring
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: "Wie zit er achter Proost Mee?",
+    a: "Proost Mee is een dienst van Studio Sowieso. Onze bedrijfsgegevens en ons e-mailadres staan onderaan elke pagina.",
+  },
+];
+
+export function FaqSection() {
+  return (
+    <section aria-labelledby="vragen" className="mx-auto max-w-2xl px-6 py-24 lg:py-32">
+      <p className="eyebrow flex items-center gap-2 text-clay">
+        Goed om te weten <Sparkle width={9} height={9} />
+      </p>
+      <h2 id="vragen" className={`mt-5 ${H2}`}>
+        Veelgestelde vragen
+      </h2>
+      <div className="mt-8 divide-y divide-line border-y border-line">
+        {FAQ.map((f) => (
+          <details key={f.q} className="group py-5">
+            <summary className="flex cursor-pointer items-center justify-between gap-4">
+              <h3 className="font-serif text-2xl leading-snug font-medium">{f.q}</h3>
+              <ChevronDownIcon width={20} height={20} className="shrink-0 text-clay transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="mt-3 leading-relaxed text-ink/75">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}

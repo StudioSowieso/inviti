@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -58,9 +59,9 @@ function Title({ title, eyebrow, tone, size = 9.5 }: { title: string; eyebrow?: 
   return (
     <header className="text-center">
       {eyebrow && <p style={{ ...caps(3, 0.26), color: soft(tone), marginBottom: "3.5cqw" }}>{eyebrow}</p>}
-      <h2 className="uppercase" style={{ ...heading, color: ink(tone), fontSize: `${size}cqw`, lineHeight: 1.1, letterSpacing: "0.04em" }}>
+      <InvHeading className="uppercase" style={{ ...heading, color: ink(tone), fontSize: `${size}cqw`, lineHeight: 1.1, letterSpacing: "0.04em" }}>
         {title}
-      </h2>
+      </InvHeading>
     </header>
   );
 }
@@ -129,7 +130,7 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
 
             <div className="absolute" style={{ left: "11cqw", top: "58cqw", right: "46cqw" }}>
               {block.eyebrow && <p style={{ ...caps(3, 0.22), color: soft("paper"), marginBottom: "7cqw", whiteSpace: "nowrap" }}>{block.eyebrow}</p>}
-              <h1 aria-label={names} style={{ whiteSpace: "nowrap" }}>
+              <InvTitle aria-label={names} style={{ whiteSpace: "nowrap" }}>
                 <span className="block" style={nameStyle}>
                   {config.partner1}
                   <span style={{ fontSize: "0.5em", marginLeft: "0.35em" }}>&amp;</span>
@@ -137,7 +138,7 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
                 <span className="block" style={nameStyle}>
                   {config.partner2}
                 </span>
-              </h1>
+              </InvTitle>
               <div style={{ marginTop: "8cqw" }}>
                 {date && <p style={{ ...caps(3.8, 0.14), color: col("text") }}>{date}</p>}
                 {(config.time || config.city) && <p style={{ ...caps(3.2, 0.14), color: col("text") }}>{[config.time && `${config.time} uur`, config.city].filter(Boolean).join(" · ")}</p>}
@@ -188,9 +189,9 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
         <Wrap type={blockKey(block)} tone="paper" pad="8cqw 9cqw 12cqw">
           <Sprig className="mx-auto" style={{ width: "15cqw", color: col("accent"), transform: "rotate(-8deg)" }} />
           {block.title && (
-            <h2 className="uppercase" style={{ ...heading, fontSize: "8cqw", lineHeight: 1.12, letterSpacing: "0.04em", marginTop: "6cqw" }}>
+            <InvHeading className="uppercase" style={{ ...heading, fontSize: "8cqw", lineHeight: 1.12, letterSpacing: "0.04em", marginTop: "6cqw" }}>
               {block.title}
-            </h2>
+            </InvHeading>
           )}
           {block.text && <Text tone="paper" className="mt-[5cqw]">{block.text}</Text>}
         </Wrap>

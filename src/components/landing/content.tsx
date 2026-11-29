@@ -50,14 +50,3 @@ export const FEATURES = [
     text: "Plan alles wat nog moet gebeuren en koppel het aan een persoon. Proost Mee vinkt zelf af wanneer de gastenlijst klaar is of de uitnodigingen zijn verstuurd.",
   },
 ];
-
-export const USPS = [
-  "Gepersonaliseerde uitnodiging",
-  "Eigen bruiloftswebsite",
-  "Gastenlijst met groepen",
-  "Persoonlijk versturen",
-  "Import uit spreadsheet",
-  "RSVP-overzicht",
-  "To-do met deadlines",
-  "Negen thema's",
-];

@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -50,9 +51,9 @@ function Wrap({ type, tone, children, className = "", pad = "14cqw 9cqw" }: { ty
 function Title({ title, eyebrow, tone, size = 13 }: { title: string; eyebrow?: string; tone: Tone; size?: number }) {
   return (
     <header className="text-center">
-      <h2 className="lowercase" style={{ ...heading, color: ink(tone), fontSize: `${size}cqw`, lineHeight: 1.02, letterSpacing: "-0.01em" }}>
+      <InvHeading className="lowercase" style={{ ...heading, color: ink(tone), fontSize: `${size}cqw`, lineHeight: 1.02, letterSpacing: "-0.01em" }}>
         {title}
-      </h2>
+      </InvHeading>
       {eyebrow && (
         <p className="lowercase" style={{ ...body, color: soft(tone), fontSize: "4.2cqw", lineHeight: 1.4, marginTop: "3cqw" }}>
           {eyebrow}
@@ -159,10 +160,10 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
               </p>
             )}
 
-            <h1 className="absolute inset-x-0 text-center lowercase" aria-label={names} style={{ ...heading, top: "47cqw", fontSize: `${size}cqw`, lineHeight: 0.92, letterSpacing: "-0.02em" }}>
+            <InvTitle className="absolute inset-x-0 text-center lowercase" aria-label={names} style={{ ...heading, top: "47cqw", fontSize: `${size}cqw`, lineHeight: 0.92, letterSpacing: "-0.02em" }}>
               <span className="block">{config.partner1}</span>
               <span className="block">{second}</span>
-            </h1>
+            </InvTitle>
 
             <Sparkle className="inv-pulse absolute" style={{ left: "4cqw", top: "47cqw", width: "5cqw" }} />
             <Sparkle className="inv-pulse absolute" style={{ left: "88cqw", top: "92cqw", width: "4cqw" }} />
@@ -229,9 +230,9 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
             <Curl className="absolute" style={{ left: "-1.5cqw", top: "-1.5cqw", width: "17cqw" }} />
             <Curl className="absolute" style={{ right: "-1.5cqw", bottom: "-1.5cqw", width: "17cqw", transform: "rotate(180deg)" }} />
             {block.title && (
-              <h2 className="lowercase" style={{ ...heading, fontSize: "9.6cqw", lineHeight: 1.05 }}>
+              <InvHeading className="lowercase" style={{ ...heading, fontSize: "9.6cqw", lineHeight: 1.05 }}>
                 {block.title}
-              </h2>
+              </InvHeading>
             )}
             {block.text && <Text tone="paper" className="mt-[5cqw]">{block.text}</Text>}
           </div>

@@ -2,6 +2,7 @@
 
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { formatDateDots, formatDateLong } from "@/lib/invitation/format";
 import { useCountdown } from "./use-countdown";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -311,9 +312,9 @@ function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <header className="text-center">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-2.5 text-[2rem] leading-[1.1] font-medium italic" style={heading}>
+      <InvHeading className="mt-2.5 text-[2rem] leading-[1.1] font-medium italic" style={heading}>
         {title}
-      </h2>
+      </InvHeading>
       <SprigDivider className="mt-4" />
     </header>
   );
@@ -435,9 +436,9 @@ export function NatureBlockSection({
         <NSection type="countdown" bg="background" index={index}>
           <div className="text-center">
             {block.eyebrow && <Eyebrow>{block.eyebrow}</Eyebrow>}
-            <h2 className="mt-2 text-[1.35rem] leading-tight italic" style={heading}>
+            <InvHeading className="mt-2 text-[1.35rem] leading-tight italic" style={heading}>
               {block.title}
-            </h2>
+            </InvHeading>
           </div>
           <NatureCountdown date={config.date} time={config.time} />
           <SprigDivider className="mt-9" />

@@ -2,6 +2,7 @@
 
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { formatDateDots, formatDateLong } from "@/lib/invitation/format";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { ChapelIcon, EnvelopeIcon, NatureCountdown, programIcon } from "./nature";
@@ -267,9 +268,9 @@ function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
           <Branch size={50} />
         </div>
       )}
-      <h2 className="mt-3.5 text-[2rem] leading-[1.1] font-medium italic" style={heading}>
+      <InvHeading className="mt-3.5 text-[2rem] leading-[1.1] font-medium italic" style={heading}>
         {title}
-      </h2>
+      </InvHeading>
       <span className="mx-auto mt-4 block h-px w-10" style={{ background: col("accent") }} />
     </header>
   );
@@ -343,9 +344,9 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
         <LSection type="countdown" bg="background">
           <div className="text-center">
             {block.eyebrow && <Eyebrow>{block.eyebrow}</Eyebrow>}
-            <h2 className="mt-2 text-[1.35rem] leading-tight italic" style={heading}>
+            <InvHeading className="mt-2 text-[1.35rem] leading-tight italic" style={heading}>
               {block.title}
-            </h2>
+            </InvHeading>
           </div>
           <NatureCountdown date={config.date} time={config.time} />
           <BranchPair size={170} className="mt-10" />
