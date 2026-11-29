@@ -8,7 +8,8 @@ import { FALLBACK_THEMES } from "@/lib/invitation/fallback-themes";
 import { DashboardMock, TodoMock, VersturenMock } from "./backoffice-mocks";
 import { GuestMock } from "./guest-mock";
 import { applyPalette } from "@/lib/invitation/palettes";
-import type { ThemeColors } from "@/lib/invitation/types";
+import { buildExtraConfig } from "@/lib/invitation/extras";
+import type { ExtraKind, ThemeColors } from "@/lib/invitation/types";
 
 /** Kleurtoon van de voorbeelden: "olive" zet de uitnodigingen om naar bruin en olijfgroen. */
 export type Tone = "olive";
@@ -56,11 +57,14 @@ function renderScreen(slug: string, config: ReturnType<typeof defaultConfig>, th
 }
 
 /** Een echte uitnodiging, op vaste breedte gerenderd en geschaald naar de ruimte. */
-export function PhoneScreen({ slug, tone }: { slug: string; tone?: Tone }) {
+export function PhoneScreen({ slug, tone, kind }: { slug: string; tone?: Tone; kind?: ExtraKind }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ k: number; h: number } | null>(null);
 
-  const config = useMemo(() => ({ ...defaultConfig({ partner1: "Emma", partner2: "Mats" }), animation: "none" as const }), []);
+  const config = useMemo(() => {
+    const main = { ...defaultConfig({ partner1: "Emma", partner2: "Mats" }), animation: "none" as const };
+    return kind ? buildExtraConfig(kind, main, null) : main;
+  }, [kind]);
   const theme = useMemo(() => {
     const t = FALLBACK_THEMES.find((x) => x.slug === slug) ?? FALLBACK_THEMES[0];
     const themed = applyPalette(t, "standaard");
@@ -93,7 +97,18 @@ export function PhoneScreen({ slug, tone }: { slug: string; tone?: Tone }) {
 }
 
 /** Telefoonframe met één uitnodiging of scherm erin (themagalerij en inlogpagina's). */
-export function PhoneFrame({ slugs, className = "", tone }: { slugs: string[]; className?: string; tone?: Tone }) {
+export function PhoneFrame({
+  slugs,
+  className = "",
+  tone,
+  kind,
+}: {
+  slugs: string[];
+  className?: string;
+  tone?: Tone;
+  /** Toon een Save the Date of After Wedding in plaats van de trouwuitnodiging. */
+  kind?: ExtraKind;
+}) {
   return (
     <div
       className={`relative aspect-[340/720] rounded-[15%/7%] bg-ink p-[2.6%] shadow-[0_60px_90px_-40px_rgb(0_0_0/0.65),0_0_0_1.5px_rgb(255_255_255/0.08)_inset] ${className}`}
@@ -105,7 +120,7 @@ export function PhoneFrame({ slugs, className = "", tone }: { slugs: string[]; c
             className="pointer-events-none absolute inset-0"
             style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
           >
-            <PhoneScreen slug={slug} tone={tone} />
+            <PhoneScreen slug={slug} tone={tone} kind={kind} />
           </div>
         ))}
       </div>

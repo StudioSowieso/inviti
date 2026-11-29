@@ -13,6 +13,14 @@ const COLUMNS = [
     ],
   },
   {
+    title: "Digitaal trouwen",
+    links: [
+      { href: "/digitale-trouwkaart", label: "Digitale trouwkaart" },
+      { href: "/save-the-date", label: "Save the date" },
+      { href: "/rsvp-bruiloft", label: "RSVP bruiloft" },
+    ],
+  },
+  {
     title: "Account",
     links: [
       { href: "/account-aanmaken", label: "Aan de slag" },
@@ -31,7 +39,7 @@ const COLUMNS = [
 export function MarketingFooter({ brand = "wine" }: { brand?: "classic" | "wine" }) {
   return (
     <footer className="bg-forest text-paper/80">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 sm:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr] lg:gap-8 lg:px-10">
         <div>
           <Logo className="w-44 text-paper" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed">

@@ -68,3 +68,55 @@ export function breadcrumb(name: string, path: string) {
     ],
   };
 }
+
+/**
+ * Structured data voor een inhoudelijke landingspagina: de pagina zelf, het kruimelpad en de vragen.
+ * De vragen en antwoorden moeten precies zo zichtbaar op de pagina staan (gebruik dezelfde lijst voor beide).
+ * Let op: Google toont sinds mei 2026 geen uitgebreide FAQ-resultaten meer; dit helpt alleen bij het begrijpen
+ * van de pagina.
+ */
+export function seoPageStructuredData({
+  path,
+  name,
+  title,
+  description,
+  faq,
+}: {
+  path: string;
+  /** Korte naam, ook gebruikt in het kruimelpad. */
+  name: string;
+  title: string;
+  description: string;
+  faq: { q: string; a: string }[];
+}) {
+  const url = `${SITE_URL}${path}`;
+  const { itemListElement } = breadcrumb(name, path);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: "nl-NL",
+        isPartOf: { "@type": "WebSite", "@id": `${HOME}#website`, url: HOME, name: "Proost Mee" },
+        publisher: { "@type": "Organization", "@id": ORGANIZATION_ID, url: HOME, name: "Proost Mee" },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        primaryImageOfPage: `${SITE_URL}/images/delen.png`,
+      },
+      { "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`, itemListElement },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#vragen`,
+        isPartOf: { "@id": `${url}#webpage` },
+        mainEntity: faq.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+}

@@ -70,6 +70,9 @@ export function ExampleSection() {
             ))}
           </ul>
           <ButtonLink href="/themas">Bekijk alle trouwkaartthema&apos;s</ButtonLink>
+          <div>
+            <TextLink href="/digitale-trouwkaart">Zo maak je een digitale trouwkaart</TextLink>
+          </div>
         </div>
         <div className="grid grid-cols-3 items-start gap-3 sm:gap-6">
           {EXAMPLES.map((e, i) => (
@@ -121,6 +124,9 @@ export function StepsSection() {
           ))}
         </ol>
         <ButtonLink href="/zo-werkt-het">Lees hoe Proost Mee werkt</ButtonLink>
+        <div>
+          <TextLink href="/rsvp-bruiloft">Alles over RSVP voor jullie bruiloft</TextLink>
+        </div>
       </div>
     </section>
   );
@@ -160,7 +166,7 @@ const COMPARISON: [string, ReactNode, ReactNode][] = [
 export function ComparisonSection() {
   return (
     <section aria-labelledby="vergelijking" className="mx-auto max-w-5xl px-6 py-24 lg:py-32">
-      <h2 id="vergelijking" className={`max-w-2xl ${H2}`}>
+      <h2 id="vergelijking" className={`max-w-2xl scroll-mt-28 ${H2}`}>
         Digitaal of papieren trouwkaarten?
       </h2>
       <p className={`max-w-2xl ${LEAD}`}>
