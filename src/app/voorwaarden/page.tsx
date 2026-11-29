@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalList, LegalPage, LegalSection, MailLink } from "@/components/landing/legal-page";
 import { COMPANY } from "@/lib/company";
 import { PRICE_LABEL } from "@/lib/stripe";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/voorwaarden" },
+export const metadata = publicPageMetadata({
+  path: "/voorwaarden",
   title: "Algemene voorwaarden — Proost Mee",
   description: "De voorwaarden voor het gebruik van Proost mee: de dienst, betaling via Stripe, herroeping, gegevens en aansprakelijkheid.",
-};
+});
 
 export default function TermsPage() {
   return (

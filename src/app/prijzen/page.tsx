@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { CtaBand, PageIntro } from "@/components/landing/bits";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PRICE_LABEL } from "@/lib/stripe";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/prijzen" },
+export const metadata = publicPageMetadata({
+  path: "/prijzen",
   title: "Prijzen — Proost Mee",
   description: `Begin gratis in de testomgeving en ontwerp je uitnodiging. Versturen kan met de volledige versie, eenmalig ${PRICE_LABEL}, geen abonnement.`,
-};
+});
 
 const FREE = [
   "Je uitnodiging ontwerpen met thema en openingsanimatie",

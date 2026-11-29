@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import { CtaBand, Eyebrow } from "@/components/landing/bits";
 import { FEATURES, STEPS } from "@/components/landing/content";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PRICE_LABEL } from "@/lib/stripe";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/zo-werkt-het" },
+export const metadata = publicPageMetadata({
+  path: "/zo-werkt-het",
   title: "Zo werkt het — Proost Mee",
   description:
     "In drie stappen van idee naar RSVP: ontwerp de uitnodiging, maak de gastenlijst en verstuur en volg de reacties.",
-};
+});
 
 export default function ZoWerktHetPage() {
   return (

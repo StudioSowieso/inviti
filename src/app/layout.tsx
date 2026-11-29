@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Cormorant_Garamond, Figtree, Jost, Outfit } from "next/font/google";
+import { SHARE_IMAGE, sharing } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Proost Mee — Jullie bruiloft, mooi geregeld",
   description: "Verstuur online bruiloftsuitnodigingen en houd RSVP's bij.",
+  ...sharing(SHARE_IMAGE),
 };
 
 export const viewport: Viewport = {

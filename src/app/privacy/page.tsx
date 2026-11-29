@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { LegalList, LegalPage, LegalSection, MailLink } from "@/components/landing/legal-page";
 import Link from "next/link";
 import { COMPANY } from "@/lib/company";
+import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/privacy" },
+export const metadata = publicPageMetadata({
+  path: "/privacy",
   title: "Privacyverklaring — Proost Mee",
   description: "Welke gegevens Proost mee verwerkt, waarom, met wie we ze delen en welke rechten je hebt.",
-};
+});
 
 export default function PrivacyPage() {
   return (

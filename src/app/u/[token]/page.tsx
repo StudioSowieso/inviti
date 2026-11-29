@@ -5,9 +5,12 @@ import { normalizeConfig } from "@/lib/invitation/defaults";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { getThemes, pickTheme } from "@/lib/invitation/themes";
 import { createClient } from "@/lib/supabase/server";
+import { INVITE_SHARE_IMAGE, sharing } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Je bent uitgenodigd",
+  description: "Open je persoonlijke uitnodiging.",
+  ...sharing(INVITE_SHARE_IMAGE),
   robots: { index: false, follow: false },
 };
 
