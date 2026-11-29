@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Cormorant_Garamond, Figtree, Jost, Outfit } from "next/font/google";
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
 import { SHARE_IMAGE, sharing } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -46,7 +47,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="nl" className={`${cormorant.variable} ${jost.variable} ${caveat.variable} ${outfit.variable} ${figtree.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <GoogleTagManager />
+      </body>
     </html>
   );
 }
