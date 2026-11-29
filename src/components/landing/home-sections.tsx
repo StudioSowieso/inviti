@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, Sparkle } from "@/components/icons";
 import { Eyebrow } from "@/components/landing/bits";
+import { PAPER_COST_SUMMARY, PaperCosts } from "@/components/landing/paper-costs";
 import { PhoneFrame } from "@/components/landing/phone";
 import { PRICE_LABEL } from "@/lib/stripe";
 
@@ -117,7 +118,7 @@ const COMPARISON: [string, string, string][] = [
   [
     "Kosten",
     `Gratis maken. Versturen kost eenmalig ${PRICE_LABEL}, niet per gast.`,
-    "Drukwerk, enveloppen en meestal postzegels. Hoe meer kaarten, hoe hoger de rekening.",
+    PAPER_COST_SUMMARY,
   ],
   ["Versturen", "Zelf, via WhatsApp, e-mail of een link per groep.", "Per post of persoonlijk afgeven. Eerst adressen verzamelen."],
   [
@@ -174,6 +175,7 @@ export function ComparisonSection() {
           </tbody>
         </table>
       </div>
+      <PaperCosts />
     </section>
   );
 }
