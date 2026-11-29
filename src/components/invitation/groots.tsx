@@ -111,6 +111,8 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
   switch (block.type) {
     case "hero": {
       const size = scriptSize(config.partner1, config.partner2);
+      // De tweede naam deelt zijn regel met "en" en houdt rechts ruimte over voor de uithalen van het handschrift.
+      const secondSize = Math.min(size, 68 / (Math.max(4, config.partner2.length) * 0.44));
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ background: col("background"), color: col("text"), ...CONTAINER }}>
           <div className="relative" style={{ aspectRatio: "100 / 128" }}>
@@ -125,7 +127,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
               </span>
               <span className="flex items-end justify-between" style={{ marginTop: "-2cqw", padding: "0 3cqw 0 6cqw" }}>
                 <span style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1, textTransform: "uppercase", marginBottom: "6cqw", letterSpacing: "0.04em" }}>en</span>
-                <span style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, whiteSpace: "nowrap", marginRight: "-6cqw" }}>{config.partner2}</span>
+                <span style={{ ...script, fontSize: `${secondSize}cqw`, lineHeight: 0.95, whiteSpace: "nowrap", marginRight: "5cqw" }}>{config.partner2}</span>
               </span>
             </InvTitle>
             <div className="absolute inset-x-0 text-center" style={{ top: "78cqw" }}>
