@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Cormorant_Garamond, Figtree, Jost, Outfit } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -31,6 +32,7 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Proost Mee — Jullie bruiloft, mooi geregeld",
   description: "Verstuur online bruiloftsuitnodigingen en houd RSVP's bij.",
 };

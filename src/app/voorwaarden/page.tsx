@@ -5,6 +5,7 @@ import { COMPANY } from "@/lib/company";
 import { PRICE_LABEL } from "@/lib/stripe";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/voorwaarden" },
   title: "Algemene voorwaarden — Proost Mee",
   description: "De voorwaarden voor het gebruik van Proost mee: de dienst, betaling via Stripe, herroeping, gegevens en aansprakelijkheid.",
 };

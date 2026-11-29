@@ -5,6 +5,7 @@ import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PRICE_LABEL } from "@/lib/stripe";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/zo-werkt-het" },
   title: "Zo werkt het — Proost Mee",
   description:
     "In drie stappen van idee naar RSVP: ontwerp de uitnodiging, maak de gastenlijst en verstuur en volg de reacties.",

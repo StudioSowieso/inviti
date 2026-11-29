@@ -4,6 +4,7 @@ import Link from "next/link";
 import { COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacyverklaring — Proost Mee",
   description: "Welke gegevens Proost mee verwerkt, waarom, met wie we ze delen en welke rechten je hebt.",
 };

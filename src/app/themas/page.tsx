@@ -5,6 +5,7 @@ import { PhoneFrame } from "@/components/landing/phone";
 import { FALLBACK_THEMES } from "@/lib/invitation/fallback-themes";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/themas" },
   title: "Thema's — Proost Mee",
   description:
     "Negen sfeervolle thema's voor jullie bruiloftsuitnodiging, elk met een eigen openingsanimatie. Maak ze van jullie met eigen kleuren en lettertypes.",

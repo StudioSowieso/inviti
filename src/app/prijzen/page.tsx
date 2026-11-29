@@ -6,6 +6,7 @@ import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PRICE_LABEL } from "@/lib/stripe";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/prijzen" },
   title: "Prijzen — Proost Mee",
   description: `Begin gratis in de testomgeving en ontwerp je uitnodiging. Versturen kan met de volledige versie, eenmalig ${PRICE_LABEL}, geen abonnement.`,
 };
