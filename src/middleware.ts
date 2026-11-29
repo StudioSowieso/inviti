@@ -6,7 +6,7 @@ const PROTECTED = ["/dashboard", "/gasten", "/uitnodiging", "/todo", "/instellin
 const AUTH_PAGES = ["/inloggen", "/account-aanmaken"];
 
 // Paden die ook tijdens "binnenkort online" gewoon moeten werken (betaalmeldingen, themavernieuwing).
-const COMING_SOON_OPEN = ["/binnenkort", "/api/stripe/webhook", "/api/revalidate"];
+const COMING_SOON_OPEN = ["/binnenkort", "/privacy", "/api/stripe/webhook", "/api/revalidate"];
 
 export async function middleware(request: NextRequest) {
   // Staat COMING_SOON=1 (bijvoorbeeld alleen bij Production), dan toont elke pagina alleen de coming-soon-pagina.

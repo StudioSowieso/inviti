@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CookieConsent } from "@/components/analytics/cookie-consent";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 import { Sparkle } from "@/components/icons";
 import { Logo } from "@/components/logo";
 
@@ -34,7 +37,14 @@ export default function ComingSoonPage() {
           overzichtelijk bijhoudt. Nog even geduld.
         </p>
         <p className="mt-12 text-xs tracking-[0.2em] text-paper/50 uppercase">proostmee.nl</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-paper/80">
+          <Link href="/privacy" className="underline-offset-4 hover:underline">
+            Privacy en cookies
+          </Link>
+          <CookieSettingsButton />
+        </div>
       </div>
+      <CookieConsent />
     </main>
   );
 }
