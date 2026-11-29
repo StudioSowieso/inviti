@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 import { Logo } from "@/components/logo";
 import { COMPANY } from "@/lib/company";
 
@@ -48,6 +49,11 @@ export function MarketingFooter({ brand = "wine" }: { brand?: "classic" | "wine"
                   </Link>
                 </li>
               ))}
+              {c.title === "Juridisch" && (
+                <li>
+                  <CookieSettingsButton className="hover:text-paper" />
+                </li>
+              )}
             </ul>
           </nav>
         ))}

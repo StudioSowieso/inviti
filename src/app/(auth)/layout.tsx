@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 import { CheckIcon, Sparkle } from "@/components/icons";
 import { PhoneFrame } from "@/components/landing/phone";
 import { ResetClinkLoader } from "@/components/clink-loader";
@@ -63,7 +64,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       <main className="flex items-start justify-center bg-[#eef1e8] px-6 pt-10 pb-12 lg:items-center lg:px-14">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="w-full max-w-md">
+          {children}
+          <p className="mt-8 flex justify-center gap-4 text-xs text-ink/60">
+            <Link href="/privacy" className="underline-offset-4 hover:underline">
+              Privacyverklaring
+            </Link>
+            <CookieSettingsButton />
+          </p>
+        </div>
       </main>
     </div>
   );

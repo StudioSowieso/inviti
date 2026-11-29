@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 import { Sparkle } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { COMPANY } from "@/lib/company";
@@ -54,7 +55,8 @@ export default function ComingSoonPage() {
             ·{" "}
             <Link href="/privacy" className="underline underline-offset-4 hover:text-paper">
               Privacyverklaring
-            </Link>
+            </Link>{" "}
+            · <CookieSettingsButton className="underline hover:text-paper" />
           </p>
         </div>
       </div>

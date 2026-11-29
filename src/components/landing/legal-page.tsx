@@ -7,11 +7,13 @@ export function LegalPage({
   eyebrow,
   title,
   intro,
+  updated = LEGAL_UPDATED,
   children,
 }: {
   eyebrow: string;
   title: string;
   intro: string;
+  updated?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -20,16 +22,16 @@ export function LegalPage({
         {intro}
       </PageIntro>
       <section className="mx-auto max-w-3xl px-6 pb-28 lg:px-10 lg:pb-40">
-        <p className="text-sm text-muted">Laatst bijgewerkt: {LEGAL_UPDATED}</p>
+        <p className="text-sm text-muted">Laatst bijgewerkt: {updated}</p>
         <div className="mt-8 space-y-10 text-[0.95rem] leading-relaxed text-ink/80">{children}</div>
       </section>
     </MarketingShell>
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
+export function LegalSection({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-28">
       <h2 className="font-serif text-3xl font-medium text-ink">{title}</h2>
       <div className="mt-3 space-y-3">{children}</div>
     </section>

@@ -12,5 +12,6 @@ export const COMPANY = {
   email: "hallo@studio-sowieso.nl",
 } as const;
 
-/** Datum waarop de voorwaarden en de privacyverklaring voor het laatst zijn aangepast. */
+/** Datum waarop de voorwaarden (LEGAL_UPDATED) en de privacyverklaring (PRIVACY_UPDATED) voor het laatst zijn aangepast. */
 export const LEGAL_UPDATED = "22 november 2026";
+export const PRIVACY_UPDATED = "29 november 2026";

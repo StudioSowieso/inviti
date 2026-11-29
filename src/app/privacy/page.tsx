@@ -1,6 +1,7 @@
 import { LegalList, LegalPage, LegalSection, MailLink } from "@/components/landing/legal-page";
 import Link from "next/link";
-import { COMPANY } from "@/lib/company";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
+import { COMPANY, PRIVACY_UPDATED } from "@/lib/company";
 import { publicPageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumb } from "@/lib/structured-data";
@@ -16,6 +17,7 @@ export default function PrivacyPage() {
     <LegalPage
       eyebrow="Privacy"
       title="Privacyverklaring"
+      updated={PRIVACY_UPDATED}
       intro="Welke gegevens wij van jou en je gasten verwerken, waarom, met wie we ze delen, hoe lang we ze bewaren en wat je zelf kunt regelen."
     >
       <JsonLd data={breadcrumb("Privacyverklaring", "/privacy")} />
@@ -137,8 +139,12 @@ export default function PrivacyPage() {
           <li>Supabase: database, inloggen en opslag van foto&apos;s. De gegevens staan in de EU (Frankfurt).</li>
           <li>Vercel: hosting van de website, uitgevoerd vanuit de EU (Frankfurt).</li>
           <li>Stripe: het verwerken van betalingen. Stripe is voor de betaling zelf ook zelf verantwoordelijk, zie de privacyverklaring van Stripe.</li>
+          <li>
+            Google (Google Fonts): de lettertypes van de uitnodigingen en voorbeelden worden vanaf servers van Google
+            geladen. Google ontvangt daarbij je IP-adres en browsergegevens. Hiervoor worden geen cookies geplaatst.
+          </li>
           <li>Sanity: het beheer van de thema&apos;s voor uitnodigingen. Hier staan geen persoonsgegevens in.</li>
-          <li>Google (Google Analytics): websitestatistieken, alleen met jouw toestemming, zie artikel 7.</li>
+          <li>Google (Google Tag Manager en Google Analytics): websitestatistieken, alleen met jouw toestemming, zie artikel 7.</li>
         </LegalList>
         <p>
           Verder delen wij gegevens alleen met derden als dat wettelijk verplicht is, bijvoorbeeld op vordering van een
@@ -155,22 +161,60 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Cookies en websitestatistieken">
+      <LegalSection id="cookies" title="7. Cookies en websitestatistieken">
+        <p>
+          Cookies en vergelijkbare technieken zijn kleine stukjes informatie die in je browser worden bewaard. We gebruiken
+          twee soorten.
+        </p>
+        <p>
+          <strong>Noodzakelijk.</strong> Deze zijn nodig om de website en de dienst te laten werken. Hiervoor is geen
+          toestemming nodig.
+        </p>
         <LegalList>
           <li>
-            <strong>Functionele cookies.</strong> Deze zijn nodig om je ingelogd te houden en de dienst te laten werken.
-            Hiervoor is geen toestemming nodig.
+            <strong>pm_consent</strong> (van ons): onthoudt je cookiekeuze en wanneer je die maakte. Bewaartermijn: 6
+            maanden.
           </li>
           <li>
-            <strong>Analytische cookies (Google Analytics).</strong> Met Google Analytics meten we hoe bezoekers onze
-            publieke website gebruiken, bijvoorbeeld welke pagina&apos;s worden bekeken. Deze cookies plaatsen we alleen als
-            je daar vooraf toestemming voor geeft. Zonder toestemming worden ze niet geladen. Je kunt je toestemming
-            op elk moment intrekken door de cookies van deze website in je browser te verwijderen of door ons te mailen.
+            <strong>Cookies waarvan de naam met sb- begint</strong> (inloggen via Supabase): houden je ingelogd. Ze
+            verlopen als je uitlogt of na hun geldigheidsduur.
           </li>
           <li>
-            Wij gebruiken geen advertentie- of volgcookies en delen geen gegevens met Google voor reclamedoeleinden.
+            <strong>Tijdelijke opslag pm-loader</strong> (van ons): onthoudt dat je de laadanimatie al hebt gezien.
+            Verdwijnt als je het tabblad sluit.
+          </li>
+          <li>
+            <strong>Betaalcookies van Stripe:</strong> bij het afrekenen kan Stripe cookies plaatsen om de betaling te
+            verwerken en fraude tegen te gaan. Zie de cookie-informatie van Stripe.
           </li>
         </LegalList>
+        <p>
+          <strong>Statistieken, alleen met jouw toestemming.</strong> Pas als je op Accepteren klikt, laden we Google Tag
+          Manager en daarmee Google Analytics. Weiger je of kies je niets, dan laden we die niet. We meten alleen op onze
+          openbare pagina&apos;s en op de pagina&apos;s om in te loggen en een account aan te maken, niet op
+          uitnodigingen van gasten of in je account.
+        </p>
+        <LegalList>
+          <li>
+            <strong>_ga en _ga_ gevolgd door een code</strong> (Google Analytics): onderscheiden bezoekers en bezoeken.
+            Bewaartermijn: maximaal 2 jaar.
+          </li>
+          <li>
+            We verwerken hiermee onder meer een uniek cookienummer, de bekeken pagina&apos;s en tijdstippen, de pagina
+            waar je vandaan komt, gegevens over je apparaat en browser en je geschatte locatie. Je IP-adres wordt naar
+            Google gestuurd om de verbinding te maken.
+          </li>
+          <li>
+            We gebruiken geen advertentiecookies. Toestemming voor advertentieopslag en gepersonaliseerde advertenties
+            staat altijd uit.
+          </li>
+        </LegalList>
+        <p>
+          <strong>Je keuze wijzigen of intrekken</strong> kan altijd, via de knop &ldquo;Cookie-instellingen&rdquo;
+          onderaan onze openbare pagina&apos;s en de inlogpagina&apos;s. Trek je je toestemming in, dan stoppen we met
+          meten en verwijderen we de cookies van Google Analytics uit je browser. Na 6 maanden vragen we je opnieuw om een
+          keuze. Wijzig je keuze hier: <CookieSettingsButton className="font-medium text-forest underline" />
+        </p>
       </LegalSection>
 
       <LegalSection title="8. Hoe lang we gegevens bewaren">
