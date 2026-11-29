@@ -94,26 +94,27 @@ export function FirBranch({ className, style }: ArtProps) {
 
 function buildCone() {
   const rows: ReactNode[] = [];
-  const top = 12;
-  const rowH = 5.6;
-  const n = 14;
+  const n = 15;
   for (let r = 0; r < n; r++) {
-    const y = top + r * rowH;
-    const half = 4 + 19 * Math.pow(Math.sin((Math.PI * (r + 1.2)) / (n + 3)), 0.75);
-    const k = Math.max(2, Math.round(half / 3.6));
-    const sw = (half * 2) / k;
-    const off = r % 2 ? sw / 2 : 0;
-    const count = r % 2 ? k - 1 : k;
-    for (let j = 0; j < count; j++) {
-      const x = 30 - half + off + j * sw;
-      const h = rowH * 2.1;
+    const y = 13 + r * 4.2;
+    const t = (y - 6) / 72;
+    const half = 44 * Math.pow(t, 0.85) * Math.pow(1 - t, 0.3);
+    const k = Math.max(2, Math.round((half * 2) / 4.2));
+    const sw = Math.min(3.4, (half * 2) / k);
+    const step = (half * 2 - sw) / Math.max(1, k - 1);
+    for (let j = 0; j < k; j++) {
+      const x = 30 - half + sw / 2 + j * step + (r % 2 ? step * 0.25 : 0);
+      const lean = ((x - 30) / Math.max(half, 6)) * 34;
+      const h = 6.5 + r * 0.2;
       rows.push(
-        <path
-          key={`${r}-${j}`}
-          d={`M${f(x)} ${f(y)}C${f(x - 0.8)} ${f(y + h * 0.55)} ${f(x + sw * 0.3)} ${f(y + h * 0.9)} ${f(x + sw / 2)} ${f(y + h)}C${f(x + sw * 0.7)} ${f(y + h * 0.9)} ${f(x + sw + 0.8)} ${f(y + h * 0.55)} ${f(x + sw)} ${f(y)}Z`}
-          fill={FILL}
-          strokeWidth={0.8}
-        />,
+        <g key={`${r}-${j}`} transform={`rotate(${f(lean)} ${f(x)} ${f(y + 3)})`}>
+          <path
+            d={`M${f(x - sw)} ${f(y + 3)}C${f(x - sw)} ${f(y - h * 0.4)} ${f(x - sw * 0.4)} ${f(y - h * 0.85)} ${f(x)} ${f(y - h)}C${f(x + sw * 0.4)} ${f(y - h * 0.85)} ${f(x + sw)} ${f(y - h * 0.4)} ${f(x + sw)} ${f(y + 3)}C${f(x + sw * 0.5)} ${f(y + 5)} ${f(x - sw * 0.5)} ${f(y + 5)} ${f(x - sw)} ${f(y + 3)}Z`}
+            fill={FILL}
+            strokeWidth={0.6}
+          />
+          <path d={`M${f(x)} ${f(y + 3)}L${f(x)} ${f(y - h * 0.62)}`} strokeWidth={0.4} />
+        </g>,
       );
     }
   }
@@ -122,12 +123,10 @@ function buildCone() {
 
 const CONE = buildCone();
 
-/** Dennenappel met overlappende schubben en een kort steeltje. Past in 60 × 100. */
+/** Opgerichte dennenappel met uitstaande, puntige schubben. Past in 60 × 84. */
 export function PineCone({ className, style }: ArtProps) {
   return (
-    <svg viewBox="0 0 60 100" aria-hidden="true" focusable="false" className={className} style={style} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M30 14 C30 8 31 4 33 1" strokeWidth={1.1} />
-      <path d="M33 4 C38 2 42 3 45 6 M32 6 C27 3 23 4 20 7" strokeWidth={0.8} />
+    <svg viewBox="0 0 60 84" aria-hidden="true" focusable="false" className={className} style={style} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
       {CONE}
     </svg>
   );
