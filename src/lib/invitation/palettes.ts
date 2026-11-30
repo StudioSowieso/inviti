@@ -12,6 +12,46 @@ type PaletteDef = { slug: string; title: string; colors: Partial<ThemeColors> };
  * horen bij elkaar, zodat een kleurkeuze het hele thema meeneemt.
  */
 const EXTRA_PALETTES: Record<string, PaletteDef[]> = {
+  krabbel: [
+    {
+      slug: "zwart",
+      title: "Zwart",
+      colors: {
+        background: "#faf1ed",
+        surface: "#fdf8f5",
+        surfaceAlt: "#f1e2db",
+        text: "#171717",
+        muted: "#5c5552",
+        line: "#dccdc6",
+        accent: "#171717",
+        buttonBackground: "#171717",
+        buttonText: "#faf1ed",
+        footerBackground: "#171717",
+        footerText: "#faf1ed",
+        envelope: "#8f3a3a",
+        envelopeCard: "#fdf8f5",
+      },
+    },
+    {
+      slug: "bordeaux",
+      title: "Bordeaux",
+      colors: {
+        background: "#f7efe4",
+        surface: "#fbf6ee",
+        surfaceAlt: "#ecdcc8",
+        text: "#7a2331",
+        muted: "#9a5a63",
+        line: "#dfc9c2",
+        accent: "#7a2331",
+        buttonBackground: "#7a2331",
+        buttonText: "#f7efe4",
+        footerBackground: "#7a2331",
+        footerText: "#f7efe4",
+        envelope: "#2f4a7a",
+        envelopeCard: "#fbf6ee",
+      },
+    },
+  ],
   winter: [
     {
       slug: "sneeuw",

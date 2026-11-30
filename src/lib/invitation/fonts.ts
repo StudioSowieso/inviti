@@ -27,6 +27,8 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   "Mrs Saint Delafield": { css2: "Mrs+Saint+Delafield", kind: "script" },
   Yellowtail: { css2: "Yellowtail", kind: "script" },
   "Kaushan Script": { css2: "Kaushan+Script", kind: "script" },
+  "Gochi Hand": { css2: "Gochi+Hand", kind: "script" },
+  "Patrick Hand": { css2: "Patrick+Hand", kind: "sans" },
 };
 
 export const DEFAULT_HEADING_FONT = "Cormorant Garamond";
@@ -57,7 +59,7 @@ export function googleFontsHref(...names: string[]) {
   return `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`;
 }
 
-/** De lettertypes die een thema echt gebruikt (het scriptlettertype alleen bij de stijlen "nature", "leaf", "modern", "sweet", "lemon", "flowers", "sunset", "bourgondisch", "burgundy", "landgoed", "lago", "illustrated", "groots", "klaproos" en "winter"). */
+/** De lettertypes die een thema echt gebruikt (het scriptlettertype alleen bij de stijlen "nature", "leaf", "modern", "sweet", "lemon", "flowers", "sunset", "bourgondisch", "burgundy", "landgoed", "lago", "illustrated", "groots", "klaproos", "winter" en "doodle"). */
 export function themeFonts(theme: InvitationTheme) {
   return [theme.headingFont, theme.bodyFont, ...(theme.style !== "classic" ? [theme.scriptFont] : [])];
 }

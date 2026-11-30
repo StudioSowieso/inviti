@@ -424,6 +424,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "winter",
   },
+  {
+    slug: "krabbel",
+    title: "Krabbel",
+    description:
+      "Speels en handgetekend: een dansend bruidspaar, ringen, taart en hartjes in één inktkleur op crèmekleurig papier.",
+    colors: {
+      background: "#f8f1e7",
+      surface: "#fcf7f0",
+      surfaceAlt: "#efe4d4",
+      text: "#2a4585",
+      muted: "#5b73a6",
+      line: "#cdd2e0",
+      accent: "#2a4585",
+      buttonBackground: "#2a4585",
+      buttonText: "#f8f1e7",
+      footerBackground: "#2a4585",
+      footerText: "#f8f1e7",
+      envelope: "#a8323a",
+      envelopeCard: "#fcf7f0",
+    },
+    headingFont: "Gochi Hand",
+    bodyFont: "Patrick Hand",
+    scriptFont: "Gochi Hand",
+    buttonShape: "rounded",
+    style: "doodle",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({
