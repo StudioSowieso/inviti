@@ -10,6 +10,7 @@ import { LemonReveal } from "./lemon-envelope";
 import { SunsetReveal } from "./sunset-envelope";
 import { SweetReveal } from "./sweet-envelope";
 import { PAPER_NOISE, tearPaths } from "./nature";
+import { ReisReveal } from "./reis-envelope";
 
 /**
  * "Doorkijk": de animatie waarmee de uitnodiging opent. Elk thema heeft zijn eigen doorkijk:
@@ -43,6 +44,7 @@ export function RevealOverlay({ theme, ...props }: RevealProps & { theme: Invita
   if (theme.style === "lemon") return <LemonReveal {...props} />;
   if (theme.style === "sweet") return <SweetReveal {...props} />;
   if (theme.style === "bourgondisch") return <BourgReveal {...props} />;
+  if (theme.style === "reis") return <ReisReveal {...props} />;
   return <DoorsReveal {...props} />;
 }
 

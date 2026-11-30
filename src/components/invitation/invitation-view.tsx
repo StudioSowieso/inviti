@@ -32,6 +32,8 @@ import { GrootsBlockSection } from "./groots";
 import { GrootsEnvelope } from "./groots-envelope";
 import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
+import { ReisBlockSection } from "./reis";
+import { ReisEnvelope } from "./reis-envelope";
 import { WinterBlockSection } from "./winter";
 import { WinterEnvelope } from "./winter-envelope";
 import { LandgoedEnvelope } from "./landgoed-envelope";
@@ -349,6 +351,7 @@ export function InvitationView({
   const groots = theme.style === "groots";
   const klaproos = theme.style === "klaproos";
   const winter = theme.style === "winter";
+  const reis = theme.style === "reis";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -379,7 +382,9 @@ export function InvitationView({
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
           {visibleBlocks.map((b, i) =>
-            winter ? (
+            reis ? (
+              <ReisBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : winter ? (
               <WinterBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : klaproos ? (
               <KlaproosBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -470,6 +475,8 @@ export function InvitationView({
       {stage !== "open" &&
         (config.animation === "reveal" ? (
           <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : reis ? (
+          <ReisEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
         ) : winter ? (
           <WinterEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
         ) : klaproos ? (

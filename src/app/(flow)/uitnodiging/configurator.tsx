@@ -325,6 +325,8 @@ export function Configurator({
   const revealText =
     theme.style === "leaf"
       ? "Gasten gaan door de takken heen en zien dan de uitnodiging."
+      : theme.style === "reis"
+        ? "Een instapkaart scheurt open en onthult de uitnodiging."
       : theme.style === "nature"
         ? "Gescheurde pagina's gaan open en onthullen de uitnodiging."
         : "Deuren in de kleuren van het thema slaan open.";

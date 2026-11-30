@@ -424,6 +424,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "winter",
   },
+  {
+    slug: "jullie-reis",
+    title: "Jullie reis",
+    description:
+      "Voor stellen die van reizen houden: de uitnodiging als ticket, met een wereldbol, vluchtroutes, poststempels en een kalender met een hartje op jullie dag.",
+    colors: {
+      background: "#f2ede2",
+      surface: "#f8f4eb",
+      surfaceAlt: "#e8e0d0",
+      text: "#14233a",
+      muted: "#5b6678",
+      line: "#d3c9b6",
+      accent: "#a8372f",
+      buttonBackground: "#2b3f63",
+      buttonText: "#f4efe3",
+      footerBackground: "#0f1f38",
+      footerText: "#efe9dc",
+      envelope: "#182b4a",
+      envelopeCard: "#f8f4eb",
+    },
+    headingFont: "Cormorant Garamond",
+    bodyFont: "Jost",
+    scriptFont: "Pinyon Script",
+    buttonShape: "square",
+    style: "reis",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

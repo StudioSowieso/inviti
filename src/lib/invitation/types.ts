@@ -16,10 +16,11 @@ export type ButtonShape = "pill" | "rounded" | "square";
  * - groots: enorme sierlijke handschriftnamen, kleine hoofdletters met veel letterruimte en dunne lijnen in één inktkleur
  * - klaproos: gedrukt papier met klaprozen en takjes in één dunne lijn, fijne hoofdletters voor de namen en veel witruimte
  * - winter: greige papier met donkergroene dennentakken in de hoeken, een dennenappel, gecentreerde namen in wijd gespatieerde hoofdletters en schuine kleine regels
+ * - reis: reisticket: crème tickets met gekartelde randen en een scheurlijn op donkerblauw, een wereldbol, gestippelde vluchtroutes, poststempels, een kalender met een hartje en een tijdlijn
  * - illustrated: kobaltblauw op boterkleurig papier, dikke retro-letters in kleine letters, getekende glazen, strikken en een rivier van wijn
  * - modern: editorial zwart-wit met greige, extra grote letters, handschrift en witte kaarten
  */
-export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter";
+export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis";
 
 export type ThemeColors = {
   background: string;

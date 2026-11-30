@@ -9,6 +9,8 @@ import { Vine } from "./landgoed-art";
 import { Bottle, Bow, Coupe, River, Sparkle } from "./illustrated-art";
 import { Poppy, PoppyStem } from "./klaproos-art";
 import { FirBranch } from "./winter-art";
+import { Globe, Stamp } from "./reis-art";
+import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch, LemonSprig } from "./lemon";
 import { NaturePhoto, SprigDivider, TornEdge } from "./nature";
@@ -26,6 +28,29 @@ export function ThemeThumb({ theme }: { theme: InvitationTheme }) {
 function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
   const c = theme.colors;
   const radius = theme.buttonShape === "pill" ? "999px" : theme.buttonShape === "rounded" ? "0.6rem" : "0.1rem";
+
+  if (theme.style === "reis") {
+    // Zelfde opbouw als het beginscherm: een ticket met wereldbol, namen en een poststempel
+    const nm = { fontFamily: fontStack(theme.headingFont), fontSize: "9.6cqw", lineHeight: 1.1, letterSpacing: "0.05em" } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), fontSize: "3cqw", letterSpacing: "0.3em" } as CSSProperties;
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: c.footerBackground, color: c.text, containerType: "inline-size", "--inv-body": fontStack(theme.bodyFont) } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div style={{ padding: "5cqw 11cqw 0", aspectRatio: "100 / 112" }}>
+          <Ticket style={{ paddingTop: "4cqw", paddingBottom: "40cqw" }}>
+            <p className="uppercase" style={small}>Huwelijksticket</p>
+            <Perforation />
+            <Globe className="mx-auto" style={{ width: "23cqw", color: c.text }} />
+            <p className="uppercase" style={{ ...nm, marginTop: "3cqw" }}>Emma</p>
+            <p style={{ fontFamily: fontStack(theme.scriptFont), fontSize: "8cqw", lineHeight: 1 }}>en</p>
+            <p className="uppercase" style={nm}>Finn</p>
+            <Stamp waves top="Emma & Finn" bottom="12.09.2027" className="mx-auto" style={{ width: "36cqw", marginTop: "1cqw", rotate: "-5deg", opacity: 0.8 }} />
+          </Ticket>
+        </div>
+      </div>
+    );
+  }
 
   if (theme.style === "winter") {
     // Zelfde opbouw als het beginscherm: dennentakken in de hoeken, gecentreerde namen
