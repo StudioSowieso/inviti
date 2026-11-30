@@ -9,7 +9,7 @@ import { Vine } from "./landgoed-art";
 import { Bow, Coupe, River, Sparkle } from "./illustrated-art";
 import { Poppy, PoppyStem } from "./klaproos-art";
 import { FirBranch } from "./winter-art";
-import { DoodleCake, DoodleCouple, DoodleVase } from "./doodle-art";
+import { DoodleHands } from "./doodle-art";
 import { Paperclip } from "./sunset";
 import { LemonBranch, LemonSprig } from "./lemon";
 import { NaturePhoto, SprigDivider, TornEdge } from "./nature";
@@ -29,20 +29,18 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
   const radius = theme.buttonShape === "pill" ? "999px" : theme.buttonShape === "rounded" ? "0.6rem" : "0.1rem";
 
   if (theme.style === "doodle") {
-    // Zelfde opbouw als het beginscherm: paar bovenaan, grote titel, strik en namen
+    // Zelfde opbouw als het beginscherm: grote titel bovenaan, handen met ringen onderaan
+    const hd = { fontFamily: fontStack(theme.headingFont), textTransform: "uppercase" } as CSSProperties;
     return (
       <div className="relative overflow-hidden rounded-xl" style={{ background: c.background, color: c.accent, containerType: "inline-size", "--inv-fill": c.background } as CSSProperties}>
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
         <div className="relative" style={{ aspectRatio: "100 / 112" }}>
-          <DoodleCouple className="absolute" style={{ left: "22cqw", top: "5cqw", width: "56cqw" }} />
-          <DoodleVase className="absolute" style={{ left: "6cqw", top: "27cqw", width: "10cqw" }} />
-          <DoodleCake className="absolute" style={{ right: "6cqw", top: "24cqw", width: "12cqw" }} />
-          <div className="absolute inset-x-0 text-center" style={{ top: "44cqw" }}>
-            <p className="uppercase" style={{ fontFamily: fontStack(theme.headingFont), fontSize: "14cqw", lineHeight: 1.05, transform: "rotate(-1.5deg)" }}>Wij gaan</p>
-            <p className="uppercase" style={{ fontFamily: fontStack(theme.headingFont), fontSize: "14cqw", lineHeight: 1.05, transform: "rotate(1.2deg)" }}>trouwen</p>
-            <p style={{ fontFamily: fontStack(theme.bodyFont), fontWeight: 700, fontSize: "6cqw", marginTop: "6cqw" }}>Emma &amp; Mats</p>
-            <p style={{ fontFamily: fontStack(theme.headingFont), fontSize: "7cqw", marginTop: "3cqw" }}>12.09.2027</p>
+          <div className="absolute inset-x-0 text-center" style={{ top: "8cqw" }}>
+            <p style={{ ...hd, fontSize: "15cqw", lineHeight: 1.05, transform: "rotate(-1.4deg)" }}>Wij gaan</p>
+            <p style={{ ...hd, fontSize: "15cqw", lineHeight: 1.05, transform: "rotate(1.4deg)" }}>trouwen</p>
+            <p style={{ ...hd, fontSize: "5.4cqw", letterSpacing: "0.12em", marginTop: "4cqw" }}>Emma + Mats</p>
           </div>
+          <DoodleHands className="absolute" style={{ left: 0, bottom: 0, width: "100cqw" }} />
         </div>
       </div>
     );

@@ -283,3 +283,54 @@ export function DoodleCouple({ className, style }: ArtProps) {
     </Svg>
   );
 }
+
+/** Een afgeronde "worst" met omlijning: een vinger of arm. De binnenlijn vult met --inv-fill. */
+function Limb({ d, w }: { d: string; w: number }) {
+  return (
+    <>
+      <path d={d} stroke="currentColor" strokeWidth={w + 3.6} />
+      <path d={d} stroke={FILL} strokeWidth={w} />
+    </>
+  );
+}
+
+/** Twee handen die een ring vasthouden, groot en eenvoudig. Linkerhand met zwarte mouw. Past in 220 × 160. */
+export function DoodleHands({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 220 160" className={className} style={style} sw={1.8}>
+      {/* linkerhand met mouw */}
+      <path d="M-4 94 L44 76 L56 120 L-4 156Z" fill="currentColor" strokeWidth={1} />
+      <Limb d="M60 98 L84 78" w={34} />
+      <Limb d="M90 84 Q98 92 94 102" w={11} />
+      <Limb d="M94 96 Q108 88 124 62" w={13} />
+      <Limb d="M82 70 Q106 54 126 34" w={14} />
+      <circle cx="134" cy="50" r="10" fill="none" />
+      {/* rechterhand met ring */}
+      <Limb d="M204 162 L184 110" w={30} />
+      <Limb d="M190 92 Q200 94 198 106" w={10} />
+      <Limb d="M186 106 L180 96" w={34} />
+      <Limb d="M186 96 Q176 76 166 56" w={12} />
+      <Limb d="M176 86 Q164 74 154 52" w={12} />
+      <circle cx="156" cy="44" r="11" fill="none" />
+      <path d="M156 33 L152 27 L156 22 L160 27Z" fill={FILL} strokeWidth={1.3} />
+    </Svg>
+  );
+}
+
+/** Twee coupes die klinken. Past in 200 × 130. */
+export function DoodleToast({ className, style }: ArtProps) {
+  const glass = (
+    <g>
+      <path d="M0 0 L62 0 C62 32 42 48 31 48 C20 48 0 32 0 0Z" fill={FILL} />
+      <path d="M5 13 C20 17 42 9 57 13" strokeWidth={1.3} />
+      <path d="M31 48 L31 96 M12 104 C20 94 42 94 50 104Z" />
+    </g>
+  );
+  return (
+    <Svg viewBox="0 0 200 130" className={className} style={style} sw={2}>
+      <g transform="translate(26 14) rotate(16 31 48)">{glass}</g>
+      <g transform="translate(112 14) rotate(-16 31 48)">{glass}</g>
+      <path d="M100 2 L100 -4 M90 6 L84 2 M110 6 L116 2" strokeWidth={1.6} />
+    </Svg>
+  );
+}
