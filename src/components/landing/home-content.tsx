@@ -1,5 +1,5 @@
 import { CtaBand, Eyebrow } from "@/components/landing/bits";
-import { ComparisonSection, ExampleSection, FaqSection, PriceSection, StepsSection } from "@/components/landing/home-sections";
+import { ComparisonSection, ExampleSection, ExtrasSection, FaqSection, PriceSection, StepsSection } from "@/components/landing/home-sections";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { OverviewBlock } from "@/components/landing/overview-block";
 import { PhoneHero } from "@/components/landing/phone-hero";
@@ -28,6 +28,7 @@ export function HomeContent() {
       <ExampleSection />
       <OverviewBlock />
       <StepsSection />
+      <ExtrasSection />
       <ComparisonSection />
       <PriceSection />
       <FaqSection />

@@ -132,6 +132,44 @@ export function StepsSection() {
   );
 }
 
+const EXTRAS = [
+  {
+    title: "Save the Date",
+    text: "Stuur een vooraankondiging, zodat iedereen jullie trouwdatum alvast weet.",
+  },
+  {
+    title: "After Wedding",
+    text: "Stuur na de bruiloft nog een bericht aan jullie gasten, bijvoorbeeld om te bedanken en een paar foto's te delen.",
+  },
+];
+
+export function ExtrasSection() {
+  return (
+    <section aria-labelledby="meer-momenten" className="mx-auto max-w-5xl px-6 pt-24 lg:pt-32">
+      <h2 id="meer-momenten" className={`max-w-2xl ${H2}`}>
+        Ook een Save the Date en After Wedding
+      </h2>
+      <p className={`max-w-2xl ${LEAD}`}>
+        Hebben jullie de trouwuitnodiging gemaakt? Dan maken jullie ook een Save the Date en een After Wedding in hetzelfde
+        thema. Jullie namen, trouwdatum en plaats worden overgenomen, en jullie vullen de pagina met eigen blokken.
+      </p>
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
+        {EXTRAS.map((e) => (
+          <div key={e.title} data-card className="card p-7">
+            <h3 className="font-serif text-2xl leading-tight font-medium">{e.title}</h3>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/70">{e.text}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-ink/75">
+        Maken is gratis. Versturen doen jullie zelf, via WhatsApp, e-mail of een link per groep. Dat hoort bij de volledige
+        versie van eenmalig {PRICE_LABEL}, samen met de trouwuitnodiging.
+      </p>
+      <TextLink href="/save-the-date">Meer over de save the date voor jullie bruiloft</TextLink>
+    </section>
+  );
+}
+
 // Rekenvoorbeeld papier (prijspeil november 2026). Dit is vergelijkende reclame: controleer minstens elke januari.
 // Drukken: gemiddeld €1 tot €3 per kaart (The Perfect Wedding). Porto: PostNL 20-50 gram, €3,04 vanaf 1 januari 2027.
 const PAPER_COSTS = (
