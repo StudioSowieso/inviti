@@ -36,7 +36,7 @@ const PHONE_EXAMPLES: PhoneExample[] = [
   { slug: "sweet", name: "Zoet", animation: "envelope" },
   { slug: "leaf", name: "Blad", animation: "reveal" },
   { slug: "bourgondisch", name: "Bourgondisch", animation: "reveal" },
-  { slug: "illustrated", name: "Geïllustreerd", animation: "envelope" },
+  { slug: "illustrated", name: "Proost", animation: "envelope" },
   { slug: "flowers", name: "Bloemen", animation: "envelope" },
 ];
 

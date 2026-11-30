@@ -322,7 +322,7 @@ const THEMES: ThemeInput[] = [
   },
   {
     slug: "illustrated",
-    title: "Geïllustreerd",
+    title: "Proost",
     description:
       "Speels en getekend: kobaltblauw op boterkleurig papier, dikke retro-letters in kleine letters, glazen, strikken en een rivier van wijn.",
     colors: {

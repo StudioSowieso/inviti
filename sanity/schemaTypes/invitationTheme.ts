@@ -123,7 +123,7 @@ export const invitationTheme = defineType({
           { title: "Roos (gedrukt papier met klaprozen en takjes in één lijn, fijne hoofdletters)", value: "klaproos" },
           { title: "Winter (greige papier, dennentakken in de hoeken, dennenappel, gespatieerde hoofdletters)", value: "winter" },
           { title: "Groots (enorme handschriftnamen, kleine hoofdletters, dunne lijnen, één inktkleur)", value: "groots" },
-          { title: "Geïllustreerd (kobaltblauw op boterkleurig papier, getekende glazen en strikken, rivier van wijn)", value: "illustrated" },
+          { title: "Proost (kobaltblauw op boterkleurig papier, getekende glazen en strikken, rivier van wijn)", value: "illustrated" },
         ],
         layout: "radio",
       },
