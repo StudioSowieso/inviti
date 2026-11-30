@@ -1,3 +1,4 @@
+import { CAR_PATH, CAR_VIEWBOX, HANDS_PATH, HANDS_VIEWBOX, TOAST_PATH, TOAST_VIEWBOX } from "./doodle-trace";
 import type { CSSProperties, ReactNode } from "react";
 
 /**
@@ -284,56 +285,25 @@ export function DoodleCouple({ className, style }: ArtProps) {
   );
 }
 
-/** Eén hand met wijsvinger en duim rond een ring; de pols zit links. Lokale maat ongeveer 150 × 120. */
-function RingHand({ stone }: { stone?: boolean }) {
+function Traced({ viewBox, d, className, style }: ArtProps & { viewBox: string; d: string }) {
   return (
-    <g fill={FILL}>
-      {/* gekrulde vingers, achter de hand */}
-      <path d="M86 70 C98 66 106 74 102 86 C99 95 88 96 82 88Z" />
-      <path d="M78 84 C90 82 96 92 90 102 C85 109 74 108 70 100Z" />
-      {/* handpalm */}
-      <path d="M28 60 C46 54 66 50 86 60 C98 72 100 92 86 102 C74 112 54 114 36 112Z" />
-      {/* duim */}
-      <path d="M58 100 C80 96 102 82 118 66 C126 59 136 64 130 73 C116 92 92 110 64 116Z" />
-      {/* wijsvinger */}
-      <path d="M64 56 C86 42 110 30 132 29 C142 29 144 40 134 44 C116 50 98 62 84 74Z" />
-      <path d="M92 52 C100 56 104 62 104 70" strokeWidth={1.2} />
-      <circle cx="137" cy="52" r="10" fill="none" />
-      {stone && <path d="M137 41 L133 34 L137 28 L141 34Z" strokeWidth={1.3} />}
-    </g>
+    <svg viewBox={viewBox} aria-hidden="true" focusable="false" className={className} style={style} fill="currentColor" fillRule="evenodd">
+      <path d={d} />
+    </svg>
   );
 }
 
-/** Twee handen die een ring vasthouden, groot en eenvoudig. Linkerhand met zwarte mouw. Past in 220 × 160. */
+/** Twee handen die een ring vasthouden; de linkerhand komt uit een zwarte mouw. Past in 624 × 594. */
 export function DoodleHands({ className, style }: ArtProps) {
-  return (
-    <Svg viewBox="0 0 220 160" className={className} style={style} sw={1.9}>
-      <path d="M-4 66 L30 56 L40 112 L-4 132Z" fill="currentColor" strokeWidth={1} />
-      <g transform="translate(-14 8)">
-        <RingHand />
-      </g>
-      <g transform="translate(152 174) rotate(-108) scale(0.8)">
-        <path d="M30 62 L-70 46 M36 112 L-70 122" />
-        <RingHand stone />
-      </g>
-    </Svg>
-  );
+  return <Traced viewBox={HANDS_VIEWBOX} d={HANDS_PATH} className={className} style={style} />;
 }
 
-/** Twee coupes die klinken. Past in 200 × 130. */
+/** Twee handen die met coupeglazen klinken. Past in 659 × 404. */
 export function DoodleToast({ className, style }: ArtProps) {
-  const glass = (
-    <g>
-      <path d="M0 0 L62 0 C62 32 42 48 31 48 C20 48 0 32 0 0Z" fill={FILL} />
-      <path d="M5 13 C20 17 42 9 57 13" strokeWidth={1.3} />
-      <path d="M31 48 L31 96 M12 104 C20 94 42 94 50 104Z" />
-    </g>
-  );
-  return (
-    <Svg viewBox="0 0 200 130" className={className} style={style} sw={2}>
-      <g transform="translate(26 14) rotate(16 31 48)">{glass}</g>
-      <g transform="translate(112 14) rotate(-16 31 48)">{glass}</g>
-      <path d="M100 2 L100 -4 M90 6 L84 2 M110 6 L116 2" strokeWidth={1.6} />
-    </Svg>
-  );
+  return <Traced viewBox={TOAST_VIEWBOX} d={TOAST_PATH} className={className} style={style} />;
+}
+
+/** Cabrio met bruidspaar, van achteren gezien. Past in 330 × 275. */
+export function DoodleCar({ className, style }: ArtProps) {
+  return <Traced viewBox={CAR_VIEWBOX} d={CAR_PATH} className={className} style={style} />;
 }

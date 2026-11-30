@@ -29,18 +29,19 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
   const radius = theme.buttonShape === "pill" ? "999px" : theme.buttonShape === "rounded" ? "0.6rem" : "0.1rem";
 
   if (theme.style === "doodle") {
-    // Zelfde opbouw als het beginscherm: grote titel bovenaan, handen met ringen onderaan
+    // Zelfde opbouw als het beginscherm: handen onderaan, titel en namen ertussen
     const hd = { fontFamily: fontStack(theme.headingFont), textTransform: "uppercase" } as CSSProperties;
     return (
       <div className="relative overflow-hidden rounded-xl" style={{ background: c.background, color: c.accent, containerType: "inline-size", "--inv-fill": c.background } as CSSProperties}>
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
         <div className="relative" style={{ aspectRatio: "100 / 112" }}>
-          <div className="absolute inset-x-0 text-center" style={{ top: "8cqw" }}>
-            <p style={{ ...hd, fontSize: "15cqw", lineHeight: 1.05, transform: "rotate(-1.4deg)" }}>Wij gaan</p>
-            <p style={{ ...hd, fontSize: "15cqw", lineHeight: 1.05, transform: "rotate(1.4deg)" }}>trouwen</p>
-            <p style={{ ...hd, fontSize: "5.4cqw", letterSpacing: "0.12em", marginTop: "4cqw" }}>Emma + Mats</p>
-          </div>
           <DoodleHands className="absolute" style={{ left: 0, bottom: 0, width: "100cqw" }} />
+          <div className="absolute text-center" style={{ left: "40cqw", width: "52cqw", top: "6cqw" }}>
+            <p style={{ ...hd, fontSize: "10cqw", lineHeight: 1.05, transform: "rotate(-1.2deg)" }}>Wij</p>
+            <p style={{ ...hd, fontSize: "10cqw", lineHeight: 1.05, transform: "rotate(1.2deg)" }}>gaan</p>
+            <p style={{ ...hd, fontSize: "10cqw", lineHeight: 1.05, transform: "rotate(-1.2deg)" }}>trouwen</p>
+            <p style={{ ...hd, fontSize: "4.4cqw", letterSpacing: "0.1em", marginTop: "3cqw" }}>Emma + Mats</p>
+          </div>
         </div>
       </div>
     );
