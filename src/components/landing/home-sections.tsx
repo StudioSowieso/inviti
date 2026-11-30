@@ -32,9 +32,9 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
 }
 
 const EXAMPLES = [
-  { slug: "leaf", name: "Leaf" },
-  { slug: "flowers", name: "Flowers" },
-  { slug: "modern", name: "Modern" },
+  { slug: "leaf", name: "Blad" },
+  { slug: "flowers", name: "Bloemen" },
+  { slug: "modern", name: "Strak" },
 ];
 
 const CONTENTS = [
@@ -150,8 +150,8 @@ export function ExtrasSection() {
         Ook een Save the Date en After Wedding
       </h2>
       <p className={`max-w-2xl ${LEAD}`}>
-        Hebben jullie de trouwuitnodiging gemaakt? Dan maken jullie ook een Save the Date en een After Wedding in hetzelfde
-        thema. Jullie namen, trouwdatum en plaats worden overgenomen, en jullie vullen de pagina met eigen blokken.
+        Hebben jullie de trouwuitnodiging gemaakt? Dan kunnen jullie ook een Save the Date en een After Wedding maken in
+        hetzelfde thema. Jullie namen, trouwdatum en plaats worden overgenomen, en jullie vullen de pagina met eigen blokken.
       </p>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {EXTRAS.map((e) => (

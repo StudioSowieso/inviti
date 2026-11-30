@@ -128,9 +128,9 @@ const TEXTS = [
 ];
 
 const EXAMPLES = [
-  { slug: "leaf", name: "Leaf" },
+  { slug: "leaf", name: "Blad" },
   { slug: "groots", name: "Groots" },
-  { slug: "modern", name: "Modern" },
+  { slug: "modern", name: "Strak" },
 ];
 
 export default function DigitaleTrouwkaartPage() {

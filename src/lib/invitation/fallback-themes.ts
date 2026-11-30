@@ -244,7 +244,7 @@ const THEMES: ThemeInput[] = [
   },
   {
     slug: "burgundy",
-    title: "Burgundy",
+    title: "Bordeaux",
     description:
       "Poederblauw met diep bordeaux: hoge letters voor de namen, typemachinetekst, bordeaux strepen en een kaartje met golvende rand.",
     colors: {
@@ -322,7 +322,7 @@ const THEMES: ThemeInput[] = [
   },
   {
     slug: "illustrated",
-    title: "Illustrated",
+    title: "Geïllustreerd",
     description:
       "Speels en getekend: kobaltblauw op boterkleurig papier, dikke retro-letters in kleine letters, glazen, strikken en een rivier van wijn.",
     colors: {
