@@ -284,35 +284,38 @@ export function DoodleCouple({ className, style }: ArtProps) {
   );
 }
 
-/** Een afgeronde "worst" met omlijning: een vinger of arm. De binnenlijn vult met --inv-fill. */
-function Limb({ d, w }: { d: string; w: number }) {
+/** Eén hand met wijsvinger en duim rond een ring; de pols zit links. Lokale maat ongeveer 150 × 120. */
+function RingHand({ stone }: { stone?: boolean }) {
   return (
-    <>
-      <path d={d} stroke="currentColor" strokeWidth={w + 3.6} />
-      <path d={d} stroke={FILL} strokeWidth={w} />
-    </>
+    <g fill={FILL}>
+      {/* gekrulde vingers, achter de hand */}
+      <path d="M86 70 C98 66 106 74 102 86 C99 95 88 96 82 88Z" />
+      <path d="M78 84 C90 82 96 92 90 102 C85 109 74 108 70 100Z" />
+      {/* handpalm */}
+      <path d="M28 60 C46 54 66 50 86 60 C98 72 100 92 86 102 C74 112 54 114 36 112Z" />
+      {/* duim */}
+      <path d="M58 100 C80 96 102 82 118 66 C126 59 136 64 130 73 C116 92 92 110 64 116Z" />
+      {/* wijsvinger */}
+      <path d="M64 56 C86 42 110 30 132 29 C142 29 144 40 134 44 C116 50 98 62 84 74Z" />
+      <path d="M92 52 C100 56 104 62 104 70" strokeWidth={1.2} />
+      <circle cx="137" cy="52" r="10" fill="none" />
+      {stone && <path d="M137 41 L133 34 L137 28 L141 34Z" strokeWidth={1.3} />}
+    </g>
   );
 }
 
 /** Twee handen die een ring vasthouden, groot en eenvoudig. Linkerhand met zwarte mouw. Past in 220 × 160. */
 export function DoodleHands({ className, style }: ArtProps) {
   return (
-    <Svg viewBox="0 0 220 160" className={className} style={style} sw={1.8}>
-      {/* linkerhand met mouw */}
-      <path d="M-4 94 L44 76 L56 120 L-4 156Z" fill="currentColor" strokeWidth={1} />
-      <Limb d="M60 98 L84 78" w={34} />
-      <Limb d="M90 84 Q98 92 94 102" w={11} />
-      <Limb d="M94 96 Q108 88 124 62" w={13} />
-      <Limb d="M82 70 Q106 54 126 34" w={14} />
-      <circle cx="134" cy="50" r="10" fill="none" />
-      {/* rechterhand met ring */}
-      <Limb d="M204 162 L184 110" w={30} />
-      <Limb d="M190 92 Q200 94 198 106" w={10} />
-      <Limb d="M186 106 L180 96" w={34} />
-      <Limb d="M186 96 Q176 76 166 56" w={12} />
-      <Limb d="M176 86 Q164 74 154 52" w={12} />
-      <circle cx="156" cy="44" r="11" fill="none" />
-      <path d="M156 33 L152 27 L156 22 L160 27Z" fill={FILL} strokeWidth={1.3} />
+    <Svg viewBox="0 0 220 160" className={className} style={style} sw={1.9}>
+      <path d="M-4 66 L30 56 L40 112 L-4 132Z" fill="currentColor" strokeWidth={1} />
+      <g transform="translate(-14 8)">
+        <RingHand />
+      </g>
+      <g transform="translate(152 174) rotate(-108) scale(0.8)">
+        <path d="M30 62 L-70 46 M36 112 L-70 122" />
+        <RingHand stone />
+      </g>
     </Svg>
   );
 }
