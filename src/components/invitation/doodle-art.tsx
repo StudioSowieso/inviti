@@ -10,7 +10,7 @@ type ArtProps = { className?: string; style?: CSSProperties };
 
 const FILL = "var(--inv-fill, var(--inv-background))";
 
-function Svg({ viewBox, className, style, sw = 1.6, children }: ArtProps & { viewBox: string; sw?: number; children: ReactNode }) {
+function Svg({ viewBox, className, style, sw = 1.05, children }: ArtProps & { viewBox: string; sw?: number; children: ReactNode }) {
   return (
     <svg viewBox={viewBox} aria-hidden="true" focusable="false" className={className} style={style} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
       {children}
@@ -68,13 +68,13 @@ export function HeartLine({ className, style }: ArtProps) {
 /** Twee in elkaar grijpende ringen. Past in 70 × 46. */
 export function DoodleRings({ className, style }: ArtProps) {
   return (
-    <Svg viewBox="0 0 70 46" className={className} style={style}>
-      <circle cx="26" cy="28" r="15" />
-      <circle cx="26" cy="28" r="11.5" strokeWidth={0.9} />
-      <circle cx="44" cy="28" r="15" />
-      <circle cx="44" cy="28" r="11.5" strokeWidth={0.9} />
-      <path d="M44 13 L40 7 L44 3 L48 7Z" fill={FILL} />
-      <path d="M52 6 L54 3 M56 10 L59 9" strokeWidth={0.9} />
+    <Svg viewBox="0 0 70 46" className={className} style={style} sw={1.3}>
+      <circle cx="25" cy="29" r="14.5" />
+      <circle cx="25" cy="29" r="11.5" strokeWidth={0.7} />
+      <circle cx="45" cy="29" r="14.5" />
+      <circle cx="45" cy="29" r="11.5" strokeWidth={0.7} />
+      <path d="M45 15 L41 9 L45 4 L49 9Z" fill={FILL} />
+      <path d="M43 9 L47 9 M45 4 L45 15" strokeWidth={0.6} />
     </Svg>
   );
 }
@@ -83,51 +83,57 @@ export function DoodleRings({ className, style }: ArtProps) {
 export function DoodleBow({ className, style }: ArtProps) {
   return (
     <Svg viewBox="0 0 70 56" className={className} style={style}>
-      <path d="M35 18 C26 4 6 6 5 16 C4 26 22 26 35 18Z" fill={FILL} />
-      <path d="M35 18 C44 4 64 6 65 16 C66 26 48 26 35 18Z" fill={FILL} />
-      <path d="M14 14 C20 14 26 16 31 18 M56 14 C50 14 44 16 39 18" strokeWidth={0.9} />
-      <path d="M34 20 C30 32 24 42 14 52 L22 50 L24 54 C30 46 33 36 35 24Z" fill={FILL} />
-      <path d="M36 20 C40 32 46 42 56 52 L48 50 L46 54 C40 46 37 36 35 24Z" fill={FILL} />
+      <path d="M35 18 C28 6 12 4 7 11 C3 18 14 25 35 19Z" fill={FILL} />
+      <path d="M35 18 C42 6 58 4 63 11 C67 18 56 25 35 19Z" fill={FILL} />
+      <path d="M12 12 C18 13 26 15 32 18 M58 12 C52 13 44 15 38 18 M10 17 C18 18 26 18 32 19 M60 17 C52 18 44 18 38 19" strokeWidth={0.6} />
+      <path d="M33 21 C30 32 25 43 16 52 L24 50 L26 55 C32 46 35 36 36 24Z" fill={FILL} />
+      <path d="M37 21 C40 32 45 43 54 52 L46 50 L44 55 C38 46 35 36 34 24Z" fill={FILL} />
       <rect x="31" y="15" width="8" height="8" rx="3" fill={FILL} />
     </Svg>
   );
 }
 
-/** Taart met twee lagen en bloemetjes op een voet. Past in 60 × 100. */
+function Flower({ x, y, r = 3.2 }: { x: number; y: number; r?: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse key={a} cx="0" cy={-r} rx={r * 0.55} ry={r * 0.8} transform={`rotate(${a})`} fill={FILL} strokeWidth={0.7} />
+      ))}
+      <circle r={r * 0.28} strokeWidth={0.6} />
+    </g>
+  );
+}
+
+/** Taart met twee lagen, bloemen en een takje op een voet. Past in 60 × 100. */
 export function DoodleCake({ className, style }: ArtProps) {
   return (
     <Svg viewBox="0 0 60 100" className={className} style={style}>
-      <path d="M30 20 C28 12 26 8 22 6 M30 20 C33 12 36 8 40 8 M30 20 L30 4" strokeWidth={1.1} />
-      <circle cx="22" cy="6" r="3" fill={FILL} />
-      <circle cx="40" cy="8" r="3" fill={FILL} />
-      <circle cx="30" cy="4" r="3" fill={FILL} />
-      <path d="M18 22 L42 22 L43 42 L17 42Z" fill={FILL} />
-      <path d="M17 28 C21 32 25 28 29 32 C33 28 38 32 43 28" strokeWidth={1} />
-      <path d="M8 44 L52 44 L54 68 L6 68Z" fill={FILL} />
-      <path d="M6 52 C12 57 18 51 24 57 C30 51 36 57 42 51 C46 55 50 52 54 53" strokeWidth={1} />
-      <path d="M2 70 L58 70 L52 76 L8 76Z" fill={FILL} />
-      <path d="M30 76 L30 90 M20 96 C24 90 36 90 40 96Z" />
+      <path d="M30 24 C26 16 22 12 17 12 M30 24 C34 16 38 11 44 12 M30 24 L30 8" strokeWidth={0.8} />
+      <path d="M17 12 C14 8 17 5 21 7 C21 10 19 12 17 12Z M44 12 C47 8 44 5 40 7 C40 10 42 12 44 12Z" fill={FILL} strokeWidth={0.7} />
+      <Flower x={30} y={6} r={4} />
+      <Flower x={21} y={16} r={2.6} />
+      <Flower x={40} y={17} r={2.6} />
+      <path d="M19 24 L41 24 L42 44 L18 44Z" fill={FILL} />
+      <path d="M18 30 C21 34 24 30 27 34 C30 30 34 34 37 30 C39 33 41 31 42 31" strokeWidth={0.7} />
+      <path d="M9 46 L51 46 L53 70 L7 70Z" fill={FILL} />
+      <path d="M7 54 C11 59 16 53 21 59 C26 53 31 59 36 53 C41 59 46 53 53 55" strokeWidth={0.7} />
+      <path d="M3 72 L57 72 L51 78 L9 78Z" fill={FILL} />
+      <path d="M30 78 L30 90 M21 96 C25 91 35 91 39 96Z" />
     </Svg>
   );
 }
 
-/** Fles met takjes en bloemetjes. Past in 50 × 100. */
+/** Fles met bloemetjes en blaadjes. Past in 50 × 100. */
 export function DoodleVase({ className, style }: ArtProps) {
   return (
     <Svg viewBox="0 0 50 100" className={className} style={style}>
-      <path d="M25 52 C24 40 22 30 16 20 M25 52 C26 38 30 26 36 16 M25 52 C25 36 26 22 26 8" strokeWidth={1.1} />
-      {[
-        [16, 18],
-        [36, 14],
-        [26, 8],
-      ].map(([x, y]) => (
-        <g key={x} transform={`translate(${x} ${y})`}>
-          <circle r="2.2" />
-          <path d="M0 -3 L0 -6 M3 0 L6 0 M0 3 L0 6 M-3 0 L-6 0" strokeWidth={1} />
-        </g>
-      ))}
-      <path d="M20 52 L30 52 L30 56 C36 62 38 70 38 78 L38 94 C38 97 36 98 33 98 L17 98 C14 98 12 97 12 94 L12 78 C12 70 14 62 20 56Z" fill={FILL} />
-      <path d="M15 76 C20 79 30 79 35 76" strokeWidth={0.9} />
+      <path d="M25 54 C24 42 21 30 14 20 M25 54 C26 40 31 28 37 18 M25 54 C25 38 26 24 25 10" strokeWidth={0.9} />
+      <path d="M22 44 C16 42 14 38 15 34 C20 35 22 39 22 44Z M28 40 C34 38 36 34 35 30 C30 31 28 35 28 40Z M24 30 C19 28 18 24 19 21 C23 22 24 26 24 30Z" fill={FILL} strokeWidth={0.7} />
+      <Flower x={14} y={18} r={3.4} />
+      <Flower x={37} y={16} r={3.4} />
+      <Flower x={25} y={8} r={3.6} />
+      <path d="M21 54 L29 54 L29 58 C35 63 37 70 37 78 L37 93 C37 96 35 97 32 97 L18 97 C15 97 13 96 13 93 L13 78 C13 70 15 63 21 58Z" fill={FILL} />
+      <path d="M16 78 C21 81 29 81 34 78" strokeWidth={0.7} />
     </Svg>
   );
 }
@@ -139,10 +145,30 @@ export function DoodleCoupe({ className, style }: ArtProps) {
       <path d="M6 18 C6 32 14 36 20 36 C26 36 34 32 34 18Z" fill={FILL} />
       <path d="M6 18 L34 18" />
       <path d="M20 36 L20 52 M12 54 C16 50 24 50 28 54Z" />
-      <circle cx="14" cy="26" r="1.6" strokeWidth={0.9} />
-      <circle cx="21" cy="29" r="1.2" strokeWidth={0.9} />
-      <circle cx="25" cy="23" r="1.6" strokeWidth={0.9} />
-      <path d="M26 8 L26 3 M31 10 L34 6 M21 9 L19 5" strokeWidth={1} />
+      <circle cx="14" cy="26" r="1.5" strokeWidth={0.7} />
+      <circle cx="21" cy="29" r="1.1" strokeWidth={0.7} />
+      <circle cx="25" cy="23" r="1.5" strokeWidth={0.7} />
+      <path d="M26 8 L26 3 M31 10 L34 6 M21 9 L19 5" strokeWidth={0.8} />
+    </Svg>
+  );
+}
+
+/** Takje met blaadjes, bijvoorbeeld naast een titel. Past in 70 × 50. */
+export function DoodleSprig({ className, style }: ArtProps) {
+  const leaves: [number, number, number, number][] = [
+    [18, 40, -150, 1],
+    [26, 34, 40, 1],
+    [34, 30, -150, 1],
+    [42, 24, 40, 1],
+    [50, 20, -150, 1],
+    [58, 14, 40, 0.9],
+  ];
+  return (
+    <Svg viewBox="0 0 70 50" className={className} style={style}>
+      <path d="M6 46 C22 40 44 28 62 10" />
+      {leaves.map(([x, y, r, k], i) => (
+        <path key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`} d="M0 0 C4 -6 12 -6 16 -2 C12 3 4 4 0 0Z" fill={FILL} strokeWidth={0.8} />
+      ))}
     </Svg>
   );
 }
@@ -152,50 +178,81 @@ export function DoodleLights({ className, style }: ArtProps) {
   const xs = [20, 52, 84, 116, 148, 180, 212];
   const y = (x: number) => 8 + 16 * Math.pow(Math.sin((Math.PI * x) / 240), 1.4) * 0.9;
   return (
-    <Svg viewBox="0 0 240 44" className={className} style={style} sw={1.3}>
+    <Svg viewBox="0 0 240 44" className={className} style={style} sw={1}>
       <path d={`M2 6 C60 ${y(60) + 10} 180 ${y(180) + 10} 238 6`} />
       {xs.map((x, i) => (
         <g key={x} transform={`translate(${x} ${y(x) + (i % 2 ? 4 : 2)})`}>
           <path d="M0 0 L0 4" />
-          <circle cy="8" r="3.6" fill={FILL} />
+          <path d="M-2.4 6 C-4 10 -2 13 0 13 C2 13 4 10 2.4 6Z" fill={FILL} />
         </g>
       ))}
     </Svg>
   );
 }
 
-/** Dansend bruidspaar. Past in 200 × 150. */
+/** Gedekte feesttafel met lichtjes, bomen en stoelen. Past in 240 × 120. */
+export function DoodleTable({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 240 120" className={className} style={style}>
+      <path d="M12 12 C70 28 170 28 228 12" />
+      {[40, 70, 100, 130, 160, 190].map((x, i) => (
+        <path key={x} transform={`translate(${x} ${i % 2 ? 22 : 20})`} d="M0 0 L0 4 M-2 6 C-3 9 -1 11 0 11 C1 11 3 9 2 6Z" strokeWidth={0.9} />
+      ))}
+      {/* bomen in potten */}
+      {[22, 218].map((x) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <path d="M0 96 L0 62" />
+          <path d="M0 78 C-10 76 -14 68 -12 62 M0 70 C10 68 14 60 12 54 M0 62 C-8 58 -10 50 -6 46 M0 62 C6 56 8 48 4 44" strokeWidth={0.8} />
+          {[[-12, 62], [12, 54], [-6, 46], [4, 44], [0, 56]].map(([lx, ly], i) => (
+            <ellipse key={i} cx={lx} cy={ly} rx="5" ry="3.4" fill={FILL} strokeWidth={0.7} />
+          ))}
+          <path d="M-9 96 L9 96 L7 112 L-7 112Z" fill={FILL} />
+        </g>
+      ))}
+      {/* tafel met kleed */}
+      <path d="M62 66 L178 66 L186 104 C176 108 170 102 160 106 C150 110 140 104 130 108 C120 104 110 110 100 106 C90 102 80 108 70 104 C66 104 64 104 54 104Z" fill={FILL} />
+      <path d="M62 66 C90 72 150 72 178 66" strokeWidth={0.7} />
+      {/* op tafel */}
+      <path d="M84 62 L84 52 M80 52 L88 52 M80 52 C80 58 88 58 88 52 M120 62 L120 50 M116 50 L124 50 M116 50 C116 57 124 57 124 50 M150 62 L150 52 M146 52 L154 52 M146 52 C146 58 154 58 154 52" strokeWidth={0.8} />
+      <path d="M100 66 C98 56 104 50 108 50 C112 50 112 58 110 66 M132 66 C130 56 136 50 140 50 C144 50 144 58 142 66" fill={FILL} strokeWidth={0.8} />
+      {/* stoelen */}
+      <path d="M46 70 L46 50 L58 50 L58 70 M42 70 L60 70 L62 82 M44 70 L44 104 M60 82 L60 104" strokeWidth={0.9} />
+      <path d="M194 70 L194 50 L182 50 L182 70 M198 70 L180 70 L178 82 M196 70 L196 104 M180 82 L180 104" strokeWidth={0.9} />
+    </Svg>
+  );
+}
+
+/** Dansend bruidspaar. Past in 200 × 160. */
 export function DoodleCouple({ className, style }: ArtProps) {
   return (
-    <Svg viewBox="0 0 200 150" className={className} style={style} sw={1.8}>
+    <Svg viewBox="0 0 200 160" className={className} style={style} sw={1.1}>
       {/* bruid: jurk met gegolfde zoom en een opgeheven arm */}
-      <path d="M128 52 C134 70 112 88 108 100 C118 104 124 100 130 104 C136 100 144 106 150 102 C156 106 162 100 170 100 C164 88 146 72 150 52Z" fill={FILL} />
-      <path d="M118 96 C122 99 126 95 130 99 M140 99 C146 102 150 98 156 101" strokeWidth={1} />
-      <path d="M130 52 C128 46 128 42 130 38 C134 34 146 34 148 40 C150 46 150 50 150 52" fill={FILL} />
-      <circle cx="140" cy="28" r="9" fill={FILL} />
-      <path d="M132 24 C134 16 146 14 150 22 C146 20 138 20 132 24Z" fill="currentColor" strokeWidth={0.6} />
-      <circle cx="148" cy="17" r="4" fill={FILL} />
-      <path d="M137 30 L137 31 M143 30 L143 31" strokeWidth={1.6} />
-      <path d="M138 34 C140 36 142 36 144 34" strokeWidth={1} />
-      <path d="M130 42 C124 34 120 26 112 20" />
-      <path d="M150 44 C158 48 166 54 172 62" />
-      <path d="M126 104 L124 128 L117 130 M148 104 L152 126 L160 126" />
-      {/* bruidegom: pak met stropdas */}
-      <circle cx="50" cy="24" r="9" fill={FILL} />
-      <path d="M41 22 C42 12 56 10 60 20 C54 16 46 18 41 22Z" fill="currentColor" strokeWidth={0.6} />
-      <path d="M46 26 L46 27 M53 26 L53 27" strokeWidth={1.6} />
-      <path d="M47 30 C49 32 52 32 54 30" strokeWidth={1} />
-      <path d="M38 40 C38 36 44 34 50 34 C56 34 62 36 62 40 L66 82 L36 82Z" fill={FILL} />
-      <path d="M50 34 L50 50 M46 36 L50 50 L54 36" strokeWidth={1.1} />
-      <path d="M50 38 L50 66" strokeWidth={0.9} />
-      <path d="M62 40 C74 34 92 26 110 20" />
-      <path d="M38 42 C34 54 32 64 34 72" />
-      <path d="M40 82 L36 128 L26 130 M60 82 L66 124 L76 124" />
-      <path d="M26 130 C28 126 34 126 36 128 M66 124 C68 121 74 121 76 124" strokeWidth={1.2} />
-      {/* handen */}
-      <circle cx="112" cy="20" r="2.6" fill={FILL} />
-      {/* glans */}
-      <path d="M96 8 L96 3 M102 10 L106 6 M90 10 L87 6" strokeWidth={1} />
+      <path d="M138 62 C134 78 118 96 104 118 C108 122 112 118 118 122 C124 118 130 124 136 120 C142 124 148 118 154 122 C160 118 166 124 172 120 C176 118 178 120 182 118 C170 100 154 82 148 62Z" fill={FILL} />
+      <path d="M110 121 C113 124 117 122 120 124 M128 122 C132 125 136 123 140 125 M146 122 C150 125 154 123 158 124 M165 121 C168 123 172 122 176 122" strokeWidth={0.6} />
+      <path d="M138 60 C136 54 136 50 138 46 L148 46 C150 50 150 56 148 60Z" fill={FILL} />
+      <path d="M138 62 L148 62" strokeWidth={0.8} />
+      <circle cx="143" cy="37" r="7" fill={FILL} />
+      <path d="M136 35 C137 26 150 25 151 34 C148 31 141 31 136 35Z" fill="currentColor" strokeWidth={0.5} />
+      <circle cx="151" cy="28" r="4.6" fill="currentColor" strokeWidth={0.5} />
+      <path d="M141 40 C143 42 145 42 147 40" strokeWidth={0.8} />
+      <path d="M138 48 C130 42 122 34 114 26 L116 22 C124 30 134 38 141 44Z" fill={FILL} />
+      <path d="M148 49 C158 52 166 58 172 66 L170 70 C162 64 154 58 146 56Z" fill={FILL} />
+      <path d="M128 121 L126 148 M154 122 L160 146" />
+      <path d="M126 148 L118 150 L124 152 Z M160 146 L168 148 L162 150Z" fill="currentColor" strokeWidth={0.6} />
+      {/* bruidegom: pak met revers en stropdas */}
+      <circle cx="55" cy="32" r="7" fill={FILL} />
+      <path d="M48 30 C48 22 60 20 63 28 C58 25 52 26 48 30Z" fill="currentColor" strokeWidth={0.5} />
+      <path d="M52 36 C54 38 57 38 59 36" strokeWidth={0.8} />
+      <path d="M52 40 L58 40 L58 45 L52 45Z" fill={FILL} />
+      <path d="M44 48 C44 45 50 44 55 44 C60 44 66 45 66 48 L70 96 L40 96Z" fill={FILL} />
+      <path d="M55 44 L55 94 M48 46 L55 62 L62 46 M55 48 L53 52 L55 70 L57 52Z" strokeWidth={0.8} />
+      <path d="M66 48 C78 42 94 34 112 24 L114 28 C98 38 82 48 68 56Z" fill={FILL} />
+      <path d="M44 50 C40 62 38 74 40 86 L45 86 C45 76 47 66 50 56Z" fill={FILL} />
+      <path d="M45 96 L43 150 L52 150 L56 108 L60 150 L69 150 L67 96Z" fill={FILL} />
+      <path d="M48 100 L47 146 M64 100 L65 146" strokeWidth={0.6} />
+      <path d="M43 150 L33 152 L34 155 L52 155 Z M60 150 L70 152 L72 155 L56 155Z" fill="currentColor" strokeWidth={0.6} />
+      <circle cx="113" cy="25" r="3" fill={FILL} />
+      <path d="M100 12 L100 6 M107 14 L111 9 M93 14 L90 9" strokeWidth={0.8} />
     </Svg>
   );
 }

@@ -7,7 +7,7 @@ import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/type
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
 import { blockKey, mapsHref } from "@/lib/invitation/format";
-import { DoodleBow, DoodleCake, DoodleCoupe, DoodleCouple, DoodleHeart, DoodleHearts, DoodleLights, DoodleRings, DoodleVase, HeartLine } from "./doodle-art";
+import { DoodleBow, DoodleCake, DoodleCoupe, DoodleCouple, DoodleHeart, DoodleHearts, DoodleRings, DoodleSprig, DoodleTable, DoodleVase, HeartLine } from "./doodle-art";
 
 /**
  * Stijl "doodle": een handgetekende kaart in één inktkleur op crèmekleurig papier, met een dansend bruidspaar, ringen, taart,
@@ -19,7 +19,7 @@ import { DoodleBow, DoodleCake, DoodleCoupe, DoodleCouple, DoodleHeart, DoodleHe
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
-const BIG = { textTransform: "uppercase", letterSpacing: "0.02em" } satisfies CSSProperties;
+const BIG = { textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 } satisfies CSSProperties;
 const body = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 
 const CONTAINER: CSSProperties = { containerType: "inline-size" };
@@ -129,20 +129,33 @@ export function DoodleBlockSection({ block, config }: { block: Block; config: In
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ background: col("background"), color: col("text"), ...fillOf("paper"), ...CONTAINER }}>
           <div className="relative" style={{ aspectRatio: "100 / 138" }}>
-            <DoodleCouple className="absolute inv-float" style={{ left: "25cqw", top: "5cqw", width: "50cqw", color: ink1 }} />
-            <DoodleVase className="absolute" style={{ left: "8cqw", top: "19cqw", width: "10cqw", color: ink1 }} />
-            <DoodleCake className="absolute" style={{ right: "8cqw", top: "17cqw", width: "12cqw", color: ink1 }} />
+            <DoodleCouple className="absolute inv-float" style={{ left: "24cqw", top: "3cqw", width: "52cqw", color: ink1 }} />
+            <DoodleVase className="absolute" style={{ left: "9cqw", top: "18cqw", width: "10cqw", color: ink1 }} />
+            <DoodleCake className="absolute" style={{ right: "9cqw", top: "15cqw", width: "12cqw", color: ink1 }} />
 
+            <DoodleSprig className="absolute" style={{ right: "5cqw", top: "66cqw", width: "13cqw", color: ink1, transform: "rotate(-8deg)" }} />
             <div className="absolute inset-x-0 text-center" style={{ top: "41cqw" }}>
               <InvTitle aria-label={headline}>
-                {lines.map((l, i) => (
-                  <span key={i} className="block" style={{ ...heading, ...BIG, fontSize: `${hSize}cqw`, lineHeight: 1.08, transform: `rotate(${i ? 1.2 : -1.2}deg)` }}>
-                    {l}
-                  </span>
-                ))}
+                {lines.map((l, i) => {
+                  // In de laatste regel vervangen de ringen de eerste o, zoals op het voorbeeld
+                  const at = i === lines.length - 1 ? l.search(/o/i) : -1;
+                  return (
+                    <span key={i} className="block" style={{ ...heading, ...BIG, fontSize: `${hSize}cqw`, lineHeight: 1.08, transform: `rotate(${i ? 1.2 : -1.2}deg)` }}>
+                      {at < 0 ? (
+                        l
+                      ) : (
+                        <>
+                          {l.slice(0, at)}
+                          <DoodleRings style={{ display: "inline-block", width: "1.05em", verticalAlign: "-0.16em", margin: "0 -0.1em", color: ink1 }} />
+                          {l.slice(at + 1)}
+                        </>
+                      )}
+                    </span>
+                  );
+                })}
               </InvTitle>
               <DoodleBow className="mx-auto" style={{ width: "14cqw", color: ink1, marginTop: "5cqw" }} />
-              <p style={{ ...body, fontWeight: 700, fontSize: `${size}cqw`, lineHeight: 1.25, marginTop: "5cqw" }} aria-label={names}>
+              <p style={{ ...body, fontWeight: 700, fontSize: `${size}cqw`, lineHeight: 1.25, marginTop: "5cqw", letterSpacing: "0.01em" }} aria-label={names}>
                 {config.partner1} &amp; {config.partner2}
               </p>
               {date && <p style={{ ...heading, fontSize: "8cqw", lineHeight: 1, marginTop: "6cqw" }}>{date}</p>}
@@ -244,7 +257,7 @@ export function DoodleBlockSection({ block, config }: { block: Block; config: In
     case "location":
       return (
         <Wrap type="location" tone="paper" pad="10cqw 9cqw 14cqw">
-          <DoodleLights className="mx-auto" style={{ width: "74cqw", color: ink1, marginBottom: "6cqw" }} />
+          <DoodleTable className="mx-auto" style={{ width: "82cqw", color: ink1, marginBottom: "5cqw" }} />
           <Title title={block.title} eyebrow={block.eyebrow} tone="paper" />
           <p className="mx-auto whitespace-pre-line" style={{ ...body, fontSize: "5cqw", lineHeight: 1.45, marginTop: "6cqw", maxWidth: "70cqw" }}>
             {block.address}

@@ -19,10 +19,11 @@ const FONTS = [
   "Manrope",
   "Gochi Hand",
   "Patrick Hand",
+  "Gaegu",
 ];
 
 // Sierlettertypes voor namen en afsluiting (alleen zichtbaar bij de stijlen "Landschap", "Blad", "Strak", "Zoet" en "Limoen").
-const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock", "Gochi Hand"];
+const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock", "Gochi Hand", "Gaegu"];
 
 const colorField = (name: string, title: string, description: string) =>
   defineField({

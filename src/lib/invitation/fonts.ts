@@ -29,6 +29,7 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   "Kaushan Script": { css2: "Kaushan+Script", kind: "script" },
   "Gochi Hand": { css2: "Gochi+Hand", kind: "script" },
   "Patrick Hand": { css2: "Patrick+Hand", kind: "sans" },
+  Gaegu: { css2: "Gaegu:wght@400;700", kind: "sans" },
 };
 
 export const DEFAULT_HEADING_FONT = "Cormorant Garamond";
