@@ -47,8 +47,8 @@ const OLIVE_BY_SLUG: Record<string, keyof typeof OLIVE_SETS> = {
 
 const SCREEN_W = 340;
 
-/** Maakt het voorbeeld bedienbaar: start met de envelop, daarna zelf scrollen. */
-export type Interactive = Pick<InvitationViewProps, "replayKey" | "onStageChange">;
+/** Maakt het voorbeeld bedienbaar: start gesloten (envelop of doorkijk), daarna zelf scrollen. */
+export type Interactive = Pick<InvitationViewProps, "replayKey" | "onStageChange"> & { animation: "envelope" | "reveal" };
 
 /** Backoffice-schermen (statische voorbeelden) en anders een echte uitnodiging. */
 function renderScreen(slug: string, config: ReturnType<typeof defaultConfig>, theme: ReturnType<typeof applyPalette>, interactive?: Interactive) {
@@ -56,7 +56,16 @@ function renderScreen(slug: string, config: ReturnType<typeof defaultConfig>, th
   if (slug === "dashboard") return <DashboardMock />;
   if (slug === "versturen") return <VersturenMock />;
   if (slug === "todo") return <TodoMock />;
-  return <InvitationView config={config} theme={theme} startOpen={!interactive} {...interactive} className="h-full" />;
+  return (
+    <InvitationView
+      config={config}
+      theme={theme}
+      startOpen={!interactive}
+      replayKey={interactive?.replayKey}
+      onStageChange={interactive?.onStageChange}
+      className="h-full"
+    />
+  );
 }
 
 /** Een echte uitnodiging, op vaste breedte gerenderd en geschaald naar de ruimte. */
@@ -71,15 +80,15 @@ export function PhoneScreen({
   kind?: ExtraKind;
   interactive?: Interactive;
 }) {
-  const animated = !!interactive;
+  const animation = interactive?.animation ?? ("none" as const);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ k: number; h: number } | null>(null);
 
   const config = useMemo(() => {
     const base = defaultConfig({ partner1: "Emma", partner2: "Mats" });
-    const main = { ...base, animation: animated ? ("envelope" as const) : ("none" as const) };
+    const main = { ...base, animation };
     return kind ? buildExtraConfig(kind, main, null) : main;
-  }, [kind, animated]);
+  }, [kind, animation]);
   const theme = useMemo(() => {
     const t = FALLBACK_THEMES.find((x) => x.slug === slug) ?? FALLBACK_THEMES[0];
     const themed = applyPalette(t, "standaard");

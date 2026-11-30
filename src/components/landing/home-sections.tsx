@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, Sparkle } from "@/components/icons";
 import { Eyebrow } from "@/components/landing/bits";
-import { InteractivePhone } from "@/components/landing/interactive-phone";
+import { InteractivePhone, type PhoneExample } from "@/components/landing/interactive-phone";
 import { PRICE_LABEL } from "@/lib/stripe";
 
 // De tekstblokken van de homepage, opgebouwd volgens het SEO/GEO-plan: elke kop krijgt meteen een
@@ -30,6 +30,15 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
     </Link>
   );
 }
+
+/** Voorbeelden in de telefoon, in de volgorde van de pijltjes. */
+const PHONE_EXAMPLES: PhoneExample[] = [
+  { slug: "sweet", name: "Zoet", animation: "envelope" },
+  { slug: "leaf", name: "Blad", animation: "reveal" },
+  { slug: "bourgondisch", name: "Bourgondisch", animation: "reveal" },
+  { slug: "illustrated", name: "Geïllustreerd", animation: "envelope" },
+  { slug: "flowers", name: "Bloemen", animation: "envelope" },
+];
 
 const CONTENTS = [
   "Een openingsanimatie, bijvoorbeeld een envelop die opengaat",
@@ -68,7 +77,7 @@ export function ExampleSection() {
             <TextLink href="/digitale-trouwkaart">Zo maak je een digitale trouwkaart</TextLink>
           </div>
         </div>
-        <InteractivePhone slug="sweet" name="Zoet" />
+        <InteractivePhone examples={PHONE_EXAMPLES} />
       </div>
     </section>
   );
