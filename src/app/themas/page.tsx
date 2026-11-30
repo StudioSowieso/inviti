@@ -8,9 +8,9 @@ import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/themas",
-  title: "Thema's — Proost Mee",
+  title: "Thema's voor jullie digitale trouwkaart | Proost Mee",
   description:
-    "Negen sfeervolle thema's voor jullie bruiloftsuitnodiging, elk met een eigen openingsanimatie. Maak ze van jullie met eigen kleuren en lettertypes.",
+    "Bekijk de thema's voor jullie digitale trouwkaart, elk met een eigen openingsanimatie. Kies het thema en de kleuren die bij jullie passen.",
 });
 
 export default function ThemasPage() {

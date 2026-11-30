@@ -8,8 +8,9 @@ import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/voorwaarden",
-  title: "Algemene voorwaarden — Proost Mee",
-  description: "De voorwaarden voor het gebruik van Proost mee: de dienst, betaling via Stripe, herroeping, gegevens en aansprakelijkheid.",
+  title: "Algemene voorwaarden | Proost Mee",
+  description:
+    "De algemene voorwaarden van Proost Mee: wat de dienst inhoudt, betalen via Stripe, herroepen, omgaan met gegevens en aansprakelijkheid.",
 });
 
 export default function TermsPage() {

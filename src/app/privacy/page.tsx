@@ -8,8 +8,9 @@ import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/privacy",
-  title: "Privacyverklaring — Proost Mee",
-  description: "Welke gegevens Proost mee verwerkt, waarom, met wie we ze delen en welke rechten je hebt.",
+  title: "Privacyverklaring | Proost Mee",
+  description:
+    "Lees welke gegevens Proost Mee verwerkt, waarom, met wie we ze delen, hoe lang we ze bewaren en welke rechten je over je gegevens hebt.",
 });
 
 export default function PrivacyPage() {

@@ -9,8 +9,8 @@ import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/prijzen",
-  title: "Prijzen — Proost Mee",
-  description: `Begin gratis in de testomgeving en ontwerp je uitnodiging. Versturen kan met de volledige versie, eenmalig ${PRICE_LABEL}, geen abonnement.`,
+  title: `Prijs digitale trouwuitnodiging: eenmalig ${PRICE_LABEL} | Proost Mee`,
+  description: `Gratis ontwerpen en je gastenlijst opbouwen. Je betaalt pas als je gaat versturen: eenmalig ${PRICE_LABEL}, geen abonnement. Ook voor Save the Date.`,
 });
 
 const FREE = [

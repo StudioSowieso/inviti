@@ -8,9 +8,9 @@ import { breadcrumb } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
   path: "/zo-werkt-het",
-  title: "Zo werkt het — Proost Mee",
+  title: "Zo maak je een online bruiloftsuitnodiging | Proost Mee",
   description:
-    "In drie stappen van idee naar RSVP: ontwerp de uitnodiging, maak de gastenlijst en verstuur en volg de reacties.",
+    "In drie stappen: ontwerp jullie uitnodiging, zet de gastenlijst klaar en verstuur. Daarna volg je alle RSVP's op één plek.",
 });
 
 export default function ZoWerktHetPage() {
