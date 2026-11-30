@@ -6,7 +6,7 @@ import { CornerSprigs } from "./flowers";
 import { BourgStripes, Doodle, WOBBLE } from "./bourgondisch-art";
 import { BurgStripes, WavyCard } from "./burgundy-art";
 import { Vine } from "./landgoed-art";
-import { Bow, Coupe, River, Sparkle } from "./illustrated-art";
+import { Bottle, Bow, Coupe, River, Sparkle } from "./illustrated-art";
 import { Poppy, PoppyStem } from "./klaproos-art";
 import { FirBranch } from "./winter-art";
 import { Paperclip } from "./sunset";
@@ -110,6 +110,8 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <Coupe className="absolute inset-0 h-full w-full" />
           <Bow className="absolute" style={{ left: "22%", top: "66%", width: "56%" }} />
         </div>
+        {/* Fles die inschenkt: hij staat boven het begin van de blauwe rivier */}
+        <Bottle className="absolute" style={{ left: "11%", top: "-15%", width: "15%", transform: "rotate(125deg)" }} />
         <Sparkle className="absolute" style={{ right: "14%", top: "14%", width: "6%" }} />
         <p className="relative text-[2.2rem] leading-[0.92] lowercase" style={{ fontFamily: fontStack(theme.headingFont), letterSpacing: "-0.02em" }}>
           emma
