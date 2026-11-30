@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, Sparkle } from "@/components/icons";
 import { Eyebrow } from "@/components/landing/bits";
-import { PhoneFrame } from "@/components/landing/phone";
+import { InteractivePhone } from "@/components/landing/interactive-phone";
 import { PRICE_LABEL } from "@/lib/stripe";
 
 // De tekstblokken van de homepage, opgebouwd volgens het SEO/GEO-plan: elke kop krijgt meteen een
@@ -30,12 +30,6 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
     </Link>
   );
 }
-
-const EXAMPLES = [
-  { slug: "leaf", name: "Blad" },
-  { slug: "flowers", name: "Bloemen" },
-  { slug: "modern", name: "Strak" },
-];
 
 const CONTENTS = [
   "Een openingsanimatie, bijvoorbeeld een envelop die opengaat",
@@ -74,16 +68,7 @@ export function ExampleSection() {
             <TextLink href="/digitale-trouwkaart">Zo maak je een digitale trouwkaart</TextLink>
           </div>
         </div>
-        <div className="grid grid-cols-3 items-start gap-3 sm:gap-6">
-          {EXAMPLES.map((e, i) => (
-            <figure key={e.slug} className={i === 1 ? "sm:mt-10" : ""}>
-              <div role="img" aria-label={`Voorbeeld van een digitale trouwuitnodiging in het thema ${e.name}`}>
-                <PhoneFrame slugs={[e.slug]} className="w-full" />
-              </div>
-              <figcaption className="mt-3 text-center text-sm text-ink/65">Thema {e.name}</figcaption>
-            </figure>
-          ))}
-        </div>
+        <InteractivePhone slug="sweet" name="Zoet" />
       </div>
     </section>
   );

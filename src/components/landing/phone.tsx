@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DemoContext } from "@/components/invitation/inv-title";
-import { InvitationView } from "@/components/invitation/invitation-view";
+import { InvitationView, type InvitationViewProps } from "@/components/invitation/invitation-view";
 import { defaultConfig } from "@/lib/invitation/defaults";
 import { FALLBACK_THEMES } from "@/lib/invitation/fallback-themes";
 import { DashboardMock, TodoMock, VersturenMock } from "./backoffice-mocks";
@@ -47,24 +47,39 @@ const OLIVE_BY_SLUG: Record<string, keyof typeof OLIVE_SETS> = {
 
 const SCREEN_W = 340;
 
+/** Maakt het voorbeeld bedienbaar: start met de envelop, daarna zelf scrollen. */
+export type Interactive = Pick<InvitationViewProps, "replayKey" | "onStageChange">;
+
 /** Backoffice-schermen (statische voorbeelden) en anders een echte uitnodiging. */
-function renderScreen(slug: string, config: ReturnType<typeof defaultConfig>, theme: ReturnType<typeof applyPalette>) {
+function renderScreen(slug: string, config: ReturnType<typeof defaultConfig>, theme: ReturnType<typeof applyPalette>, interactive?: Interactive) {
   if (slug === "gastenlijst") return <GuestMock />;
   if (slug === "dashboard") return <DashboardMock />;
   if (slug === "versturen") return <VersturenMock />;
   if (slug === "todo") return <TodoMock />;
-  return <InvitationView config={config} theme={theme} startOpen className="h-full" />;
+  return <InvitationView config={config} theme={theme} startOpen={!interactive} {...interactive} className="h-full" />;
 }
 
 /** Een echte uitnodiging, op vaste breedte gerenderd en geschaald naar de ruimte. */
-export function PhoneScreen({ slug, tone, kind }: { slug: string; tone?: Tone; kind?: ExtraKind }) {
+export function PhoneScreen({
+  slug,
+  tone,
+  kind,
+  interactive,
+}: {
+  slug: string;
+  tone?: Tone;
+  kind?: ExtraKind;
+  interactive?: Interactive;
+}) {
+  const animated = !!interactive;
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ k: number; h: number } | null>(null);
 
   const config = useMemo(() => {
-    const main = { ...defaultConfig({ partner1: "Emma", partner2: "Mats" }), animation: "none" as const };
+    const base = defaultConfig({ partner1: "Emma", partner2: "Mats" });
+    const main = { ...base, animation: animated ? ("envelope" as const) : ("none" as const) };
     return kind ? buildExtraConfig(kind, main, null) : main;
-  }, [kind]);
+  }, [kind, animated]);
   const theme = useMemo(() => {
     const t = FALLBACK_THEMES.find((x) => x.slug === slug) ?? FALLBACK_THEMES[0];
     const themed = applyPalette(t, "standaard");
@@ -85,11 +100,17 @@ export function PhoneScreen({ slug, tone, kind }: { slug: string; tone?: Tone; k
   }, []);
 
   return (
-    // Demo-inhoud: niet voorlezen en niet gebruiken als zoekfragment.
-    <div ref={box} aria-hidden data-nosnippet="" className="no-scrollbar absolute inset-0 overflow-hidden">
+    // Demo-inhoud: niet als zoekfragment gebruiken en (als je niets kunt bedienen) niet voorlezen.
+    // Bedienbaar: aan het einde van de uitnodiging scrolt de pagina gewoon verder.
+    <div
+      ref={box}
+      aria-hidden={interactive ? undefined : true}
+      data-nosnippet=""
+      className={`no-scrollbar absolute inset-0 overflow-hidden ${interactive ? "[&_.overscroll-contain]:overscroll-auto [&_.overscroll-contain]:[scrollbar-width:none]" : ""}`}
+    >
       {size && (
         <div style={{ width: SCREEN_W, height: size.h, transform: `scale(${size.k})`, transformOrigin: "top left" }}>
-          <DemoContext.Provider value>{renderScreen(slug, config, theme)}</DemoContext.Provider>
+          <DemoContext.Provider value>{renderScreen(slug, config, theme, interactive)}</DemoContext.Provider>
         </div>
       )}
     </div>
@@ -102,12 +123,14 @@ export function PhoneFrame({
   className = "",
   tone,
   kind,
+  interactive,
 }: {
   slugs: string[];
   className?: string;
   tone?: Tone;
   /** Toon een Save the Date of After Wedding in plaats van de trouwuitnodiging. */
   kind?: ExtraKind;
+  interactive?: Interactive;
 }) {
   return (
     <div
@@ -117,14 +140,14 @@ export function PhoneFrame({
         {slugs.map((slug, i) => (
           <div
             key={slug}
-            className="pointer-events-none absolute inset-0"
+            className={`absolute inset-0 ${interactive ? "" : "pointer-events-none"}`}
             style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
           >
-            <PhoneScreen slug={slug} tone={tone} kind={kind} />
+            <PhoneScreen slug={slug} tone={tone} kind={kind} interactive={interactive} />
           </div>
         ))}
       </div>
-      <span className="absolute top-[2.4%] left-1/2 z-10 h-[1.9%] w-[26%] -translate-x-1/2 rounded-full bg-ink" />
+      <span className="pointer-events-none absolute top-[2.4%] left-1/2 z-10 h-[1.9%] w-[26%] -translate-x-1/2 rounded-full bg-ink" />
       <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-br from-white/10 via-transparent to-transparent" />
     </div>
   );
