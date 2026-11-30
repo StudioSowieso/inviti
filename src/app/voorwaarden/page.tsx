@@ -18,7 +18,7 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Voorwaarden"
       title="Algemene voorwaarden"
-      intro="Heldere afspraken over het gebruik van Proost mee: wat je krijgt, hoe je betaalt, wat je rechten zijn en waar onze verantwoordelijkheid ophoudt."
+      intro="Heldere afspraken over het gebruik van Proost Mee: wat je krijgt, hoe je betaalt, wat je rechten zijn en waar onze verantwoordelijkheid ophoudt."
     >
       <JsonLd data={breadcrumb("Algemene voorwaarden", "/voorwaarden")} />
       <LegalSection title="1. Wie zijn wij">

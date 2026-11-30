@@ -17,8 +17,8 @@ export default function ThemasPage() {
   return (
     <MarketingShell>
       <JsonLd data={breadcrumb("Thema's", "/themas")} />
-      <PageIntro eyebrow="Thema's" title="Negen sfeervolle thema's, elk met een eigen openingsanimatie">
-        Dit zijn echte voorbeelden. Kies je favoriet en maak hem helemaal van jullie met eigen kleuren en lettertypes.
+      <PageIntro eyebrow="Thema's" title="Thema's voor jullie digitale trouwkaart">
+        Dit zijn echte voorbeelden, elk met een eigen openingsanimatie. Kies je favoriet en maak hem van jullie met een kleur die past en jullie eigen teksten.
       </PageIntro>
 
       <section id="themas" className="pb-16 lg:pb-24">

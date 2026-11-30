@@ -1,7 +1,7 @@
 /** Bedrijfsgegevens die op de website, in de voorwaarden en in de footer staan. Eén plek om ze aan te passen. */
 export const COMPANY = {
   legalName: "Studio Sowieso Maastricht",
-  tradeName: "Proost mee",
+  tradeName: "Proost Mee",
   legalForm: "vennootschap onder firma",
   kvk: "77443055",
   vat: "NL861008893B01",

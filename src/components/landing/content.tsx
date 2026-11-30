@@ -4,7 +4,7 @@ export const STEPS = [
   {
     n: "01",
     title: "Ontwerp jullie uitnodiging",
-    text: "Kies een thema, een openingsanimatie en voeg jullie namen, datum en lettertype toe. Met contentblokken vertel je alles over de dag.",
+    text: "Kies een thema, kleuren en een openingsanimatie en vul jullie namen en datum in. Met contentblokken vertel je alles over de dag.",
   },
   {
     n: "02",
@@ -14,7 +14,7 @@ export const STEPS = [
   {
     n: "03",
     title: "Verstuur en volg",
-    text: "Stuur de uitnodiging per e-mail en zie per persoon wie komt, wie niet en wie nog moet reageren.",
+    text: "Verstuur de uitnodiging zelf via WhatsApp, e-mail of een link per groep. Daarna zie je per persoon wie komt, wie niet en wie nog moet reageren.",
   },
 ];
 
@@ -22,7 +22,7 @@ export const FEATURES = [
   {
     icon: PenIcon,
     title: "Uitnodiging naar jullie smaak",
-    text: "Thema's, lettertypes en contentblokken. Jullie uitnodiging voelt als jullie, niet als een template.",
+    text: "Thema's, kleuren en contentblokken. Jullie uitnodiging voelt als jullie, niet als een template.",
   },
   {
     icon: Sparkle,
