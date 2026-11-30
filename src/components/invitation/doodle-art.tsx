@@ -285,25 +285,26 @@ export function DoodleCouple({ className, style }: ArtProps) {
   );
 }
 
-function Traced({ viewBox, d, className, style }: ArtProps & { viewBox: string; d: string }) {
+function Traced({ viewBox, d, className, style, tilt = 0 }: ArtProps & { viewBox: string; d: string; tilt?: number }) {
+  const [, , w, h] = viewBox.split(" ").map(Number);
   return (
     <svg viewBox={viewBox} aria-hidden="true" focusable="false" className={className} style={style} fill="currentColor" fillRule="evenodd">
-      <path d={d} />
+      <path d={d} transform={tilt ? `rotate(${tilt} ${w / 2} ${h / 2})` : undefined} />
     </svg>
   );
 }
 
 /** Twee handen die een ring vasthouden; de linkerhand komt uit een zwarte mouw. Past in 624 × 594. */
 export function DoodleHands({ className, style }: ArtProps) {
-  return <Traced viewBox={HANDS_VIEWBOX} d={HANDS_PATH} className={className} style={style} />;
+  return <Traced viewBox={HANDS_VIEWBOX} d={HANDS_PATH} tilt={-2} className={className} style={style} />;
 }
 
 /** Twee handen die met coupeglazen klinken. Past in 659 × 404. */
 export function DoodleToast({ className, style }: ArtProps) {
-  return <Traced viewBox={TOAST_VIEWBOX} d={TOAST_PATH} className={className} style={style} />;
+  return <Traced viewBox={TOAST_VIEWBOX} d={TOAST_PATH} tilt={2} className={className} style={style} />;
 }
 
 /** Cabrio met bruidspaar, van achteren gezien. Past in 330 × 275. */
 export function DoodleCar({ className, style }: ArtProps) {
-  return <Traced viewBox={CAR_VIEWBOX} d={CAR_PATH} className={className} style={style} />;
+  return <Traced viewBox={CAR_VIEWBOX} d={CAR_PATH} tilt={-2} className={className} style={style} />;
 }
