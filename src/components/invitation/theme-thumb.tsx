@@ -41,7 +41,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             <p style={{ fontFamily: fontStack(theme.bodyFont), fontStyle: "italic", fontSize: "4cqw", letterSpacing: "0.1em", marginBottom: "6cqw" }}>Wij gaan trouwen</p>
             <p className="uppercase" style={nm}>Emma</p>
             <p style={{ fontFamily: fontStack(theme.scriptFont), fontSize: "10cqw", lineHeight: 1.1, color: c.accent }}>&amp;</p>
-            <p className="uppercase" style={nm}>Mats</p>
+            <p className="uppercase" style={nm}>Finn</p>
             <p className="uppercase" style={{ fontFamily: fontStack(theme.bodyFont), fontSize: "3.4cqw", letterSpacing: "0.24em", marginTop: "7cqw" }}>12.09.2027</p>
           </div>
         </div>
@@ -61,7 +61,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <div className="absolute" style={{ left: "11cqw", top: "60cqw" }}>
             <p className="uppercase" style={{ fontFamily: fontStack(theme.bodyFont), fontSize: "2.8cqw", letterSpacing: "0.2em", lineHeight: 1.5, marginBottom: "5cqw", width: "30cqw" }}>Wij gaan trouwen</p>
             <p className="uppercase" style={nm}>Emma <span style={{ fontSize: "0.5em" }}>&amp;</span></p>
-            <p className="uppercase" style={nm}>Mats</p>
+            <p className="uppercase" style={nm}>Finn</p>
             <p className="uppercase" style={{ fontFamily: fontStack(theme.bodyFont), fontSize: "3.4cqw", letterSpacing: "0.14em", marginTop: "6cqw" }}>12.09.2027</p>
           </div>
         </div>
@@ -83,7 +83,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             <span className="block" style={{ ...script, marginLeft: "-1.5cqw", paddingLeft: "3cqw" }}>Emma</span>
             <span className="flex items-end justify-between" style={{ marginTop: "-2cqw", padding: "0 3cqw 0 6cqw" }}>
               <span className="uppercase" style={{ fontFamily: fontStack(theme.headingFont), fontSize: "7.4cqw", lineHeight: 1, marginBottom: "6cqw" }}>en</span>
-              <span style={{ ...script, marginRight: "-6cqw" }}>Mats</span>
+              <span style={{ ...script, marginRight: "-6cqw" }}>Finn</span>
             </span>
           </div>
           <div className="absolute inset-x-0 text-center" style={{ top: "72cqw" }}>
@@ -113,7 +113,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
         <Sparkle className="absolute" style={{ right: "14%", top: "14%", width: "6%" }} />
         <p className="relative text-[2.2rem] leading-[0.92] lowercase" style={{ fontFamily: fontStack(theme.headingFont), letterSpacing: "-0.02em" }}>
           emma
-          <br />& mats
+          <br />& finn
         </p>
         <p className="relative mt-3 text-[0.5rem] lowercase" style={{ fontFamily: fontStack(theme.bodyFont) }}>
           12.09.2027
@@ -137,7 +137,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           en
         </p>
         <p className="relative text-[1.7rem] leading-[0.95] uppercase" style={{ fontFamily: fontStack(theme.headingFont), color: c.background }}>
-          Mats
+          Finn
         </p>
         <p className="relative mt-3 text-[0.38rem] tracking-[0.3em] uppercase" style={{ fontFamily: fontStack(theme.headingFont), color: c.background }}>
           Wij gaan trouwen
@@ -163,7 +163,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <p className="relative text-[1.25rem] leading-[1.1]" style={{ fontFamily: fontStack(theme.scriptFont), color: c.text }}>
             Emma
             <span className="block text-[0.8rem]">&amp;</span>
-            Mats
+            Finn
           </p>
           <p className="relative mt-1.5 text-[0.4rem] tracking-[0.18em] uppercase" style={{ fontFamily: fontStack(theme.headingFont), color: c.text }}>
             12 september 2027
@@ -195,7 +195,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             en
           </p>
           <p className="text-[1.5rem] leading-[1] uppercase" style={{ fontFamily: fontStack(theme.headingFont), color: c.text }}>
-            Mats
+            Finn
           </p>
           <p className="mt-2 text-[0.38rem] font-bold tracking-[0.12em] uppercase" style={{ fontFamily: fontStack(theme.bodyFont), color: c.text }}>
             12 september 2027
@@ -228,7 +228,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             12.09.2027
           </p>
           <p className="mt-1 text-[1.35rem] leading-[1.05]" style={{ fontFamily: fontStack(theme.scriptFont), color: c.text }}>
-            Emma <span style={{ color: c.accent }}>&amp;</span> Mats
+            Emma <span style={{ color: c.accent }}>&amp;</span> Finn
           </p>
           <p className="mt-1.5 text-[0.36rem] tracking-[0.26em] uppercase" style={{ fontFamily: fontStack(theme.headingFont), color: c.text }}>
             Vier met ons de liefde
@@ -249,7 +249,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             <span className="block text-[0.95rem] normal-case" style={{ fontFamily: fontStack(theme.scriptFont), color: c.text }}>
               &amp;
             </span>
-            Mats
+            Finn
           </p>
         </div>
         <div className="relative -mt-8 w-[62%] px-2 pt-6 pb-2 text-center" style={{ background: c.surfaceAlt, borderRadius: "999px 999px 0.3rem 0.3rem / 100% 100% 0.3rem 0.3rem" }}>
@@ -284,7 +284,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <span className="block text-[1rem] tracking-normal normal-case italic" style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent }}>
             en
           </span>
-          Mats
+          Finn
         </p>
         <div className="relative mt-3 flex items-center gap-2 text-[0.4rem] tracking-[0.2em] uppercase" style={{ fontFamily: fontStack(theme.bodyFont) }}>
           <span>Sep</span>
@@ -386,7 +386,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
                 JUN
               </p>
               <p className="mt-1 text-[0.4rem] tracking-[0.25em]" style={{ fontFamily: fontStack(theme.bodyFont) }}>
-                EMMA &amp; MATS
+                EMMA &amp; FINN
               </p>
               <p className="text-[0.85rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont) }}>
                 Wij gaan trouwen
@@ -424,7 +424,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
         <div className="relative flex flex-1 flex-col overflow-hidden rounded-lg px-3 pt-2 pb-2" style={{ background: c.surface }}>
           <p className="text-right text-[0.65rem] tracking-[0.04em]" style={{ fontFamily: fontStack(theme.headingFont) }}>
-            Emma &amp; Mats
+            Emma &amp; Finn
           </p>
           <div className="relative mt-1 flex-1">
             <span
@@ -475,7 +475,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           </div>
           <HeroBranch className="mx-auto mt-1" style={{ width: "50%", color: c.accent }} />
           <p className="-mt-1 text-[1.45rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont) }}>
-            Emma &amp; Mats
+            Emma &amp; Finn
           </p>
           <BranchPair size={70} className="mt-1" />
         </div>
@@ -523,7 +523,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             Wij gaan trouwen
           </p>
           <p className="relative text-[1.9rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont) }}>
-            Emma &amp; Mats
+            Emma &amp; Finn
           </p>
         </div>
         <div className="relative px-4 pt-5 pb-3 text-center" style={{ background: c.background }}>
@@ -565,7 +565,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           Wij gaan trouwen
         </p>
         <p className="mt-1 text-[1.7rem] leading-tight" style={{ fontFamily: fontStack(theme.headingFont) }}>
-          Emma &amp; Mats
+          Emma &amp; Finn
         </p>
         <span className="mx-auto mt-2 block h-px w-6" style={{ background: c.accent }} />
         <div className="mt-3 h-9 rounded-sm" style={{ background: c.line }} />

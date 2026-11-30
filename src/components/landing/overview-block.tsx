@@ -95,7 +95,7 @@ export function OverviewBlock() {
                   <span className="text-[0.5rem] tracking-[0.2em] uppercase">Wij gaan trouwen</span>
                   <span className="mt-2 text-lg leading-tight">
                     Emma
-                    <br />&amp; Mats
+                    <br />&amp; Finn
                   </span>
                   <Sparkle width={11} height={11} className="mt-3 text-coral" />
                 </span>

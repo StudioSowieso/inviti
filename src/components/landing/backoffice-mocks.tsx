@@ -2,7 +2,7 @@ import { CheckIcon, ChevronRightIcon, ClockIcon, PenIcon, SendIcon, UsersIcon, X
 
 /*
  * Statische voorbeelden van schermen uit de backoffice, voor de hero op de landingspagina.
- * Ze zijn gemaakt voor een breedte van 340px en worden daarna geschaald. Het koppel is Emma & Mats,
+ * Ze zijn gemaakt voor een breedte van 340px en worden daarna geschaald. Het koppel is Emma & Finn,
  * net als in de voorbeelduitnodigingen.
  */
 
@@ -133,9 +133,9 @@ export function TodoMock() {
     { title: "Gastenlijst aangemaakt", meta: "Gedaan door Proost Mee", done: true },
     { title: "Uitnodiging ontworpen", meta: "Emma", done: true },
     { title: "Save the Date versturen", meta: "1 dec · Emma", done: false },
-    { title: "Fotograaf bevestigen", meta: "15 dec · Mats", done: false },
+    { title: "Fotograaf bevestigen", meta: "15 dec · Finn", done: false },
     { title: "Uitnodigingen versturen", meta: "15 jan · Emma", done: false },
-    { title: "Dieetwensen doorgeven", meta: "1 mrt · Mats", done: false },
+    { title: "Dieetwensen doorgeven", meta: "1 mrt · Finn", done: false },
   ];
   return (
     <div className="flex h-full flex-col bg-cream px-4 pt-7 pb-4 text-ink">

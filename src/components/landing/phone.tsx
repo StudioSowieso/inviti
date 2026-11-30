@@ -85,7 +85,7 @@ export function PhoneScreen({
   const [size, setSize] = useState<{ k: number; h: number } | null>(null);
 
   const config = useMemo(() => {
-    const base = defaultConfig({ partner1: "Emma", partner2: "Mats" });
+    const base = defaultConfig({ partner1: "Emma", partner2: "Finn" });
     const main = { ...base, animation };
     return kind ? buildExtraConfig(kind, main, null) : main;
   }, [kind, animation]);
@@ -143,7 +143,11 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`relative aspect-[340/720] rounded-[15%/7%] bg-ink p-[2.6%] shadow-[0_60px_90px_-40px_rgb(0_0_0/0.65),0_0_0_1.5px_rgb(255_255_255/0.08)_inset] ${className}`}
+      className={`relative aspect-[340/720] rounded-[15%/7%] bg-ink p-[2.6%] ${
+        interactive
+          ? "shadow-[0_0_0_1.5px_rgb(255_255_255/0.08)_inset]"
+          : "shadow-[0_60px_90px_-40px_rgb(0_0_0/0.65),0_0_0_1.5px_rgb(255_255_255/0.08)_inset]"
+      } ${className}`}
     >
       <div className="relative h-full w-full overflow-hidden rounded-[12%/5.6%] bg-paper">
         {slugs.map((slug, i) => (

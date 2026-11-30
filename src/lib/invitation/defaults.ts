@@ -92,7 +92,7 @@ export function defaultConfig(prefill: Prefill = {}): InvitationConfig {
   return {
     version: 1,
     partner1: prefill.partner1?.trim() || "Emma",
-    partner2: prefill.partner2?.trim() || "Mats",
+    partner2: prefill.partner2?.trim() || "Finn",
     date: prefill.date || "2027-09-12",
     time: "15:00",
     city: "Hartenburg",

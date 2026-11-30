@@ -111,15 +111,15 @@ const CHECKLIST = [
 const TEXTS = [
   {
     title: "Klassiek",
-    text: "Met veel plezier nodigen wij jullie uit voor ons huwelijk op zaterdag 12 juni.\n\nWij hopen deze bijzondere dag samen met jullie te vieren.\n\nEmma & Mats",
+    text: "Met veel plezier nodigen wij jullie uit voor ons huwelijk op zaterdag 12 juni.\n\nWij hopen deze bijzondere dag samen met jullie te vieren.\n\nEmma & Finn",
   },
   {
     title: "Luchtig",
-    text: "We zeggen ja! En dat vieren we natuurlijk niet zonder jou.\n\nKom je op 12 juni met ons proosten, eten en dansen?\n\nLiefs, Emma & Mats",
+    text: "We zeggen ja! En dat vieren we natuurlijk niet zonder jou.\n\nKom je op 12 juni met ons proosten, eten en dansen?\n\nLiefs, Emma & Finn",
   },
   {
     title: "Voor avondgasten",
-    text: "Op 12 juni geven wij elkaar het jawoord.\n\nVanaf 20.00 uur barst het feest los en daar hopen we jou te zien!\n\nEmma & Mats",
+    text: "Op 12 juni geven wij elkaar het jawoord.\n\nVanaf 20.00 uur barst het feest los en daar hopen we jou te zien!\n\nEmma & Finn",
   },
   {
     title: "Kort en persoonlijk",

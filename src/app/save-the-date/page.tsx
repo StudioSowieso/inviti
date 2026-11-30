@@ -74,27 +74,27 @@ const CONTENTS = [
 const TEXTS = [
   {
     title: "Klassiek",
-    text: "Save the date\n\nOp zaterdag 12 juni gaan wij trouwen. Houd deze dag alvast vrij.\n\nDe uitnodiging volgt.\nEmma & Mats",
+    text: "Save the date\n\nOp zaterdag 12 juni gaan wij trouwen. Houd deze dag alvast vrij.\n\nDe uitnodiging volgt.\nEmma & Finn",
   },
   {
     title: "Luchtig",
-    text: "Pak je agenda!\n\n12 juni zeggen wij ja, en daar willen we jou bij hebben. Meer nieuws volgt snel.\n\nLiefs, Emma & Mats",
+    text: "Pak je agenda!\n\n12 juni zeggen wij ja, en daar willen we jou bij hebben. Meer nieuws volgt snel.\n\nLiefs, Emma & Finn",
   },
   {
     title: "Grappig",
-    text: "Eindelijk: er komt een feest.\n\nZet 12 juni in je agenda en plan die dag niets anders. Ook geen klusjes.\n\nEmma & Mats",
+    text: "Eindelijk: er komt een feest.\n\nZet 12 juni in je agenda en plan die dag niets anders. Ook geen klusjes.\n\nEmma & Finn",
   },
   {
     title: "Bruiloft in het buitenland",
-    text: "Wij trouwen op 12 juni in Italië!\n\nHoud de datum vrij en wacht niet te lang met je reis. Informatie over overnachten volgt.\n\nEmma & Mats",
+    text: "Wij trouwen op 12 juni in Italië!\n\nHoud de datum vrij en wacht niet te lang met je reis. Informatie over overnachten volgt.\n\nEmma & Finn",
   },
   {
     title: "Kort appje",
-    text: "Save the date: 12 juni gaan wij trouwen! Uitnodiging volgt. Liefs, Emma & Mats",
+    text: "Save the date: 12 juni gaan wij trouwen! Uitnodiging volgt. Liefs, Emma & Finn",
   },
   {
     title: "In het Engels",
-    text: "Save the date\n\nEmma & Mats are getting married on 12 June.\n\nInvitation to follow.",
+    text: "Save the date\n\nEmma & Finn are getting married on 12 June.\n\nInvitation to follow.",
   },
 ];
 
