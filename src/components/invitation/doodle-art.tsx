@@ -222,37 +222,64 @@ export function DoodleTable({ className, style }: ArtProps) {
   );
 }
 
-/** Dansend bruidspaar. Past in 200 × 160. */
+/** Dansend bruidspaar, nagetekend naar een pen-en-inktillustratie. Past in 200 × 176. */
 export function DoodleCouple({ className, style }: ArtProps) {
+  const solid = { fill: "currentColor", strokeWidth: 0.5 } as const;
   return (
-    <Svg viewBox="0 0 200 160" className={className} style={style} sw={1.1}>
-      {/* bruid: jurk met gegolfde zoom en een opgeheven arm */}
-      <path d="M138 62 C134 78 118 96 104 118 C108 122 112 118 118 122 C124 118 130 124 136 120 C142 124 148 118 154 122 C160 118 166 124 172 120 C176 118 178 120 182 118 C170 100 154 82 148 62Z" fill={FILL} />
-      <path d="M110 121 C113 124 117 122 120 124 M128 122 C132 125 136 123 140 125 M146 122 C150 125 154 123 158 124 M165 121 C168 123 172 122 176 122" strokeWidth={0.6} />
-      <path d="M138 60 C136 54 136 50 138 46 L148 46 C150 50 150 56 148 60Z" fill={FILL} />
-      <path d="M138 62 L148 62" strokeWidth={0.8} />
-      <circle cx="143" cy="37" r="7" fill={FILL} />
-      <path d="M136 35 C137 26 150 25 151 34 C148 31 141 31 136 35Z" fill="currentColor" strokeWidth={0.5} />
-      <circle cx="151" cy="28" r="4.6" fill="currentColor" strokeWidth={0.5} />
-      <path d="M141 40 C143 42 145 42 147 40" strokeWidth={0.8} />
-      <path d="M138 48 C130 42 122 34 114 26 L116 22 C124 30 134 38 141 44Z" fill={FILL} />
-      <path d="M148 49 C158 52 166 58 172 66 L170 70 C162 64 154 58 146 56Z" fill={FILL} />
-      <path d="M128 121 L126 148 M154 122 L160 146" />
-      <path d="M126 148 L118 150 L124 152 Z M160 146 L168 148 L162 150Z" fill="currentColor" strokeWidth={0.6} />
-      {/* bruidegom: pak met revers en stropdas */}
-      <circle cx="55" cy="32" r="7" fill={FILL} />
-      <path d="M48 30 C48 22 60 20 63 28 C58 25 52 26 48 30Z" fill="currentColor" strokeWidth={0.5} />
-      <path d="M52 36 C54 38 57 38 59 36" strokeWidth={0.8} />
-      <path d="M52 40 L58 40 L58 45 L52 45Z" fill={FILL} />
-      <path d="M44 48 C44 45 50 44 55 44 C60 44 66 45 66 48 L70 96 L40 96Z" fill={FILL} />
-      <path d="M55 44 L55 94 M48 46 L55 62 L62 46 M55 48 L53 52 L55 70 L57 52Z" strokeWidth={0.8} />
-      <path d="M66 48 C78 42 94 34 112 24 L114 28 C98 38 82 48 68 56Z" fill={FILL} />
-      <path d="M44 50 C40 62 38 74 40 86 L45 86 C45 76 47 66 50 56Z" fill={FILL} />
-      <path d="M45 96 L43 150 L52 150 L56 108 L60 150 L69 150 L67 96Z" fill={FILL} />
-      <path d="M48 100 L47 146 M64 100 L65 146" strokeWidth={0.6} />
-      <path d="M43 150 L33 152 L34 155 L52 155 Z M60 150 L70 152 L72 155 L56 155Z" fill="currentColor" strokeWidth={0.6} />
-      <circle cx="113" cy="25" r="3" fill={FILL} />
-      <path d="M100 12 L100 6 M107 14 L111 9 M93 14 L90 9" strokeWidth={0.8} />
+    <Svg viewBox="0 0 200 176" className={className} style={style} sw={1}>
+      {/* ===== bruid ===== */}
+      {/* jurk: strak lijfje, wijd uitlopende rok met gerimpelde zoom */}
+      <path d="M109 68 C106 76 108 84 112 88 C108 102 98 124 94 142 C100 146 108 145 114 145 C122 148 130 146 138 142 C150 141 162 132 172 124 C178 121 182 118 186 115 C170 110 150 98 134 92 C128 90 124 87 123 84 C126 78 127 70 125 64 C120 68 112 68 109 68Z" fill={FILL} />
+      <path d="M99 142 C103 146 107 143 111 146 M120 147 C124 149 129 146 133 145 M141 141 C145 143 150 139 154 139 M160 132 C164 134 168 129 172 127 M176 122 C180 123 183 120 186 116" strokeWidth={0.6} />
+      <path d="M112 88 C120 90 126 92 134 94 M112 100 C122 102 134 106 144 110 M106 116 C118 118 134 122 150 124" strokeWidth={0.45} />
+      <path d="M111 66 C114 72 122 72 125 65" strokeWidth={0.8} />
+      {/* hoofd met opgestoken haar */}
+      <path d="M116 56 L116 66 L124 66 L123 56Z" fill={FILL} />
+      <path d="M110 46 C110 38 116 34 122 36 C127 38 128 45 126 50 C125 56 121 58 117 57 C112 56 110 51 110 46Z" fill={FILL} />
+      <path d="M126 46 L129 48 L126 50" strokeWidth={0.7} />
+      <path d="M109 48 C108 38 114 32 123 35 C127 37 128 41 126 43 C122 38 115 38 112 45Z" {...solid} />
+      <circle cx="107" cy="50" r="6" {...solid} />
+      <path d="M104 55 C102 58 103 62 106 63" strokeWidth={1} />
+      {/* opgeheven arm */}
+      <path d="M121 66 C125 56 128 46 126 38 C123 32 116 27 109 23 L112 18 C121 22 130 28 135 37 C137 47 134 58 127 68Z" fill={FILL} />
+      <path d="M108 21 C109 17 113 15 117 17 L116 21 C114 23 112 24 110 24Z" fill={FILL} strokeWidth={0.7} />
+      {/* andere arm naar beneden */}
+      <path d="M110 68 C105 80 98 92 93 98 L89 100 L87 105 C93 105 99 101 105 95 C109 87 113 79 115 72Z" fill={FILL} />
+      <path d="M89 100 L84 103 M88 103 L84 107 M89 105 L86 109" strokeWidth={0.7} />
+      {/* benen en hakken */}
+      <path d="M105 146 L103 163 M124 144 L126 161" />
+      <path d="M99 163 L107 163 L108 167 L103 169 L101 173 L99 173 L100 167Z" {...solid} />
+      <path d="M122 161 L130 161 L131 166 L126 168 L124 172 L122 172 L122 166Z" {...solid} />
+
+      {/* ===== bruidegom ===== */}
+      {/* linkerarm (naar beneden) */}
+      <path d="M36 47 C28 62 22 78 19 92 L25 94 C28 82 34 66 42 52Z" fill={FILL} />
+      <path d="M19 92 L25 94" strokeWidth={1.4} />
+      <path d="M15 96 C11 99 11 103 14 106 C17 107 20 104 22 98Z" fill={FILL} />
+      {/* broek */}
+      <path d="M34 91 L71 91 C69 110 67 135 65 153 L53 153 C52 135 51 118 50 104 C49 120 46 138 42 150 L31 148 C33 130 33 110 34 91Z" fill={FILL} />
+      <path d="M42 96 L40 146 M62 96 L60 150" strokeWidth={0.5} />
+      <path d="M31 148 L44 150 L46 156 C38 161 30 159 27 154Z M53 153 L66 154 C71 156 73 160 68 162 L54 161Z" {...solid} />
+      {/* jasje met revers, overhemd en stropdas */}
+      <path d="M44 38 L51 62 L58 38 L62 42 C69 58 71 76 72 93 L30 93 C28 74 31 56 38 44Z" fill={FILL} />
+      <path d="M44 38 L51 64 L58 38" strokeWidth={0.9} />
+      <path d="M40 44 L47 66 M62 42 L55 66" strokeWidth={0.7} />
+      <path d="M36 79 L44 79 L44 82 L36 82Z" strokeWidth={0.6} />
+      <path d="M45 62 L51 66 L57 62 L58 93 L44 93Z" fill={FILL} strokeWidth={0.7} />
+      <path d="M43 84 L59 84 M49 82.5 L53 82.5 L53 85.5 L49 85.5Z" strokeWidth={0.8} />
+      <path d="M49 40 L53 40 L54 50 L52 84 L50 50Z" {...solid} />
+      {/* hoofd met kuif */}
+      <path d="M45 34 L45 42 L53 42 L52 34Z" fill={FILL} />
+      <path d="M39 29 C39 21 44 18 50 19 C56 20 58 26 57 31 C56 36 52 38 47 37 C42 36 39 33 39 29Z" fill={FILL} />
+      <path d="M57 28 L60 30 L57 32" strokeWidth={0.7} />
+      <path d="M38 28 C36 18 44 11 53 13 C60 14 61 21 59 25 C56 20 50 20 46 22 C43 23 41 26 40 30Z" {...solid} />
+      <path d="M41 14 C40 10 44 8 46 11 C46 12 44 13 41 14Z" {...solid} />
+      {/* opgeheven arm met manchet en hand */}
+      <path d="M58 41 L88 22 L92 28 L62 51Z" fill={FILL} />
+      <path d="M88 22 L92 28" strokeWidth={1.4} />
+      <path d="M91 21 C93 15 99 11 104 12 L105 16 C101 18 98 22 94 26Z" fill={FILL} strokeWidth={0.8} />
+      <path d="M100 12 L102 8 M104 13 L108 10" strokeWidth={0.7} />
+      <path d="M96 8 L96 3 M103 6 L106 2 M90 10 L87 5" strokeWidth={0.7} />
     </Svg>
   );
 }
