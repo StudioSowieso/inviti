@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, InvitationTheme, ThemeColors } from "@/lib/invitation/types";
 import { BranchArt, makeBranch } from "./leaf";
@@ -9,7 +9,6 @@ import { FlowersReveal } from "./flowers-envelope";
 import { LemonReveal } from "./lemon-envelope";
 import { SunsetReveal } from "./sunset-envelope";
 import { SweetReveal } from "./sweet-envelope";
-import { AbstractCouple } from "./modern";
 import { PAPER_NOISE, tearPaths } from "./nature";
 
 /**
@@ -21,6 +20,7 @@ import { PAPER_NOISE, tearPaths } from "./nature";
  * - Sunset: gestapelde kaartjes schuiven naar beide zijkanten.
  * - Sweet: de strepen van het behang schuiven open.
  * - Bourgondisch: het gestreepte papier schuift als gordijnen opzij.
+ * - Modern (Strak): wit scherm met een hartje; je zoomt in op het hartje en ziet de uitnodiging.
  * - Overige thema's: deuren in de kleuren van het thema slaan open.
  * De echte uitnodiging staat de hele tijd achter de animatie, dus je ziet hem verschijnen.
  */
@@ -39,7 +39,7 @@ export function RevealOverlay({ theme, ...props }: RevealProps & { theme: Invita
   if (theme.style === "nature") return <PagesReveal {...props} />;
   if (theme.style === "sunset") return <SunsetReveal {...props} />;
   if (theme.style === "flowers") return <FlowersReveal {...props} />;
-  if (theme.style === "modern") return <PhotoReveal {...props} />;
+  if (theme.style === "modern") return <HeartReveal {...props} />;
   if (theme.style === "lemon") return <LemonReveal {...props} />;
   if (theme.style === "sweet") return <SweetReveal {...props} />;
   if (theme.style === "bourgondisch") return <BourgReveal {...props} />;
@@ -425,49 +425,37 @@ function DoorsReveal({ config, opening, onOpen }: RevealProps) {
   );
 }
 
-// ---------- Modern: een grote foto die openklapt ----------
+// ---------- Modern: wit scherm met een hartje waar je in zoomt ----------
 
-function PhotoReveal({ config, opening, onOpen }: RevealProps) {
+/** Hartvorm van 24 × 24 met het middelpunt op (12, 12). */
+const HEART = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+/** Dezelfde hartvorm, 1,1 keer vergroot en rond (0, 0) gecentreerd, voor het gat in het witte vlak. */
+const HEART_CENTERED = "M0.00 10.29L-1.59 8.83C-7.26 3.70 -11.00 0.31 -11.00 -3.85C-11.00 -7.24 -8.34 -9.90 -4.95 -9.90C-3.04 -9.90 -1.20 -9.01 0.00 -7.60C1.20 -9.01 3.04 -9.90 4.95 -9.90C8.34 -9.90 11.00 -7.24 11.00 -3.85C11.00 0.31 7.26 3.70 1.59 8.84L0.00 10.29Z";
+
+function HeartReveal({ opening, onOpen }: RevealProps) {
+  // Het witte scherm heeft een hartvormig gat; het gat en het gekleurde hartje zoomen exact gelijk,
+  // zodat je in het hartje inzoomt en de uitnodiging erachter te voorschijn komt.
+  const zoom: CSSProperties = {
+    transform: opening ? "scale(26)" : "scale(1)",
+    transition: "transform 1500ms cubic-bezier(.7,0,.3,1)",
+  };
+  const heart = "scale(1.1) translate(-12 -12)";
   return (
     <Root opening={opening} onOpen={onOpen}>
-      <div className="absolute inset-0" style={{ perspective: "1700px", pointerEvents: "none" }}>
-        <div
-          className="absolute inset-0"
-          style={{
-            transformOrigin: "0% 50%",
-            transform: opening ? "rotateY(-104deg)" : "rotateY(0deg)",
-            transition: "transform 1300ms cubic-bezier(.6,0,.2,1)",
-            backfaceVisibility: "hidden",
-            boxShadow: "0 0 40px rgb(0 0 0 / .25)",
-            overflow: "hidden",
-          }}
-        >
-          <AbstractCouple className="absolute inset-0 h-full w-full" />
-          <div
-            className="absolute inset-0"
-            style={{ background: "linear-gradient(to top, rgb(0 0 0 / .55), rgb(0 0 0 / 0) 45%)" }}
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-14 text-center"
-            style={{ color: "#fff", opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
-          >
-            <p className="text-[0.6rem] tracking-[0.3em] uppercase opacity-85">Wij gaan trouwen</p>
-            <div className="mt-2 flex flex-wrap items-baseline justify-center gap-x-2">
-              <span className="text-[3rem] leading-[1.1]" style={script}>
-                {config.partner1}
-              </span>
-              <span className="text-[1.4rem]" style={heading}>
-                &amp;
-              </span>
-              <span className="text-[3rem] leading-[1.1]" style={script}>
-                {config.partner2}
-              </span>
-            </div>
-            <div className="mt-6">
-              <OpenHint opening={opening} light />
-            </div>
-          </div>
-        </div>
+      <svg aria-hidden="true" viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+        <g transform="translate(50 74)">
+          <g style={zoom}>
+            {/* Wit vlak met een hartvormig gat (evenodd) */}
+            <path d={`M-400 -400H400V400H-400Z ${HEART_CENTERED}`} fill="#fff" fillRule="evenodd" />
+          </g>
+          <g style={{ ...zoom, opacity: opening ? 0 : 1, transitionProperty: "transform, opacity", transitionDuration: "1500ms, 450ms", transitionTimingFunction: "cubic-bezier(.7,0,.3,1), ease" }}>
+            <path d={HEART} fill="var(--inv-accent)" transform={heart} />
+          </g>
+        </g>
+      </svg>
+      <div className="pointer-events-none absolute inset-x-0 z-[4] flex justify-center" style={{ top: "calc(46% + 4.5rem)" }}>
+        <OpenHint opening={opening} label="Tik om te openen" />
       </div>
     </Root>
   );
