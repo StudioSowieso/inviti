@@ -129,7 +129,7 @@ const TEXTS = [
 
 const EXAMPLES = [
   { slug: "leaf", name: "Leaf" },
-  { slug: "flowers", name: "Flowers" },
+  { slug: "groots", name: "Groots" },
   { slug: "modern", name: "Modern" },
 ];
 
@@ -176,7 +176,7 @@ export default function DigitaleTrouwkaartPage() {
       <Section id="voorbeelden" title="Voorbeelden van digitale trouwkaarten" tone="paper" wide>
         <p className={`max-w-2xl ${TEXT}`}>
           Hieronder zie je drie voorbeelden met verzonnen namen. Elk thema heeft een eigen stijl, van rustig en groen tot
-          bloemrijk of strak. Jullie eigen namen, teksten en foto&apos;s komen op de plek van het voorbeeld.
+          strak of groots. Jullie eigen namen, teksten en foto&apos;s komen op de plek van het voorbeeld.
         </p>
         <div className="mt-10 grid grid-cols-3 items-start gap-3 sm:gap-8">
           {EXAMPLES.map((e) => (
