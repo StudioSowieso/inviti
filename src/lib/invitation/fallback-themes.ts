@@ -424,32 +424,6 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "winter",
   },
-  {
-    slug: "krabbel",
-    title: "Krabbel",
-    description:
-      "Grafisch en speels: grote, eenvoudige lijntekeningen (handen met ringen, klinkende glazen) in zwarte inkt op blush papier.",
-    colors: {
-      background: "#faeee9",
-      surface: "#fdf6f3",
-      surfaceAlt: "#f2ddd5",
-      text: "#161616",
-      muted: "#5b5350",
-      line: "#e3cfc7",
-      accent: "#161616",
-      buttonBackground: "#161616",
-      buttonText: "#faeee9",
-      footerBackground: "#161616",
-      footerText: "#faeee9",
-      envelope: "#8f3a3a",
-      envelopeCard: "#fdf6f3",
-    },
-    headingFont: "Gochi Hand",
-    bodyFont: "Lora",
-    scriptFont: "Gochi Hand",
-    buttonShape: "rounded",
-    style: "doodle",
-  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

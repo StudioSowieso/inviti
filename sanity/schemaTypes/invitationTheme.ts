@@ -17,13 +17,10 @@ const FONTS = [
   "Josefin Sans",
   "DM Sans",
   "Manrope",
-  "Gochi Hand",
-  "Patrick Hand",
-  "Gaegu",
 ];
 
 // Sierlettertypes voor namen en afsluiting (alleen zichtbaar bij de stijlen "Landschap", "Blad", "Strak", "Zoet" en "Limoen").
-const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock", "Gochi Hand", "Gaegu"];
+const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock"];
 
 const colorField = (name: string, title: string, description: string) =>
   defineField({
@@ -124,7 +121,6 @@ export const invitationTheme = defineType({
           { title: "Landgoed (olijfgroen, boogpanelen, rankenkransen, hart met kant)", value: "landgoed" },
           { title: "Lago (bosgroen en crème, dunne hoofdletters, dubbel kader, strepen)", value: "lago" },
           { title: "Roos (gedrukt papier met klaprozen en takjes in één lijn, fijne hoofdletters)", value: "klaproos" },
-          { title: "Krabbel (handgetekende doodles in één inktkleur, dansend bruidspaar, hartjeslijn)", value: "doodle" },
           { title: "Winter (greige papier, dennentakken in de hoeken, dennenappel, gespatieerde hoofdletters)", value: "winter" },
           { title: "Groots (enorme handschriftnamen, kleine hoofdletters, dunne lijnen, één inktkleur)", value: "groots" },
           { title: "Geïllustreerd (kobaltblauw op boterkleurig papier, getekende glazen en strikken, rivier van wijn)", value: "illustrated" },

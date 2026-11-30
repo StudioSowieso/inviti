@@ -9,7 +9,6 @@ import { Vine } from "./landgoed-art";
 import { Bow, Coupe, River, Sparkle } from "./illustrated-art";
 import { Poppy, PoppyStem } from "./klaproos-art";
 import { FirBranch } from "./winter-art";
-import { DoodleHands } from "./doodle-art";
 import { Paperclip } from "./sunset";
 import { LemonBranch, LemonSprig } from "./lemon";
 import { NaturePhoto, SprigDivider, TornEdge } from "./nature";
@@ -27,25 +26,6 @@ export function ThemeThumb({ theme }: { theme: InvitationTheme }) {
 function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
   const c = theme.colors;
   const radius = theme.buttonShape === "pill" ? "999px" : theme.buttonShape === "rounded" ? "0.6rem" : "0.1rem";
-
-  if (theme.style === "doodle") {
-    // Zelfde opbouw als het beginscherm: handen onderaan, titel en namen ertussen
-    const hd = { fontFamily: fontStack(theme.headingFont), textTransform: "uppercase" } as CSSProperties;
-    return (
-      <div className="relative overflow-hidden rounded-xl" style={{ background: c.background, color: c.accent, containerType: "inline-size", "--inv-fill": c.background } as CSSProperties}>
-        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
-        <div className="relative" style={{ aspectRatio: "100 / 112" }}>
-          <DoodleHands className="absolute" style={{ left: 0, bottom: 0, width: "100cqw" }} />
-          <div className="absolute text-center" style={{ left: "40cqw", width: "52cqw", top: "6cqw" }}>
-            <p style={{ ...hd, fontSize: "10cqw", lineHeight: 1.05, transform: "rotate(-1.2deg)" }}>Wij</p>
-            <p style={{ ...hd, fontSize: "10cqw", lineHeight: 1.05, transform: "rotate(1.2deg)" }}>gaan</p>
-            <p style={{ ...hd, fontSize: "10cqw", lineHeight: 1.05, transform: "rotate(-1.2deg)" }}>trouwen</p>
-            <p style={{ ...hd, fontSize: "4.4cqw", letterSpacing: "0.1em", marginTop: "3cqw" }}>Emma + Mats</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (theme.style === "winter") {
     // Zelfde opbouw als het beginscherm: dennentakken in de hoeken, gecentreerde namen

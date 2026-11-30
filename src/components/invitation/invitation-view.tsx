@@ -34,8 +34,6 @@ import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
 import { WinterBlockSection } from "./winter";
 import { WinterEnvelope } from "./winter-envelope";
-import { DoodleBlockSection } from "./doodle";
-import { DoodleEnvelope } from "./doodle-envelope";
 import { LandgoedEnvelope } from "./landgoed-envelope";
 import { BurgEnvelope } from "./burgundy-envelope";
 import { LeafBlockSection } from "./leaf";
@@ -351,7 +349,6 @@ export function InvitationView({
   const groots = theme.style === "groots";
   const klaproos = theme.style === "klaproos";
   const winter = theme.style === "winter";
-  const doodle = theme.style === "doodle";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -382,9 +379,7 @@ export function InvitationView({
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
           {visibleBlocks.map((b, i) =>
-            doodle ? (
-              <DoodleBlockSection key={blockKey(b)} block={b} config={config} index={i} />
-            ) : winter ? (
+            winter ? (
               <WinterBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : klaproos ? (
               <KlaproosBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -475,8 +470,6 @@ export function InvitationView({
       {stage !== "open" &&
         (config.animation === "reveal" ? (
           <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : doodle ? (
-          <DoodleEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
         ) : winter ? (
           <WinterEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
         ) : klaproos ? (
