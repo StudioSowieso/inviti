@@ -20,7 +20,7 @@ export function Plane({ className, style }: ArtProps) {
   );
 }
 
-/** Wereldbol in lijnen met eenvoudige werelddelen en een gestippelde route tussen twee punten. */
+/** Wereldbol in lijnen met eenvoudige werelddelen en een gestippelde route die in Nederland begint en om de bol heen verdwijnt. */
 export function Globe({ className, style }: ArtProps) {
   const clip = useId();
   return (
@@ -48,11 +48,13 @@ export function Globe({ className, style }: ArtProps) {
         </g>
       </g>
       <circle cx="110" cy="104" r="84" strokeWidth="1.4" />
-      {/* route met begin- en eindpunt */}
-      <path d="M72 82C92 30 150 26 160 98" strokeWidth="1.6" strokeDasharray="1 5" strokeLinecap="round" />
-      <circle cx="72" cy="82" r="3.6" fill="currentColor" stroke="none" />
-      <path d="M160 108c-5-6-8-10-8-14a8 8 0 0 1 16 0c0 4-3 8-8 14Z" fill="currentColor" stroke="none" />
-      <path d={PLANE} fill="currentColor" stroke="none" transform="translate(121 39) rotate(98 12 12) scale(1)" />
+      {/* Vertrekpunt in Nederland; de route loopt over de Atlantische Oceaan om de bol heen, het eindpunt is niet te zien */}
+      <g clipPath={`url(#${clip})`}>
+        <path d="M133 49C110 30 60 46 10 128" strokeWidth="1.6" strokeDasharray="1 5" strokeLinecap="round" />
+        <path d={PLANE} fill="currentColor" stroke="none" transform="translate(69.6 38.6) rotate(241 12 12)" />
+      </g>
+      <circle cx="133" cy="49" r="3.6" fill="currentColor" stroke="none" />
+      <circle cx="133" cy="49" r="7" strokeWidth="0.9" opacity="0.6" />
     </svg>
   );
 }
