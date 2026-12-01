@@ -42,6 +42,7 @@ import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categ
 import { createClient } from "@/lib/supabase/client";
 import { saveExtraInvitation, saveInvitation } from "./actions";
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
+import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
 import { RsvpEditor } from "./rsvp-editor";
 import { VariantSwitcher, type VariantItem } from "./variant-switcher";
 import { Logo } from "@/components/logo";
@@ -60,6 +61,8 @@ const BLOCK_META: Record<BlockType, { label: string; hint: string; icon: (p: { w
   image: { label: "Afbeelding", hint: "Een eigen foto, met een bijschrift als je wilt", icon: (p) => <ImageIcon {...p} /> },
   footer: { label: "Afsluiting", hint: "Groet en contactgegevens", icon: (p) => <MailIcon {...p} /> },
 };
+
+const noop = () => {};
 
 const FIXED: string[] = ["hero", "footer"];
 
@@ -782,7 +785,7 @@ export function Configurator({
                 </div>
               </div>
               <div className="bg-sage/40 p-5">
-                <div className="mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
+                <div className="relative mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
                   <InvitationView
                     config={config}
                     theme={theme}
@@ -794,6 +797,9 @@ export function Configurator({
                     showEmptyImages
                     className="h-full"
                   />
+                  {tab === "rsvp" && !kind && (
+                    <RsvpSheet preview token="" theme={theme} questions={config.rsvpQuestions ?? []} onClose={noop} />
+                  )}
                 </div>
               </div>
             </div>

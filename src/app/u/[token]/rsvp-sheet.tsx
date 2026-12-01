@@ -40,18 +40,21 @@ export function RsvpSheet({
   theme,
   questions,
   onClose,
+  preview = false,
 }: {
   token: string;
   theme: InvitationTheme;
   questions: RsvpQuestion[];
   onClose: () => void;
+  /** Voorbeeld in de editor: toont het formulier met een voorbeeldgast en verstuurt niets. */
+  preview?: boolean;
 }) {
   const c = readableColors(theme.colors);
-  const [step, setStep] = useState<Step>("loading");
+  const [step, setStep] = useState<Step>(preview ? "form" : "loading");
   const [name, setName] = useState("");
-  const [guest, setGuest] = useState<RsvpLookup | null>(null);
-  const [attending, setAttending] = useState<boolean | null>(null);
-  const [plusOne, setPlusOne] = useState<boolean | null>(null);
+  const [guest, setGuest] = useState<RsvpLookup | null>(preview ? { status: "ok", via: "personal", firstName: "Emma", plusOneName: "Finn" } : null);
+  const [attending, setAttending] = useState<boolean | null>(preview ? true : null);
+  const [plusOne, setPlusOne] = useState<boolean | null>(preview ? true : null);
   const [dietary, setDietary] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -80,10 +83,11 @@ export function RsvpSheet({
   }, [token, showGuest]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!preview) void load();
+  }, [load, preview]);
 
   useEffect(() => {
+    if (preview) return;
     const previous = document.activeElement as HTMLElement | null;
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -92,7 +96,7 @@ export function RsvpSheet({
       document.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };
-  }, [onClose]);
+  }, [onClose, preview]);
 
   async function find(e: React.FormEvent) {
     e.preventDefault();
@@ -108,7 +112,7 @@ export function RsvpSheet({
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || preview) return;
     if (attending === null) return setError("Laat even weten of je komt.");
     if (attending && guest?.plusOneName && plusOne === null) return setError(`Laat ook weten of ${guest.plusOneName} meekomt.`);
     if (attending) {
@@ -208,6 +212,14 @@ export function RsvpSheet({
 
         {step === "form" && (
           <form onSubmit={send} className="mt-5 space-y-5">
+            {preview && (
+              <div>
+                <label htmlFor="rsvp-preview-name" className="mb-2 block text-sm font-semibold">
+                  Voor- en achternaam
+                </label>
+                <input id="rsvp-preview-name" value="Emma de Vries" readOnly className={field} style={fieldStyle} />
+              </div>
+            )}
             {guest?.response && (
               <p className="text-sm leading-relaxed">Je hebt al gereageerd. Hieronder kun je je antwoord aanpassen.</p>
             )}
