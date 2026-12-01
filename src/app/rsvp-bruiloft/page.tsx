@@ -21,7 +21,7 @@ import { PRICE_LABEL } from "@/lib/stripe";
 import { seoPageStructuredData } from "@/lib/structured-data";
 
 // Zoekterm: "rsvp bruiloft" (ook: rsvp betekenis, rsvp trouwkaart, rsvp voorbeeld, online rsvp).
-// Zet hier alleen wat de app echt kan. Er is nu geen reactiedeadline in de app en geen e-mailmelding.
+// Zet hier alleen wat de app echt kan. Er is nu geen reactiedeadline in de app en geen e-mailmelding. Wel kunnen jullie zelf instellen welke vragen gasten invullen.
 
 const PAGE = {
   path: "/rsvp-bruiloft",
@@ -51,6 +51,14 @@ const FAQ = [
     a: "Via de persoonlijke link wel. Via een groepslink kan een gast een antwoord dat al is gegeven niet overschrijven; daarvoor neemt de gast contact met jullie op. Jullie kunnen de status in de gastenlijst zelf aanpassen.",
   },
   {
+    q: "Kunnen we eigen vragen aan gasten stellen?",
+    a: "Ja. In de stap RSVP van de uitnodiging kiezen jullie welke vragen gasten invullen. De naam en of de gast komt staan er altijd in. De dieetwensen staan er standaard in en kunnen eraf. Jullie kiezen uit voorbeeldvragen of maken zelf een vraag, als kort of lang antwoord, keuzevraag of ja/nee. Een vraag kan verplicht zijn. Er passen maximaal 12 vragen in.",
+  },
+  {
+    q: "Waar komen de antwoorden op eigen vragen terecht?",
+    a: "In de gastenlijst, bij de gast zelf. Jullie filteren de lijst op een vraag, bijvoorbeeld alle gasten die met de auto komen of een overnachting nodig hebben. Exporteren als CSV-bestand neemt alle gegevens en antwoorden mee, met de filters die jullie hebben gekozen.",
+  },
+  {
     q: "Krijgen we een e-mail bij elke reactie?",
     a: "Nee, op dit moment stuurt Proost Mee geen e-mailmelding. Nieuwe reacties zien jullie op het dashboard en in de gastenlijst.",
   },
@@ -76,6 +84,14 @@ const ASK = [
   {
     title: "Dieetwensen en allergieën",
     text: "Handig om door te geven aan de locatie of cateraar, bijvoorbeeld vegetarisch of een notenallergie.",
+  },
+  {
+    title: "Vervoer en overnachting",
+    text: "Handig bij een locatie ver van huis of zonder veel parkeerplek: ‘Met welk vervoer komen jullie?’ en ‘Is een overnachting nodig?’.",
+  },
+  {
+    title: "Muziek, tips en herinneringen",
+    text: "Vraag naar een nummer voor de feestavond, een tip voor het bruidspaar of een herinnering of anekdote die je kunt gebruiken in een speech of filmpje.",
   },
   {
     title: "Voor welke datum?",
@@ -107,15 +123,23 @@ const GUEST_STEPS = [
   "Een tik op de RSVP-knop opent het formulier in de stijl van jullie uitnodiging.",
   "De gast kiest ‘Ja, ik kom’ of ‘Nee, helaas’.",
   "Hebben jullie een +1 bij de naam gezet, dan geeft de gast aan of die meekomt.",
-  "Wie komt, kan dieetwensen of allergieën invullen.",
+  "Wie komt, beantwoordt de vragen die jullie hebben ingesteld, zoals dieetwensen of vervoer. Verplichte vragen moeten ingevuld zijn.",
+];
+
+const SETUP_STEPS = [
+  "Voor- en achternaam en ‘Kom je wel of niet?’ staan er altijd in en kunnen niet worden verwijderd.",
+  "Dieetwensen staan er standaard in. Willen jullie die niet vragen, dan halen jullie de vraag weg.",
+  "Sleep een voorbeeldvraag naar de lijst, zoals vervoer, overnachting, een nummer voor de feestavond, een tip voor het bruidspaar of een herinnering.",
+  "Of maak zelf een vraag: een kort antwoord, een lang antwoord, een keuze uit jullie eigen opties, of ja of nee.",
+  "Zet een vraag op verplicht als je het antwoord echt nodig hebt, en sleep de vragen in de volgorde die jullie willen.",
 ];
 
 const COUPLE_FEATURES = [
   "Per gast de status: Aanwezig, Afgemeld of Geen reactie",
-  "Dieetwensen en de +1 bij de naam van de gast",
+  "Dieetwensen, de +1 bij de naam van de gast en de antwoorden op jullie eigen vragen",
   "Op het dashboard de laatste reacties en het verwachte aantal personen",
-  "De gastenlijst filteren, bijvoorbeeld op status of groep",
-  "De lijst downloaden als CSV-bestand, handig voor de locatie of cateraar",
+  "De gastenlijst filteren, bijvoorbeeld op status, groep, dieetwens of een gekozen antwoord",
+  "De lijst met alle gegevens en antwoorden downloaden als CSV-bestand, met de filters die jullie hebben gekozen. Handig voor de locatie of cateraar",
   "Zelf een status aanpassen, bijvoorbeeld als iemand je belt",
 ];
 
@@ -139,6 +163,7 @@ export default function RsvpBruiloftPage() {
         items={[
           { id: "betekenis", label: "Betekenis" },
           { id: "wat-vraag-je", label: "Wat vraag je" },
+          { id: "eigen-vragen", label: "Eigen vragen" },
           { id: "reactiedatum", label: "Reactiedatum" },
           { id: "teksten", label: "Voorbeeldteksten" },
           { id: "online-rsvp", label: "Online RSVP" },
@@ -166,7 +191,18 @@ export default function RsvpBruiloftPage() {
         <Cards items={ASK} />
       </Section>
 
-      <Section id="reactiedatum" title="Welke reactiedatum kies je?">
+      <Section id="eigen-vragen" title="Eigen vragen bij de RSVP instellen" wide>
+        <p className={`max-w-2xl ${TEXT}`}>
+          Bij Proost Mee bepalen jullie zelf wat gasten invullen. In de laatste stap van de uitnodiging, RSVP, zien jullie
+          links de vragen en rechts direct een voorbeeld van het formulier.
+        </p>
+        <CheckList items={SETUP_STEPS} />
+        <p className={TEXT}>
+          Dezelfde vragen gelden voor al jullie uitnodigingen, ook als daggasten en avondgasten een eigen versie hebben.
+        </p>
+      </Section>
+
+      <Section id="reactiedatum" title="Welke reactiedatum kies je?" tone="paper">
         <p className={TEXT}>
           Een handige richtlijn is drie tot zes weken voor de bruiloft. Controleer eerst wanneer de locatie of cateraar de
           definitieve aantallen wil weten. Zet jullie reactiedatum daar een week of twee voor, zodat er tijd is om gasten
@@ -179,14 +215,14 @@ export default function RsvpBruiloftPage() {
         </p>
       </Section>
 
-      <Section id="teksten" title="RSVP tekst: voorbeelden om over te nemen" tone="paper" wide>
+      <Section id="teksten" title="RSVP tekst: voorbeelden om over te nemen" wide>
         <p className={`max-w-2xl ${TEXT}`}>
           Pas de datum en de manier van reageren aan. De laatste tekst is voor gasten van wie je nog niets hoorde.
         </p>
         <ExampleTexts items={TEXTS} />
       </Section>
 
-      <Section id="online-rsvp" title="Online RSVP: gasten reageren in jullie uitnodiging" wide>
+      <Section id="online-rsvp" title="Online RSVP: gasten reageren in jullie uitnodiging" tone="paper" wide>
         <p className={`max-w-2xl ${TEXT}`}>
           Bij Proost Mee zit het reactieformulier in jullie{" "}
           <Link href="/digitale-trouwkaart" className={INLINE_LINK}>
@@ -206,7 +242,7 @@ export default function RsvpBruiloftPage() {
         <ResponsesMock />
       </Section>
 
-      <Section id="geen-reactie" title="Wat doe je als gasten niet reageren?" tone="paper">
+      <Section id="geen-reactie" title="Wat doe je als gasten niet reageren?">
         <p className={TEXT}>
           Er zijn bijna altijd gasten die het vergeten. Filter na de reactiedatum de gastenlijst op ‘Geen reactie’, dan
           weet je precies wie je moet hebben. Stuur zelf een vriendelijk berichtje, bijvoorbeeld de herinneringstekst

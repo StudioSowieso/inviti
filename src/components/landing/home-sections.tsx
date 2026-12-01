@@ -86,7 +86,7 @@ export function ExampleSection() {
 const STEPS = [
   {
     title: "1. Maak jullie uitnodiging",
-    text: "Kies een thema en vul jullie namen, de trouwdatum en de onderdelen van de dag in. Nodigen jullie daggasten en avondgasten uit? Dan krijgt elke groep een eigen versie.",
+    text: "Kies een thema en vul jullie namen, de trouwdatum en de onderdelen van de dag in. Nodigen jullie daggasten en avondgasten uit? Dan krijgt elke groep een eigen versie. Bij de laatste stap, RSVP, kiezen jullie welke vragen gasten beantwoorden.",
   },
   {
     title: "2. Zet jullie gastenlijst klaar",
@@ -94,7 +94,7 @@ const STEPS = [
   },
   {
     title: "3. Verstuur en ontvang de RSVP's",
-    text: "Jullie versturen de huwelijksuitnodiging zelf: via WhatsApp, e-mail of een link per groep. Gasten tikken op de RSVP-knop en hun antwoord komt in jullie gastenlijst.",
+    text: "Jullie versturen de huwelijksuitnodiging zelf: via WhatsApp, e-mail of een link per groep. Gasten tikken op de RSVP-knop en hun antwoorden, ook op jullie eigen vragen, komen in jullie gastenlijst.",
   },
 ];
 
@@ -190,7 +190,7 @@ const COMPARISON: [string, ReactNode, ReactNode][] = [
   ],
   [
     "Reacties bijhouden",
-    "Gasten reageren op de uitnodiging. Het antwoord staat in jullie gastenlijst, met +1 en dieetwens.",
+    "Gasten reageren op de uitnodiging. Het antwoord staat in jullie gastenlijst, met +1, dieetwens en de antwoorden op jullie eigen vragen.",
     "Zelf een lijst bijhouden, dit vaak aanpassen en alles handmatig doorvoeren. Veel werk en foutgevoelig.",
   ],
 ];
@@ -329,7 +329,11 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Hoe reageren gasten op de uitnodiging?",
-    a: "Gasten tikken op de RSVP-knop in de uitnodiging en kiezen of ze komen. Hebben jullie een +1 bij hun naam gezet, dan geven ze aan of die meekomt. Ze kunnen ook dieetwensen invullen. Via een persoonlijke link kunnen ze hun antwoord later aanpassen. Via een groepslink typen ze eerst hun voor- en achternaam, zoals op jullie gastenlijst.",
+    a: "Gasten tikken op de RSVP-knop in de uitnodiging en kiezen of ze komen. Hebben jullie een +1 bij hun naam gezet, dan geven ze aan of die meekomt. Ze kunnen ook dieetwensen invullen en de vragen beantwoorden die jullie zelf hebben ingesteld. Via een persoonlijke link kunnen ze hun antwoord later aanpassen. Via een groepslink typen ze eerst hun voor- en achternaam, zoals op jullie gastenlijst.",
+  },
+  {
+    q: "Kunnen we zelf vragen aan gasten stellen bij de RSVP?",
+    a: "Ja. In de stap RSVP van de uitnodiging staan de vragen die gasten invullen. De naam en of de gast komt staan er altijd in, de dieetwensen staan er standaard in en kunnen eraf. Daarnaast kiezen jullie uit voorbeeldvragen, zoals vervoer, overnachting, een muziekwens, een tip voor het bruidspaar of een herinnering. Of jullie bedenken zelf een vraag, als kort of lang antwoord, keuzevraag of ja/nee, eventueel verplicht. In het voorbeeld ernaast zien jullie meteen hoe het formulier eruitziet.",
   },
   {
     q: "Kunnen daggasten en avondgasten een andere uitnodiging krijgen?",
@@ -337,7 +341,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Hoe houden we RSVP's, dieetwensen en een +1 bij?",
-    a: "In de gastenlijst staat per gast de naam, de contactgegevens, een eventuele +1, de dieetwens en de groep. Reacties van gasten komen daar automatisch bij, en jullie kunnen de status ook zelf aanpassen. Het overzicht telt de aantallen op en de lijst kunnen jullie downloaden als CSV-bestand.",
+    a: "In de gastenlijst staat per gast de naam, de contactgegevens, een eventuele +1, de dieetwens, de groep en de antwoorden op jullie eigen vragen. Reacties van gasten komen daar automatisch bij, en jullie kunnen de status ook zelf aanpassen. Jullie filteren de lijst bijvoorbeeld op dieetwens of een gekozen antwoord, en downloaden alle gegevens als CSV-bestand, met de gekozen filters. Het overzicht telt de aantallen op.",
   },
   {
     q: "Is Proost Mee gratis?",

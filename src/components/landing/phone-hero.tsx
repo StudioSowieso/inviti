@@ -183,7 +183,7 @@ export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: strin
 
         <p className="mx-auto mt-3 max-w-xl text-[0.95rem] leading-normal text-ink/70 md:mt-4 md:max-w-2xl md:text-base md:leading-relaxed">
           Maak jullie online trouwuitnodiging en verstuur hem via WhatsApp, e-mail of een link per groep. Gasten reageren
-          op de uitnodiging zelf; jullie zien wie er komt, met +1 en dieetwensen.
+          op de uitnodiging zelf; jullie zien wie er komt, met +1, dieetwensen en antwoorden op eigen vragen.
         </p>
 
         {/* Notitie rechts van de kop (alleen in de klassieke uitvoering) */}

@@ -4,7 +4,7 @@ export const STEPS = [
   {
     n: "01",
     title: "Ontwerp jullie uitnodiging",
-    text: "Kies een thema, kleuren en een openingsanimatie en vul jullie namen en datum in. Met contentblokken vertel je alles over de dag.",
+    text: "Kies een thema, kleuren en een openingsanimatie en vul jullie namen en datum in. Met contentblokken vertel je alles over de dag en bij RSVP stel je in wat gasten invullen.",
   },
   {
     n: "02",
@@ -37,7 +37,7 @@ export const FEATURES = [
   {
     icon: CheckIcon,
     title: "RSVP's in één overzicht",
-    text: "Geen losse appjes meer. Gasten reageren online en jullie zien direct wie ja, nee of nog niets heeft gezegd.",
+    text: "Geen losse appjes meer. Gasten reageren online en jullie zien direct wie ja, nee of nog niets heeft gezegd. Stel zelf vragen in, zoals over vervoer of overnachting.",
   },
   {
     icon: SendIcon,

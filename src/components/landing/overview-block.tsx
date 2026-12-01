@@ -39,7 +39,7 @@ export function OverviewBlock() {
           Gastenlijst en RSVP&apos;s op één plek
         </h2>
         <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-forest">
-          In jullie gastenlijst zien jullie per gast de contactgegevens, +1, dieetwensen, groep en RSVP.
+          In jullie gastenlijst zien jullie per gast de contactgegevens, +1, dieetwensen, groep en RSVP, plus de antwoorden op vragen die jullie zelf instellen.
           Reageert een gast op de uitnodiging, dan staat het antwoord er direct bij. Zelf aanpassen kan ook.
         </p>
 

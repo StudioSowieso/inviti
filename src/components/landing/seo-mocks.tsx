@@ -19,7 +19,7 @@ export function RsvpFormMock() {
     <figure>
       <div
         role="img"
-        aria-label="Voorbeeld van het RSVP-formulier: de gast kiest of die komt, geeft aan of de +1 meekomt en vult dieetwensen in."
+        aria-label="Voorbeeld van het RSVP-formulier: de gast kiest of die komt, geeft aan of de +1 meekomt, vult dieetwensen in en beantwoordt een eigen vraag over vervoer."
       >
         <div aria-hidden data-nosnippet="" className="card mx-auto max-w-sm rounded-[1.75rem] p-6">
           <p className="font-serif text-3xl leading-tight font-medium">Hoi Lotte</p>
@@ -37,6 +37,14 @@ export function RsvpFormMock() {
             Dieetwensen of allergieën <span className="font-normal">(niet verplicht)</span>
           </p>
           <p className="mt-2 rounded-xl border border-line bg-white px-4 py-3 text-sm">Vegetarisch</p>
+          <p className="mt-5 text-sm font-semibold">
+            Met welk vervoer komen jullie? <span className="font-normal">(niet verplicht)</span>
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Pill active>Auto</Pill>
+            <Pill>OV</Pill>
+            <Pill>Fiets</Pill>
+          </div>
           <p className="mt-5 rounded-full bg-forest px-6 py-3.5 text-center text-sm font-semibold text-paper">Reactie versturen</p>
         </div>
       </div>
@@ -46,8 +54,8 @@ export function RsvpFormMock() {
 }
 
 const ROWS = [
-  { name: "Lotte de Vries", extra: "+1 komt mee · vegetarisch", status: "Aanwezig", tone: "bg-sage text-forest" },
-  { name: "Daan Bakker", extra: "Geen dieetwensen", status: "Aanwezig", tone: "bg-sage text-forest" },
+  { name: "Lotte de Vries", extra: "+1 komt mee · vegetarisch · komt met de auto", status: "Aanwezig", tone: "bg-sage text-forest" },
+  { name: "Daan Bakker", extra: "Geen dieetwensen · komt met de fiets", status: "Aanwezig", tone: "bg-sage text-forest" },
   { name: "Sam Jansen", extra: "", status: "Afgemeld", tone: "bg-blush text-clay" },
   { name: "Marga Zeilen", extra: "", status: "Geen reactie", tone: "bg-cream text-muted" },
 ];

@@ -219,7 +219,7 @@ export default function DigitaleTrouwkaartPage() {
         </p>
         <h3 className={`mt-10 ${H3}`}>Reacties komen in jullie gastenlijst</h3>
         <p className={TEXT}>
-          Gasten tikken op de RSVP-knop en hun antwoord staat bij hun naam, met dieetwensen.{" "}
+          Gasten tikken op de RSVP-knop en hun antwoord staat bij hun naam, met dieetwensen en de antwoorden op vragen die jullie zelf instellen.{" "}
           <Link href="/rsvp-bruiloft" className={INLINE_LINK}>
             Zo werkt online RSVP voor jullie bruiloft
           </Link>
