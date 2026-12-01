@@ -234,7 +234,7 @@ export async function importGuests(rows: ImportRow[], mode: ImportMode = "skip")
   // Wie staat er al in de lijst? De controle gebeurt hier opnieuw, ook al toonde het scherm hem al.
   const { data: existingRows, error: existingError } = await supabase
     .from("guests")
-    .select("id, first_name, last_name, email")
+    .select("id, first_name, last_name, email, phone")
     .limit(5000);
   if (existingError) {
     await logError("importGuests", existingError.message, { detail: { code: existingError.code } });
@@ -245,6 +245,7 @@ export async function importGuests(rows: ImportRow[], mode: ImportMode = "skip")
     first_name: g.first_name as string,
     last_name: (g.last_name as string | null) ?? null,
     email: (g.email as string | null) ?? null,
+    phone: (g.phone as string | null) ?? null,
   }));
   const classified = classifyRows(cleaned, existing);
   const fresh = classified.filter((c) => c.kind === "new").map((c) => c.row);

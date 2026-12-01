@@ -261,7 +261,7 @@ export function ImportView({ existing }: { existing: MatchGuest[] }) {
                   <>
                     <p>
                       <strong>{counts.existing}</strong> {counts.existing === 1 ? "gast staat" : "gasten staan"} al in je gastenlijst
-                      (zelfde e-mailadres, of zelfde naam). Wat moet er met {counts.existing === 1 ? "die gast" : "hen"} gebeuren?
+                      (zelfde e-mailadres, telefoonnummer of naam). Wat moet er met {counts.existing === 1 ? "die gast" : "hen"} gebeuren?
                     </p>
                     <fieldset className="space-y-2">
                       <legend className="sr-only">Bestaande gasten</legend>
