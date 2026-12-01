@@ -42,7 +42,7 @@ function dateStack(date: string) {
 /** Lettergrootte (in cqw) van de namen op het beginscherm. */
 export function nameSize(...names: string[]) {
   const longest = Math.max(5, ...names.map((n) => n.length));
-  return Math.min(13.5, 60 / (longest * 0.8));
+  return Math.min(13.5, 60 / (longest * 0.75 + 1.1));
 }
 
 function Wrap({ type, tone, children, className = "", pad = "14cqw 9cqw" }: { type: string; tone: Tone; children: ReactNode; className?: string; pad?: string }) {
@@ -150,7 +150,7 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
                   {config.partner1}
                 </span>
                 <span className="flex items-baseline" style={{ marginTop: "-0.5cqw" }}>
-                  <span style={{ ...script, fontSize: `${size * 0.85}cqw`, lineHeight: 1, marginRight: "-0.15em", position: "relative", zIndex: 1 }}>en</span>
+                  <span style={{ ...script, fontSize: `${size * 0.85}cqw`, lineHeight: 1, marginRight: "0.35em" }}>en</span>
                   <span style={{ ...heading, ...BIG, fontSize: `${size}cqw`, lineHeight: 1.02, fontWeight: 500 }}>{config.partner2}</span>
                 </span>
               </p>

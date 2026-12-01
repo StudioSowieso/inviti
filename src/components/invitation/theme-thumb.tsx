@@ -69,7 +69,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <div className="absolute" style={{ left: "34cqw", top: "30cqw", width: "60cqw" }}>
             <p style={{ ...hd, fontSize: "10cqw" }}>Emma</p>
             <p className="flex items-baseline" style={{ marginTop: "-0.5cqw" }}>
-              <span style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent, fontSize: "8cqw", lineHeight: 1, marginRight: "-0.25em" }}>en</span>
+              <span style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent, fontSize: "8cqw", lineHeight: 1, marginRight: "0.35em" }}>en</span>
               <span style={{ ...hd, fontSize: "10cqw" }}>Finn</span>
             </p>
           </div>
