@@ -10,6 +10,18 @@ import { createClient } from "@/lib/supabase/server";
 const TOKEN = /^[a-z0-9]{16,64}$/;
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+/** Antwoorden op eigen vragen: alleen tekst per vraag-id. De database controleert ze nog tegen de vragen van het bruidspaar. */
+function cleanAnswers(v: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (typeof v !== "object" || v === null) return out;
+  for (const [id, a] of Object.entries(v as Record<string, unknown>).slice(0, 20)) {
+    if (!/^[a-z0-9_]{2,24}$/.test(id)) continue;
+    const text = clean(a, 500);
+    if (text) out[id] = text;
+  }
+  return out;
+}
+
 export async function lookupRsvp(token: string, name?: string): Promise<RsvpLookup> {
   if (typeof token !== "string" || !TOKEN.test(token)) return { status: "invalid" };
   const supabase = await createClient();
@@ -30,6 +42,7 @@ export async function submitRsvp(token: string, answer: RsvpAnswer): Promise<Rsv
     p_attending: answer.attending,
     p_plus_one: answer.plusOne === true,
     p_dietary: clean(answer.dietary, 300) || null,
+    p_answers: cleanAnswers(answer.answers),
   });
   if (error || !data) {
     await logError("rsvpSubmit", error?.message ?? "Geen antwoord", { detail: { code: error?.code } });

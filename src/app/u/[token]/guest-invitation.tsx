@@ -12,7 +12,7 @@ export function GuestInvitation({ token, config, theme }: { token: string; confi
   return (
     <div className="relative h-full">
       <InvitationView config={config} theme={theme} onRsvp={() => setOpen(true)} className="h-full" />
-      {open && <RsvpSheet token={token} theme={theme} onClose={close} />}
+      {open && <RsvpSheet token={token} theme={theme} questions={config.rsvpQuestions ?? []} onClose={close} />}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ChevronDownIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon } from "@/components/icons";
 import { RSVP_LABEL, type RsvpStatus } from "@/lib/format";
+import type { RsvpQuestionType } from "@/lib/rsvp-questions";
 import { useRouter } from "next/navigation";
 import { createGroup, deleteGroup, deleteGuest, renameGroup, setGuestStatus } from "../actions";
 
@@ -22,7 +23,12 @@ export type Guest = {
   /** Komt de genodigde (+1) mee volgens het formulier? null = onbekend. */
   plusOneComing: boolean | null;
   group: string | null;
+  /** Antwoorden op de eigen RSVP-vragen: { vraag-id: { q: de vraag zoals gesteld, a: het antwoord } }. */
+  answers: Record<string, { q: string; a: string }>;
 };
+
+/** Een eigen RSVP-vraag als kolom in de lijst, het filter en de export. */
+export type AnswerColumn = { id: string; label: string; type: RsvpQuestionType; options: string[] };
 
 export type GroupInfo = { id: string; name: string; count: number; hasInvitation: boolean };
 
@@ -228,15 +234,45 @@ function fullName(g: Guest) {
   return `${g.firstName} ${g.lastName}`.trim();
 }
 
-function exportCsv(guests: Guest[]) {
-  const header = ["Voornaam", "Achternaam", "E-mailadres", "Telefoonnummer", "Introducée", "Groep", "Dieetwensen", "Status", "Introducée volgens RSVP", "Gereageerd op"];
-  const esc = (v: string | null) => `"${(v ?? "").replace(/"/g, '""')}"`;
+/** Zet een cel veilig in de CSV: tegen formules in Excel (=, +, -, @) en met aanhalingstekens. */
+function csvCell(v: string | null) {
+  let t = (v ?? "").replace(/\r?\n/g, " ");
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  return `"${t.replace(/"/g, '""')}"`;
+}
+
+function exportCsv(guests: Guest[], columns: AnswerColumn[]) {
+  const header = [
+    "Voornaam",
+    "Achternaam",
+    "E-mailadres",
+    "Telefoonnummer",
+    "Introducée",
+    "Groep",
+    "Status",
+    "Introducée volgens RSVP",
+    "Gereageerd op",
+    "Dieetwensen",
+    ...columns.map((c) => c.label),
+  ];
   const lines = guests.map((g) =>
-    [g.firstName, g.lastName, g.email, g.phone, g.plusOne, g.group, g.dietary, RSVP_LABEL[g.status], plusOneNote(g), g.respondedAt]
-      .map(esc)
+    [
+      g.firstName,
+      g.lastName,
+      g.email,
+      g.phone,
+      g.plusOne,
+      g.group,
+      RSVP_LABEL[g.status],
+      plusOneNote(g),
+      g.respondedAt,
+      g.dietary,
+      ...columns.map((c) => g.answers[c.id]?.a ?? ""),
+    ]
+      .map(csvCell)
       .join(";"),
   );
-  const blob = new Blob(["﻿" + [header.join(";"), ...lines].join("\n")], {
+  const blob = new Blob(["\uFEFF" + [header.map(csvCell).join(";"), ...lines].join("\n")], {
     type: "text/csv;charset=utf-8",
   });
   const url = URL.createObjectURL(blob);
@@ -247,12 +283,17 @@ function exportCsv(guests: Guest[]) {
   URL.revokeObjectURL(url);
 }
 
-export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; groups: GroupInfo[] }) {
+const FILLED = "__filled";
+const EMPTY = "__empty";
+
+export function GuestList({ guests, groups: allGroups, columns }: { guests: Guest[]; groups: GroupInfo[]; columns: AnswerColumn[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [status, setStatus] = useState<RsvpStatus | "all">("all");
   const [group, setGroup] = useState<string>("all");
   const [query, setQuery] = useState("");
+  // Filters op dieetwensen en eigen vragen: "dietary" of een vraag-id → "all", ingevuld, niet ingevuld of een gekozen optie.
+  const [answerFilters, setAnswerFilters] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
 
   const groups = useMemo(
@@ -263,6 +304,11 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
   const filtered = guests.filter((g) => {
     if (status !== "all" && g.status !== status) return false;
     if (group !== "all" && g.group !== group) return false;
+    for (const [key, want] of Object.entries(answerFilters)) {
+      if (want === "all") continue;
+      const value = key === "dietary" ? (g.dietary ?? "") : (g.answers[key]?.a ?? "");
+      if (want === FILLED ? !value.trim() : want === EMPTY ? !!value.trim() : value !== want) return false;
+    }
     if (query) {
       const q = query.toLowerCase();
       const hay = [fullName(g), g.plusOne, g.email].join(" ").toLowerCase();
@@ -271,7 +317,9 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
     return true;
   });
 
-  const activeFilters = (status !== "all" ? 1 : 0) + (group !== "all" ? 1 : 0);
+  const activeFilters =
+    (status !== "all" ? 1 : 0) + (group !== "all" ? 1 : 0) + Object.values(answerFilters).filter((v) => v !== "all").length;
+  const filterColumns: AnswerColumn[] = [{ id: "dietary", label: "Dieetwensen", type: "longtext", options: [] }, ...columns];
 
   return (
     <section>
@@ -304,7 +352,7 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
         </Link>
         <button
           type="button"
-          onClick={() => exportCsv(filtered)}
+          onClick={() => exportCsv(filtered, columns)}
           disabled={filtered.length === 0}
           className="flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium transition hover:bg-cream disabled:opacity-50"
         >
@@ -340,6 +388,35 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
               ))}
             </div>
           </div>
+          {filterColumns.map((col) => {
+            const options =
+              col.type === "yesno"
+                ? [{ v: "Ja", l: "Ja" }, { v: "Nee", l: "Nee" }]
+                : col.type === "choice"
+                  ? col.options.map((o) => ({ v: o, l: o }))
+                  : [];
+            const choices = [{ v: "all", l: "Alle" }, ...options, { v: FILLED, l: "Ingevuld" }, { v: EMPTY, l: "Niet ingevuld" }];
+            const current = answerFilters[col.id] ?? "all";
+            return (
+              <div key={col.id}>
+                <p className="eyebrow mb-2 text-muted">{col.label}</p>
+                <div className="flex flex-wrap gap-2">
+                  {choices.map((o) => (
+                    <button
+                      key={o.v}
+                      type="button"
+                      onClick={() => setAnswerFilters((f) => ({ ...f, [col.id]: o.v }))}
+                      className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                        current === o.v ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                      }`}
+                    >
+                      {o.l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
           {groups.length > 0 && (
             <div>
               <p className="eyebrow mb-2 text-muted">Groep</p>
@@ -411,10 +488,11 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
                         ["E-mailadres", g.email],
                         ["Groep", g.group],
                         ["Dieetwensen", g.dietary],
+                        ...columns.map((c): [string, string | null] => [c.label, g.answers[c.id]?.a ?? null]),
                       ].map(([label, value]) => (
                         <div key={label} className="flex justify-between gap-4">
-                          <dt className="text-muted">{label}</dt>
-                          <dd className="truncate text-right font-medium">{value || "—"}</dd>
+                          <dt className="shrink-0 text-muted">{label}</dt>
+                          <dd className="min-w-0 text-right font-medium break-words">{value || "—"}</dd>
                         </div>
                       ))}
                     </dl>

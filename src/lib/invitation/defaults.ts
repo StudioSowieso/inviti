@@ -1,4 +1,5 @@
 import { SUPABASE_URL } from "@/lib/supabase/config";
+import { normalizeRsvpQuestions } from "@/lib/rsvp-questions";
 import { normalizeLinkUrl, normalizeMapsUrl } from "./format";
 import type {
   Block,
@@ -99,6 +100,7 @@ export function defaultConfig(prefill: Prefill = {}): InvitationConfig {
     animation: "envelope",
     palette: "standaard",
     blocks: defaultBlocks(),
+    rsvpQuestions: normalizeRsvpQuestions(undefined),
   };
 }
 
@@ -264,5 +266,6 @@ export function normalizeConfig(raw: unknown, prefill: Prefill = {}): Invitation
     animation: raw.animation === "none" || raw.animation === "reveal" ? raw.animation : "envelope",
     palette: typeof raw.palette === "string" && /^[a-z0-9-]{1,30}$/.test(raw.palette) ? raw.palette : "standaard",
     blocks,
+    rsvpQuestions: normalizeRsvpQuestions(raw.rsvpQuestions),
   };
 }

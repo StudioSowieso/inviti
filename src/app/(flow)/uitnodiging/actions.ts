@@ -79,7 +79,7 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
     return { ok: false, error: "Opslaan is niet gelukt. Probeer het opnieuw." };
   }
 
-  // Thema, kleuren, animatie en details gelden voor alle uitnodigingen; alleen de blokken verschillen per groep.
+  // Thema, kleuren, animatie, details en RSVP-vragen gelden voor alle uitnodigingen; alleen de blokken verschillen per groep.
   const { data: others } = await supabase.from("invitations").select("id, config").neq("id", id);
   for (const o of others ?? []) {
     const oc = normalizeConfig(o.config);
@@ -96,6 +96,7 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
           city: config.city,
           animation: config.animation,
           palette: config.palette,
+          rsvpQuestions: config.rsvpQuestions,
         },
       })
       .eq("id", o.id as string);

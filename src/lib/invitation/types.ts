@@ -1,3 +1,5 @@
+import type { RsvpQuestion } from "@/lib/rsvp-questions";
+
 export type ButtonShape = "pill" | "rounded" | "square";
 
 /**
@@ -150,4 +152,6 @@ export type InvitationConfig = {
   palette: string;
   /** Volgorde van de blokken; hero staat altijd eerst en footer altijd laatst. */
   blocks: Block[];
+  /** Eigen vragen in het RSVP-formulier; ontbreekt het veld (oudere uitnodiging), dan geldt de standaardvraag. */
+  rsvpQuestions?: RsvpQuestion[];
 };

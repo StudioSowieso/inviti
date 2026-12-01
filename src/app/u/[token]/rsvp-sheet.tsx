@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { contrast } from "@/lib/contrast";
 import { fontStack } from "@/lib/invitation/fonts";
 import type { InvitationTheme, ThemeColors } from "@/lib/invitation/types";
+import { DIETARY_ID, type RsvpQuestion } from "@/lib/rsvp-questions";
 import type { RsvpLookup, RsvpStatusCode } from "@/lib/rsvp";
 import { lookupRsvp, submitRsvp } from "./actions";
 
@@ -34,7 +35,17 @@ function readableColors(t: ThemeColors) {
 }
 
 /** Het reactieformulier, in de kleuren van het thema, als paneel over de uitnodiging. */
-export function RsvpSheet({ token, theme, onClose }: { token: string; theme: InvitationTheme; onClose: () => void }) {
+export function RsvpSheet({
+  token,
+  theme,
+  questions,
+  onClose,
+}: {
+  token: string;
+  theme: InvitationTheme;
+  questions: RsvpQuestion[];
+  onClose: () => void;
+}) {
   const c = readableColors(theme.colors);
   const [step, setStep] = useState<Step>("loading");
   const [name, setName] = useState("");
@@ -42,6 +53,7 @@ export function RsvpSheet({ token, theme, onClose }: { token: string; theme: Inv
   const [attending, setAttending] = useState<boolean | null>(null);
   const [plusOne, setPlusOne] = useState<boolean | null>(null);
   const [dietary, setDietary] = useState("");
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -51,6 +63,7 @@ export function RsvpSheet({ token, theme, onClose }: { token: string; theme: Inv
     setAttending(r.response ? r.response === "attending" : null);
     setPlusOne(r.response === "attending" ? (r.plusOne ?? null) : null);
     setDietary(r.dietary ?? "");
+    setAnswers(r.answers ?? {});
     setStep("form");
   }, []);
 
@@ -98,6 +111,10 @@ export function RsvpSheet({ token, theme, onClose }: { token: string; theme: Inv
     if (busy) return;
     if (attending === null) return setError("Laat even weten of je komt.");
     if (attending && guest?.plusOneName && plusOne === null) return setError(`Laat ook weten of ${guest.plusOneName} meekomt.`);
+    if (attending) {
+      const missing = questions.find((q) => q.required && !(q.id === DIETARY_ID ? dietary : (answers[q.id] ?? "")).trim());
+      if (missing) return setError(`Vul nog even in: ${missing.label}`);
+    }
     setBusy(true);
     setError(null);
     const r = await submitRsvp(token, {
@@ -105,6 +122,7 @@ export function RsvpSheet({ token, theme, onClose }: { token: string; theme: Inv
       attending,
       plusOne: plusOne === true,
       dietary: attending ? dietary : "",
+      answers: attending ? answers : {},
     }).catch(() => ({ status: "error" as const }));
     setBusy(false);
     if (r.status === "ok") setStep("done");
@@ -213,23 +231,19 @@ export function RsvpSheet({ token, theme, onClose }: { token: string; theme: Inv
                 colors={c}
               />
             )}
-            {attending && (
-              <div>
-                <label htmlFor="rsvp-diet" className="mb-2 block text-sm font-semibold">
-                  Dieetwensen of allergieën <span className="font-normal">(niet verplicht)</span>
-                </label>
-                <textarea
-                  id="rsvp-diet"
-                  value={dietary}
-                  onChange={(e) => setDietary(e.target.value)}
-                  rows={2}
-                  maxLength={300}
-                  placeholder={guest?.plusOneName ? "Van jou en je gast" : "Bijvoorbeeld vegetarisch"}
-                  className={field}
-                  style={fieldStyle}
+            {attending &&
+              questions.map((q) => (
+                <QuestionField
+                  key={q.id}
+                  q={q}
+                  value={q.id === DIETARY_ID ? dietary : (answers[q.id] ?? "")}
+                  onChange={(v) => (q.id === DIETARY_ID ? setDietary(v) : setAnswers((a) => ({ ...a, [q.id]: v })))}
+                  colors={c}
+                  field={field}
+                  fieldStyle={fieldStyle}
+                  hasPlusOne={!!guest?.plusOneName}
                 />
-              </div>
-            )}
+              ))}
             {alert}
             <button type="submit" disabled={busy} className={submitClass} style={primary}>
               {busy ? "Versturen…" : "Reactie versturen"}
@@ -320,5 +334,75 @@ function Choice({
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function QuestionField({
+  q,
+  value,
+  onChange,
+  colors: c,
+  field,
+  fieldStyle,
+  hasPlusOne,
+}: {
+  q: RsvpQuestion;
+  value: string;
+  onChange: (v: string) => void;
+  colors: ReturnType<typeof readableColors>;
+  field: string;
+  fieldStyle: CSSProperties;
+  hasPlusOne: boolean;
+}) {
+  const id = `rsvp-q-${q.id}`;
+  const optional = q.required ? null : <span className="font-normal"> (niet verplicht)</span>;
+  if (q.type === "yesno" || q.type === "choice") {
+    const options = q.type === "yesno" ? ["Ja", "Nee"] : (q.options ?? []);
+    return (
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold">
+          {q.label}
+          {optional}
+        </legend>
+        <div className={q.type === "yesno" ? "grid grid-cols-2 gap-3" : "grid gap-2"}>
+          {options.map((o) => (
+            <label
+              key={o}
+              className="cursor-pointer rounded-xl border-2 px-3 py-3 text-center text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              style={
+                value === o
+                  ? { background: c.buttonBackground, color: c.buttonText, borderColor: c.buttonBackground }
+                  : { borderColor: c.line }
+              }
+            >
+              <input
+                type="radio"
+                name={id}
+                checked={value === o}
+                // Nogmaals klikken op een gekozen, niet-verplichte optie haalt de keuze weg.
+                onChange={() => onChange(o)}
+                onClick={() => !q.required && value === o && onChange("")}
+                className="sr-only"
+              />
+              {o}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+  const hint = q.id === DIETARY_ID ? (hasPlusOne ? "Van jou en je gast" : "Bijvoorbeeld vegetarisch") : undefined;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold">
+        {q.label}
+        {optional}
+      </label>
+      {q.type === "longtext" ? (
+        <textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={2} maxLength={q.id === DIETARY_ID ? 300 : 500} placeholder={hint} className={field} style={fieldStyle} />
+      ) : (
+        <input id={id} value={value} onChange={(e) => onChange(e.target.value)} maxLength={200} placeholder={hint} className={field} style={fieldStyle} />
+      )}
+    </div>
   );
 }

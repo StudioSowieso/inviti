@@ -42,10 +42,11 @@ import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categ
 import { createClient } from "@/lib/supabase/client";
 import { saveExtraInvitation, saveInvitation } from "./actions";
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
+import { RsvpEditor } from "./rsvp-editor";
 import { VariantSwitcher, type VariantItem } from "./variant-switcher";
 import { Logo } from "@/components/logo";
 
-type Tab = "thema" | "animatie" | "details" | "blokken";
+type Tab = "thema" | "animatie" | "details" | "blokken" | "rsvp";
 
 const BLOCK_META: Record<BlockType, { label: string; hint: string; icon: (p: { width?: number; height?: number }) => ReactNode }> = {
   hero: { label: "Welkom", hint: "Namen, datum en plaats", icon: (p) => <Sparkle {...p} /> },
@@ -216,6 +217,7 @@ export function Configurator({
     { id: "animatie", label: "Animatie" },
     { id: "details", label: "Details" },
     { id: "blokken", label: "Blokken", badge: activeBlocks.length },
+    { id: "rsvp", label: "RSVP" },
   ];
 
   useEffect(() => {
@@ -350,6 +352,7 @@ export function Configurator({
     animatie: { title: "Animatie bij openen", text: "Zo begint de uitnodiging voor je gasten." },
     details: { title: "Jullie gegevens", text: "Deze gegevens gebruiken we door de hele uitnodiging heen." },
     blokken: { title: "Blokken", text: "Bepaal welke onderdelen er in de uitnodiging staan en in welke volgorde." },
+    rsvp: { title: "RSVP", text: "Kies wat je gasten invullen als ze reageren. Dit geldt voor al je uitnodigingen." },
   };
 
   return (
@@ -582,6 +585,10 @@ export function Configurator({
                   </div>
                   <Input label="Plaats" value={config.city} onChange={(v) => patch({ city: v })} />
                 </div>
+              )}
+
+              {tab === "rsvp" && (
+                <RsvpEditor questions={config.rsvpQuestions ?? []} onChange={(rsvpQuestions) => patch({ rsvpQuestions })} />
               )}
 
               {tab === "blokken" && (
