@@ -18,9 +18,10 @@ export type ButtonShape = "pill" | "rounded" | "square";
  * - winter: greige papier met donkergroene dennentakken in de hoeken, een dennenappel, gecentreerde namen in wijd gespatieerde hoofdletters en schuine kleine regels
  * - reis: reisticket: crème tickets met gekartelde randen en een scheurlijn op donkerblauw, een wereldbol, gestippelde vluchtroutes, poststempels, een kalender met een hartje en een tijdlijn
  * - illustrated: kobaltblauw op boterkleurig papier, dikke retro-letters in kleine letters, getekende glazen, strikken en een rivier van wijn
+ * - terra: terracotta op wit papier, datum onder elkaar met dunne verticale lijnen, grote hoofdletternamen met sierlijk "en" en een boog van gestreepte banen
  * - modern: editorial zwart-wit met greige, extra grote letters, handschrift en witte kaarten
  */
-export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis";
+export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis" | "terra";
 
 export type ThemeColors = {
   background: string;

@@ -450,6 +450,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "reis",
   },
+  {
+    slug: "terra",
+    title: "Terra",
+    description:
+      "Warm en grafisch: terracotta op wit papier, een datum die onder elkaar staat, dunne lijnen, grote hoofdletternamen en een boog van gestreepte banen.",
+    colors: {
+      background: "#f6f3ee",
+      surface: "#fbf9f6",
+      surfaceAlt: "#efe0d6",
+      text: "#26201e",
+      muted: "#7d6b62",
+      line: "#e4d3c8",
+      accent: "#b8654b",
+      buttonBackground: "#b5654a",
+      buttonText: "#fbf7f2",
+      footerBackground: "#a5593f",
+      footerText: "#f8ece4",
+      envelope: "#c98266",
+      envelopeCard: "#fbf9f6",
+    },
+    headingFont: "Playfair Display",
+    bodyFont: "Jost",
+    scriptFont: "Allura",
+    buttonShape: "square",
+    style: "terra",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

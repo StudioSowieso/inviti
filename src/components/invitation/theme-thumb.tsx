@@ -10,6 +10,7 @@ import { Bottle, Bow, Coupe, River, Sparkle } from "./illustrated-art";
 import { Poppy, PoppyStem } from "./klaproos-art";
 import { FirBranch } from "./winter-art";
 import { Globe, Stamp } from "./reis-art";
+import { ArchStripes } from "./terra-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch, LemonSprig } from "./lemon";
@@ -47,6 +48,32 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             <p className="uppercase" style={nm}>Finn</p>
             <Stamp waves top="Emma & Finn" bottom="12.09.2027" className="mx-auto" style={{ width: "36cqw", marginTop: "1cqw", rotate: "-5deg", opacity: 0.8 }} />
           </Ticket>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "terra") {
+    // Zelfde opbouw als het beginscherm: datum onder elkaar, lijn, grote namen en de boog onderaan
+    const hd = { fontFamily: fontStack(theme.headingFont), fontWeight: 500, textTransform: "uppercase", color: c.accent, lineHeight: 1.02 } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative" style={{ aspectRatio: "100 / 112" }}>
+          <p className="absolute" style={{ ...hd, textTransform: "none", left: "9cqw", top: "8cqw", fontSize: "9cqw", lineHeight: 0.92 }}>
+            <span className="block">12</span>
+            <span className="block">09</span>
+            <span className="block">27</span>
+          </p>
+          <span aria-hidden="true" className="absolute" style={{ left: "28cqw", top: 0, height: "62cqw", width: "0.4cqw", background: c.accent }} />
+          <div className="absolute" style={{ left: "34cqw", top: "30cqw", width: "60cqw" }}>
+            <p style={{ ...hd, fontSize: "10cqw" }}>Emma</p>
+            <p className="flex items-baseline" style={{ marginTop: "-0.5cqw" }}>
+              <span style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent, fontSize: "8cqw", lineHeight: 1, marginRight: "-0.25em" }}>en</span>
+              <span style={{ ...hd, fontSize: "10cqw" }}>Finn</span>
+            </p>
+          </div>
+          <ArchStripes className="absolute" style={{ left: "34cqw", bottom: 0, width: "40cqw", ["--inv-accent" as string]: c.accent, ["--inv-background" as string]: c.background }} />
         </div>
       </div>
     );
