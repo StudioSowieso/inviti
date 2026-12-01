@@ -24,9 +24,9 @@ function cleanAnswers(raw: unknown): Record<string, { q: string; a: string }> {
 export default async function GuestsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ toegevoegd?: string; bewerkt?: string; geimporteerd?: string }>;
+  searchParams: Promise<{ toegevoegd?: string; bewerkt?: string; geimporteerd?: string; bijgewerkt?: string; overgeslagen?: string }>;
 }) {
-  const { toegevoegd, bewerkt, geimporteerd } = await searchParams;
+  const { toegevoegd, bewerkt, geimporteerd, bijgewerkt, overgeslagen } = await searchParams;
   const [supabase, user] = await Promise.all([createClient(), getUser()]);
 
   await pruneEmptyGroups(supabase);
@@ -119,7 +119,9 @@ export default async function GuestsPage({
 
       {geimporteerd && (
         <p className="rounded-xl bg-paper px-4 py-3 text-sm text-forest ring-1 ring-sage">
-          {Number(geimporteerd) || 0} gasten geïmporteerd.
+          {Number(geimporteerd) || 0} {Number(geimporteerd) === 1 ? "gast" : "gasten"} geïmporteerd
+          {Number(bijgewerkt) > 0 && `, ${Number(bijgewerkt)} bijgewerkt`}
+          {Number(overgeslagen) > 0 && `, ${Number(overgeslagen)} overgeslagen omdat ze al in je lijst staan of dubbel waren`}.
         </p>
       )}
 

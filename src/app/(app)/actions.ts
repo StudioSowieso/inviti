@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { classifyRows } from "@/lib/guest-match";
 import { pruneEmptyGroups } from "@/lib/prune-groups";
 import { createClient } from "@/lib/supabase/server";
 import { logError } from "@/lib/log-error";
@@ -202,7 +203,10 @@ export type ImportRow = {
 const MAX_IMPORT = 500;
 
 /** Importeert gasten uit een gecontroleerde spreadsheet. Geeft het aantal toegevoegde gasten of een foutmelding. */
-export async function importGuests(rows: ImportRow[]): Promise<{ error: string } | { count: number }> {
+export type ImportMode = "skip" | "update";
+export type ImportResult = { error: string } | { added: number; updated: number; skipped: number };
+
+export async function importGuests(rows: ImportRow[], mode: ImportMode = "skip"): Promise<ImportResult> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -227,12 +231,33 @@ export async function importGuests(rows: ImportRow[]): Promise<{ error: string }
     return { error: "Een of meer e-mailadressen kloppen niet." };
   }
 
-  // Groepen: bestaande hergebruiken, ontbrekende aanmaken.
-  const names = Array.from(new Set(cleaned.map((r) => r.group).filter(Boolean)));
+  // Wie staat er al in de lijst? De controle gebeurt hier opnieuw, ook al toonde het scherm hem al.
+  const { data: existingRows, error: existingError } = await supabase
+    .from("guests")
+    .select("id, first_name, last_name, email")
+    .limit(5000);
+  if (existingError) {
+    await logError("importGuests", existingError.message, { detail: { code: existingError.code } });
+    return { error: "De gastenlijst kon niet worden gelezen. Probeer het opnieuw." };
+  }
+  const existing = (existingRows ?? []).map((g) => ({
+    id: g.id as string,
+    first_name: g.first_name as string,
+    last_name: (g.last_name as string | null) ?? null,
+    email: (g.email as string | null) ?? null,
+  }));
+  const classified = classifyRows(cleaned, existing);
+  const fresh = classified.filter((c) => c.kind === "new").map((c) => c.row);
+  const matches = classified.filter((c) => c.kind === "existing");
+  const duplicates = classified.filter((c) => c.kind === "duplicate").length;
+
+  // Groepen: bestaande hergebruiken, ontbrekende aanmaken (alleen voor rijen die we echt verwerken).
+  const handled = mode === "update" ? [...fresh, ...matches.map((m) => m.row)] : fresh;
+  const names = Array.from(new Set(handled.map((r) => r.group).filter(Boolean)));
   const groupIds = new Map<string, string>();
   if (names.length) {
-    const { data: existing } = await supabase.from("guest_groups").select("id, name").in("name", names);
-    (existing ?? []).forEach((g) => groupIds.set(g.name as string, g.id as string));
+    const { data: groupsFound } = await supabase.from("guest_groups").select("id, name").in("name", names);
+    (groupsFound ?? []).forEach((g) => groupIds.set(g.name as string, g.id as string));
     const missing = names.filter((n) => !groupIds.has(n));
     if (missing.length) {
       const { data: created, error } = await supabase
@@ -247,18 +272,46 @@ export async function importGuests(rows: ImportRow[]): Promise<{ error: string }
     }
   }
 
-  const { error } = await supabase.from("guests").insert(
-    cleaned.map(({ group, ...r }) => ({ owner_id: user.id, ...r, group_id: group ? (groupIds.get(group) ?? null) : null })),
-  );
-  if (error) {
-    await logError("importGuests", error?.message ?? "Onbekende databasefout", { detail: { code: error?.code } });
-    return { error: "De gasten konden niet worden opgeslagen. Probeer het opnieuw." };
+  if (fresh.length) {
+    const { error } = await supabase.from("guests").insert(
+      fresh.map(({ group, ...r }) => ({ owner_id: user.id, ...r, group_id: group ? (groupIds.get(group) ?? null) : null })),
+    );
+    if (error) {
+      await logError("importGuests", error?.message ?? "Onbekende databasefout", { detail: { code: error?.code } });
+      return { error: "De gasten konden niet worden opgeslagen. Probeer het opnieuw." };
+    }
+  }
+
+  // Bijwerken: alleen ingevulde velden uit het bestand; een leeg veld wist niets bij de bestaande gast.
+  let updated = 0;
+  if (mode === "update") {
+    for (let i = 0; i < matches.length; i += 20) {
+      const results = await Promise.all(
+        matches.slice(i, i + 20).map(async ({ row, existingIndex }) => {
+          const patch: Record<string, string | null> = {};
+          if (row.last_name) patch.last_name = row.last_name;
+          if (row.email) patch.email = row.email;
+          if (row.phone) patch.phone = row.phone;
+          if (row.plus_one_name) patch.plus_one_name = row.plus_one_name;
+          if (row.dietary) patch.dietary = row.dietary;
+          if (row.group && groupIds.has(row.group)) patch.group_id = groupIds.get(row.group)!;
+          if (Object.keys(patch).length === 0) return true;
+          const { error } = await supabase.from("guests").update(patch).eq("id", existing[existingIndex].id);
+          return !error;
+        }),
+      );
+      updated += results.filter(Boolean).length;
+      if (results.some((ok) => !ok)) {
+        await logError("importGuests", "Bijwerken van een bestaande gast mislukt");
+        return { error: "Niet alle bestaande gasten konden worden bijgewerkt. Probeer het opnieuw." };
+      }
+    }
   }
 
   revalidatePath("/gasten");
   revalidatePath("/dashboard");
   revalidatePath("/versturen");
-  return { count: cleaned.length };
+  return { added: fresh.length, updated, skipped: duplicates + (mode === "skip" ? matches.length : 0) };
 }
 
 // ---------- Groepen beheren ----------
