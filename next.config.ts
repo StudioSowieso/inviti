@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/homepage", destination: "/", permanent: true }];
   },
+  // De previewomgeving is openbaar bereikbaar op preview.proostmee.nl, maar mag nooit in zoekmachines komen.
+  async headers() {
+    if (process.env.VERCEL_ENV === "production") return [];
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] }];
+  },
 };
 
 export default nextConfig;

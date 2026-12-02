@@ -11,6 +11,8 @@ import { SITE_URL } from "@/lib/site";
  * kunnen lezen om "noindex" te zien.
  */
 export default function robots(): MetadataRoute.Robots {
+  // Preview (en lokaal) is nooit voor zoekmachines.
+  if (process.env.VERCEL_ENV !== "production") return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/auth/"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
