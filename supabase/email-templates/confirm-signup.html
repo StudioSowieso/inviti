@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+  <body style="margin:0;padding:0;background:#f4efe8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe8;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fbf9f6;border-radius:20px;padding:36px 32px;font-family:Helvetica,Arial,sans-serif;color:#2b2623;">
+            <tr>
+              <td style="font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#2f4a3a;padding-bottom:20px;">Proost Mee</td>
+            </tr>
+            <tr>
+              <td style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;padding-bottom:12px;">Welkom bij Proost Mee</td>
+            </tr>
+            <tr>
+              <td style="font-size:15px;line-height:1.6;color:#5a534d;padding-bottom:20px;">Fijn dat je een account hebt aangemaakt. Vul deze code in op de pagina waar je nu bent om je e-mailadres te bevestigen en in te loggen.</td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:8px 0 24px;">
+                <div style="display:inline-block;background:#efe8de;border-radius:14px;padding:16px 28px;font-family:'Courier New',monospace;font-size:34px;letter-spacing:10px;color:#2f4a3a;font-weight:bold;">{{ .Token }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-size:14px;line-height:1.6;color:#5a534d;padding-bottom:16px;">Of klik op de knop. Die werkt één keer.</td>
+            </tr>
+            <tr>
+              <td align="center" style="padding-bottom:28px;">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#2f4a3a;color:#fbf9f6;text-decoration:none;border-radius:999px;padding:14px 32px;font-size:15px;font-weight:bold;">Bevestigen en inloggen</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-size:12px;line-height:1.6;color:#867f77;border-top:1px solid #e6dfd6;padding-top:16px;">
+                De code en de link zijn een uur geldig. Gebruik je een zakelijk e-mailadres en werkt de knop niet meer? Dan heeft de beveiliging van je werkmail de link al geopend. Gebruik dan de code.<br /><br />
+                Heb jij dit niet aangevraagd? Dan kun je deze e-mail negeren.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
