@@ -35,9 +35,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               Wedding planner <Sparkle width={9} height={9} />
             </p>
             <h2 className="mt-5 max-w-md font-serif text-6xl leading-[1.02] font-medium">
-              Jullie dag,
+              Proost
               <br />
-              <span className="italic text-blush">mooi geregeld.</span>
+              <span className="italic text-blush">op ja.</span>
             </h2>
             <ul className="mt-8 space-y-3 text-sm text-paper/80">
               {POINTS.map((t) => (

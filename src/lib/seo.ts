@@ -5,7 +5,7 @@ export const SHARE_IMAGE = {
   url: "/images/delen.png",
   width: 1200,
   height: 630,
-  alt: "Proost Mee: jullie dag, mooi geregeld. Digitale trouwkaart met RSVP",
+  alt: "Proost Mee: proost op ja. Digitale trouwkaart met RSVP",
 };
 
 /** Voor persoonlijke gastlinks: neutraal, zonder reclametekst en zonder namen. */

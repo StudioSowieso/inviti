@@ -173,7 +173,7 @@ export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: strin
     >
       <p className="hero-pill mx-auto inline-flex items-center gap-2 rounded-full bg-blush px-4 py-1.5 text-sm text-forest">
         <Sparkle width={11} height={11} className="text-clay" />
-        Jullie dag, mooi geregeld.
+        Proost op ja.
       </p>
 
       <div className="relative mx-auto max-w-5xl">

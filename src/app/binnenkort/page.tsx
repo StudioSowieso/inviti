@@ -29,9 +29,9 @@ export default function ComingSoonPage() {
           Binnenkort online <Sparkle width={9} height={9} />
         </p>
         <h1 className="mt-5 font-serif text-5xl leading-[1.05] font-medium sm:text-6xl">
-          Jullie dag,
+          Proost
           <br />
-          <span className="text-blush italic">mooi geregeld.</span>
+          <span className="text-blush italic">op ja.</span>
         </h1>
         <p className="mt-6 max-w-md text-[0.95rem] leading-relaxed text-paper/80">
           We werken aan een plek waar je jullie bruiloftsuitnodiging ontwerpt, je gasten uitnodigt en alle reacties

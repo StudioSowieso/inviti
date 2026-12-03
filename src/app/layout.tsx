@@ -35,7 +35,7 @@ const jost = Jost({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Proost Mee — Jullie bruiloft, mooi geregeld",
+  title: "Proost Mee — Digitale trouwkaart met RSVP",
   description: "Verstuur online bruiloftsuitnodigingen en houd RSVP's bij.",
   ...sharing(SHARE_IMAGE),
 };

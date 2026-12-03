@@ -68,7 +68,7 @@ export function MarketingFooter({ brand = "wine" }: { brand?: "classic" | "wine"
         ))}
       </div>
       <div className="mx-auto max-w-6xl space-y-2 border-t border-paper/15 px-6 py-6 text-sm lg:px-10">
-        <p>© {new Date().getFullYear()} Proost Mee. Jullie dag, mooi geregeld.</p>
+        <p>© {new Date().getFullYear()} Proost Mee. Proost op ja.</p>
         <p className="text-paper/60">
           Proost Mee is een handelsnaam van {COMPANY.legalName} · KvK {COMPANY.kvk} · btw {COMPANY.vat} ·{" "}
           {COMPANY.street}, {COMPANY.postalCode} {COMPANY.city} ·{" "}
