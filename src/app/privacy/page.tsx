@@ -48,8 +48,8 @@ export default function PrivacyPage() {
       <LegalSection title="2. Welke gegevens we verwerken">
         <LegalList>
           <li>
-            <strong>Account:</strong> je naam, de naam van je partner, je e-mailadres, je wachtwoord (versleuteld) en de
-            datum van de bruiloft.
+            <strong>Account:</strong> je naam, de naam van je partner, je e-mailadres en de datum van de bruiloft.
+            Je logt in met een code of link per e-mail; wij slaan geen wachtwoord van je op.
           </li>
           <li>
             <strong>Je uitnodiging:</strong> thema, teksten, datums, locaties en foto&apos;s die je zelf toevoegt.
@@ -261,8 +261,8 @@ export default function PrivacyPage() {
         <LegalList>
           <li>Gegevens worden versleuteld verzonden en opgeslagen op beveiligde servers.</li>
           <li>
-            De database is zo ingesteld dat je alleen je eigen gegevens kunt zien en wachtwoorden worden versleuteld
-            bewaard.
+            De database is zo ingesteld dat je alleen je eigen gegevens kunt zien. Je logt in zonder wachtwoord, met een
+            code of link per e-mail.
           </li>
           <li>Medewerkers en partijen met toegang tot gegevens zijn gebonden aan geheimhouding.</li>
           <li>
