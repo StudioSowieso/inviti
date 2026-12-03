@@ -1,7 +1,7 @@
 "use client";
 
 import { BlockImage, TextCta } from "./block-extras";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
 import {
@@ -137,6 +137,8 @@ export type InvitationViewProps = {
   onRsvp?: () => void;
   /** Alleen in de editor: toont ook een afbeeldingsblok waar nog geen foto in zit. */
   showEmptyImages?: boolean;
+  /** Extra inhoud in de stijl van het thema, vlak voor de afsluiting (de cadeaus van de wensenlijst). */
+  extra?: ReactNode;
   className?: string;
 };
 
@@ -150,6 +152,7 @@ export function InvitationView({
   focusBlock = null,
   onRsvp,
   showEmptyImages = false,
+  extra,
   className = "",
 }: InvitationViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -384,8 +387,8 @@ export function InvitationView({
           {sweet && <div aria-hidden="true" className="absolute inset-0" style={SWEET_STRIPES} />}
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
-          {visibleBlocks.map((b, i) =>
-            terra ? (
+          {visibleBlocks.map((b, i) => {
+            const section = terra ? (
               <TerraBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : reis ? (
               <ReisBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -421,8 +424,15 @@ export function InvitationView({
               <NatureBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : (
               <BlockSection key={blockKey(b)} block={b} config={config} />
-            ),
-          )}
+            );
+            if (!extra || b.type !== "footer") return section;
+            return (
+              <Fragment key="extra">
+                {extra}
+                {section}
+              </Fragment>
+            );
+          })}
           {textured && (
             <div
               aria-hidden="true"

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
-const PROTECTED = ["/dashboard", "/gasten", "/uitnodiging", "/todo", "/instellingen", "/versturen", "/admin", "/afrekenen", "/betaald", "/bedankt", "/upgrade"];
+const PROTECTED = ["/dashboard", "/gasten", "/uitnodiging", "/todo", "/instellingen", "/versturen", "/wensenlijst", "/admin", "/afrekenen", "/betaald", "/bedankt", "/upgrade"];
 const AUTH_PAGES = ["/inloggen", "/account-aanmaken"];
 
 // Paden die ook tijdens "binnenkort online" gewoon moeten werken (betaalmeldingen, themavernieuwing,

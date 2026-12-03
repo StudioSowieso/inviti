@@ -5,6 +5,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   ClockIcon,
+  GiftIcon,
   PenIcon,
   SendIcon,
   Sparkle,
@@ -97,6 +98,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       icon: SendIcon,
       href: hasPaid ? "/versturen" : undefined,
       lockedLabel: "Na aankoop",
+    },
+    {
+      title: "Wensenlijst",
+      text: previews.length ? "Zet jullie cadeauwensen op een rij" : "Kan na het maken van jullie uitnodiging",
+      icon: GiftIcon,
+      href: "/wensenlijst",
     },
   ];
 

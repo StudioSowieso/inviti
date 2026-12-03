@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HomeIcon, ListIcon, PenIcon, SendIcon, SettingsIcon, UsersIcon } from "./icons";
+import { GiftIcon, HomeIcon, ListIcon, PenIcon, SendIcon, SettingsIcon, UsersIcon } from "./icons";
 import { Logo } from "./logo";
 import { UpgradeTrigger } from "./trial-banner";
 
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/gasten", label: "Gasten", icon: UsersIcon, ready: true },
   { href: "/uitnodiging", label: "Uitnodiging", icon: PenIcon, ready: true },
   { href: "/versturen", label: "Versturen", icon: SendIcon, ready: true },
+  { href: "/wensenlijst", label: "Wensenlijst", icon: GiftIcon, ready: true },
   { href: "/todo", label: "To do", icon: ListIcon, ready: true },
 ];
 

@@ -52,7 +52,9 @@ export default function PrivacyPage() {
             Je logt in met een code of link per e-mail; wij slaan geen wachtwoord van je op.
           </li>
           <li>
-            <strong>Je uitnodiging:</strong> thema, teksten, datums, locaties en foto&apos;s die je zelf toevoegt.
+            <strong>Je uitnodiging en wensenlijst:</strong> thema, teksten, datums, locaties, cadeauwensen en foto&apos;s die je
+            zelf toevoegt. Laat je de gegevens van een artikel ophalen, dan bezoekt onze server de pagina achter die link
+            en bewaren we een kopie van de productfoto.
           </li>
           <li>
             <strong>Je gastenlijst:</strong> namen, e-mailadressen, telefoonnummers, of iemand een +1 meeneemt,
