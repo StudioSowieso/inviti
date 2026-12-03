@@ -34,10 +34,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <p className="eyebrow flex items-center gap-2 text-paper/90!">
               Wedding planner <Sparkle width={9} height={9} />
             </p>
-            <h2 className="mt-5 max-w-md font-serif text-6xl leading-[1.02] font-medium">
-              Proost
+            <h2 className="mt-5 max-w-md font-serif text-5xl leading-[1.05] font-medium">
+              Digitale trouwkaart
               <br />
-              <span className="italic text-blush">op ja.</span>
+              <span className="italic text-blush">met RSVP</span>
             </h2>
             <ul className="mt-8 space-y-3 text-sm text-paper/80">
               {POINTS.map((t) => (
