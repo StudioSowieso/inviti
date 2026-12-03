@@ -6,6 +6,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { logClientError } from "@/lib/log-error-client";
 import { tryTestLogin } from "./actions";
+import { CodeEntry } from "@/components/auth/code-entry";
 import { MailIcon, Sparkle } from "@/components/icons";
 
 // Voor dit adres verschijnt een wachtwoordveld in plaats van een inloglink per e-mail.
@@ -22,6 +23,17 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
   );
 
   const showPassword = email.trim().toLowerCase() === PASSWORD_LOGIN_EMAIL;
+
+  async function resendLink(): Promise<string | null> {
+    const { error } = await createClient().auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
+    });
+    if (!error) return null;
+    return /rate limit|security purposes/i.test(error.message)
+      ? "Je hebt net al een e-mail aangevraagd. Probeer het over een minuutje opnieuw."
+      : "Er ging iets mis bij het versturen. Probeer het opnieuw.";
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,23 +91,19 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
 
   if (status === "sent") {
     return (
-      <div>
-        <p className="eyebrow flex items-center gap-2 text-clay">
-          Bijna binnen <Sparkle width={9} height={9} />
-        </p>
-        <h1 className="mt-4 font-serif text-5xl leading-none font-medium">Check je inbox</h1>
-        <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
-          We hebben een inloglink gestuurd naar <strong className="text-ink">{email}</strong>.
-          Klik op de link in de e-mail om direct in te loggen.
-        </p>
-        <button
-          type="button"
-          onClick={() => setStatus("idle")}
-          className="mt-8 text-sm font-medium text-forest underline-offset-4 hover:underline"
-        >
-          Ander e-mailadres gebruiken
-        </button>
-      </div>
+      <CodeEntry
+        email={email.trim()}
+        heading="Check je inbox"
+        intro={
+          <>
+            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail in, of klik
+            op de link in de e-mail om direct in te loggen.
+          </>
+        }
+        next="/dashboard"
+        onResend={resendLink}
+        onOtherEmail={() => setStatus("idle")}
+      />
     );
   }
 
@@ -146,7 +154,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
           </div>
         ) : (
           <p className="text-sm leading-relaxed text-muted">
-            We sturen een veilige inloglink naar je e-mailadres. Je hebt geen wachtwoord nodig.
+            We sturen een veilige inlogcode en inloglink naar je e-mailadres. Je hebt geen wachtwoord nodig.
           </p>
         )}
 
@@ -163,7 +171,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
               : "Bezig met versturen…"
             : showPassword
               ? "Inloggen"
-              : "Stuur mij een inloglink"}
+              : "Stuur mij een inlogcode"}
         </button>
       </form>
 
