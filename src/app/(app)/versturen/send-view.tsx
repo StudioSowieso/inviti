@@ -204,9 +204,9 @@ export function SendView({
 
       {!hasInvitation && (
         <p className="rounded-xl bg-blush px-4 py-3 text-sm text-[#7a3f2c]">
-          Je hebt nog geen uitnodiging gemaakt, dus de links tonen nog niets.{" "}
+          Jullie hebben nog geen uitnodiging gemaakt, dus de links tonen nog niets.{" "}
           <Link href="/uitnodiging/trouwuitnodiging" className="font-semibold underline underline-offset-4">
-            Maak eerst je uitnodiging
+            Maak eerst jullie uitnodiging
           </Link>
           .
         </p>
@@ -214,7 +214,7 @@ export function SendView({
 
       {view === "personal" ? (
         guests.length === 0 ? (
-          <Empty text="Nog geen gasten" hint="Voeg eerst gasten toe aan je gastenlijst." />
+          <Empty text="Nog geen gasten" hint="Voeg eerst gasten toe aan jullie gastenlijst." />
         ) : (
           <>
           <p className="text-sm text-muted">
@@ -272,7 +272,7 @@ export function SendView({
                       <MailIcon width={15} height={15} /> Mail
                     </a>
                     <CopyButton text={link} label="Link" guard={guard} />
-                    <label title="Handmatige checkbox: vink af zodra je dit zelf hebt verstuurd" className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
+                    <label title="Handmatige checkbox: vink af zodra jullie dit zelf hebben verstuurd" className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
                       <input
                         type="checkbox"
                         checked={!!sent[g.id]}
@@ -290,7 +290,7 @@ export function SendView({
           </>
         )
       ) : groups.length === 0 ? (
-        <Empty text="Nog geen groepen" hint="Groepen maak je aan bij het toevoegen of bewerken van een gast." />
+        <Empty text="Nog geen groepen" hint="Groepen maken jullie aan bij het toevoegen of bewerken van een gast." />
       ) : (
         <ul className="grid gap-3 xl:grid-cols-2">
           {groups.map((gr) => {
@@ -491,7 +491,7 @@ function BroadcastTip({ onClose }: { onClose: () => void }) {
           <li>Geef de lijst een naam, plak de gekopieerde link en verstuur.</li>
         </ol>
         <p className="mt-4 rounded-xl bg-cream px-3.5 py-2.5 text-xs leading-relaxed text-muted">
-          Let op: gasten ontvangen een bericht uit een verzendlijst alleen als zij jouw nummer in hun contacten hebben.
+          Let op: gasten ontvangen een bericht uit een verzendlijst alleen als zij jullie nummer in hun contacten hebben.
         </p>
         <button type="button" autoFocus onClick={onClose} className="btn-primary mt-5">
           Begrepen

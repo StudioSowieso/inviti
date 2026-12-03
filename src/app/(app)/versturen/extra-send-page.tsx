@@ -77,7 +77,7 @@ export async function ExtraSendPage({ kind }: { kind: ExtraKind }) {
       {main && extra ? (
         <>
           <p className="text-sm text-muted">
-            Gasten krijgen een eigen link naar jullie {title}. Wijzig je de pagina later, dan zien ze de nieuwste versie.{" "}
+            Gasten krijgen een eigen link naar jullie {title}. Wijzigen jullie de pagina later, dan zien ze de nieuwste versie.{" "}
             <Link href={EXTRA_PAGES[kind].path} className="font-medium text-forest underline underline-offset-4">
               {title} aanpassen
             </Link>
@@ -100,7 +100,7 @@ export async function ExtraSendPage({ kind }: { kind: ExtraKind }) {
           <p className="mt-3 font-serif text-2xl">{main ? `Maak eerst jullie ${SEND_COPY[kind].name}` : "Maak eerst jullie trouwuitnodiging"}</p>
           <p className="mt-1 max-w-sm text-sm text-muted">
             {main
-              ? "Maak de pagina en klik op Opslaan. Daarna kun je hem hier naar je gasten sturen."
+              ? "Maak de pagina en klik op Opslaan. Daarna kunnen jullie hem hier naar jullie gasten sturen."
               : `De ${title} neemt het thema en de gegevens uit jullie trouwuitnodiging over.`}
           </p>
           <Link href={main ? EXTRA_PAGES[kind].path : "/uitnodiging/trouwuitnodiging"} className="btn-primary mt-5 w-auto! px-6">

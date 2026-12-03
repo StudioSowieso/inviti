@@ -199,7 +199,7 @@ export function RsvpEditor({
       <div>
         <p className="eyebrow text-clay">Voorbeeldvragen</p>
         <p className="mt-1 text-sm text-muted">
-          {full ? "Je hebt het maximum aantal vragen bereikt." : "Sleep een vraag naar je lijst, of tik erop om hem toe te voegen."}
+          {full ? "Jullie hebben het maximum aantal vragen bereikt." : "Sleep een vraag naar jullie lijst, of tik erop om hem toe te voegen."}
         </p>
         <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
           {presets.map((p) => (
@@ -235,7 +235,7 @@ export function RsvpEditor({
       </div>
 
       <p className="rounded-xl bg-cream px-4 py-3 text-sm leading-relaxed text-muted">
-        De antwoorden komen in jullie gastenlijst te staan. Daar kun je filteren en alles exporteren naar Excel.
+        De antwoorden komen in jullie gastenlijst te staan. Daar kunnen jullie filteren en alles exporteren naar Excel.
       </p>
     </div>
   );

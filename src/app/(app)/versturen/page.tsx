@@ -43,7 +43,7 @@ export default async function SendHubPage() {
             </p>
             <h2 className="mt-4 font-serif text-4xl leading-none font-medium sm:text-6xl">Uitnodiging versturen</h2>
             <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-paper/80">
-              Stuur je gasten hun persoonlijke uitnodiging via WhatsApp of mail, of deel een link per groep.
+              Stuur jullie gasten hun persoonlijke uitnodiging via WhatsApp of mail, of deel een link per groep.
             </p>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -61,7 +61,7 @@ export default async function SendHubPage() {
         <Link href="/versturen/save-the-date" className="card group p-6 transition hover:bg-sage/40">
           <p className="eyebrow text-clay">Eerder in het traject</p>
           <h2 className="mt-3 font-serif text-2xl font-medium">Save the Date versturen</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Stuur een vooraankondiging zodat iedereen je trouwdatum alvast weet.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Stuur een vooraankondiging zodat iedereen jullie trouwdatum alvast weet.</p>
           <span className="mt-5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium text-forest">Openen →</span>
             {stdSent > 0 && <span className="rounded-full bg-sage px-3 py-1 text-xs font-medium text-forest">{stdSent} van {total} verstuurd</span>}
@@ -71,7 +71,7 @@ export default async function SendHubPage() {
         <Link href="/versturen/after-wedding" className="card group p-6 transition hover:bg-sage/40">
           <p className="eyebrow text-clay">Na de bruiloft</p>
           <h2 className="mt-3 font-serif text-2xl font-medium">After Wedding versturen</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Bedank je gasten en deel een bericht of herinnering na de grote dag.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Bedank jullie gasten en deel een bericht of herinnering na de grote dag.</p>
           <span className="mt-5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium text-forest">Openen →</span>
             {afterSent > 0 && <span className="rounded-full bg-sage px-3 py-1 text-xs font-medium text-forest">{afterSent} van {total} verstuurd</span>}

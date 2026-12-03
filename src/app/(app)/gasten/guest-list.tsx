@@ -444,7 +444,7 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
           <Sparkle className="text-clay" />
           <p className="mt-3 font-serif text-2xl">Nog geen gasten</p>
           <p className="mt-1 max-w-xs text-sm text-muted">
-            Begin met de mensen die je zeker wilt uitnodigen. Groepen maak je onderweg aan.
+            Begin met de mensen die jullie zeker willen uitnodigen. Groepen maken jullie onderweg aan.
           </p>
           <Link href="/gasten/nieuw" className="btn-primary mt-6 w-auto px-6">
             Eerste gast toevoegen

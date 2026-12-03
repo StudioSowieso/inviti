@@ -121,7 +121,7 @@ export default async function GuestsPage({
         <p className="rounded-xl bg-paper px-4 py-3 text-sm text-forest ring-1 ring-sage">
           {Number(geimporteerd) || 0} {Number(geimporteerd) === 1 ? "gast" : "gasten"} geïmporteerd
           {Number(bijgewerkt) > 0 && `, ${Number(bijgewerkt)} bijgewerkt`}
-          {Number(overgeslagen) > 0 && `, ${Number(overgeslagen)} overgeslagen omdat ze al in je lijst staan of dubbel waren`}.
+          {Number(overgeslagen) > 0 && `, ${Number(overgeslagen)} overgeslagen omdat ze al in jullie lijst staan of dubbel waren`}.
         </p>
       )}
 
@@ -133,7 +133,7 @@ export default async function GuestsPage({
 
       {toegevoegd && (
         <p className="rounded-xl bg-paper px-4 py-3 text-sm text-forest ring-1 ring-sage">
-          Gast toegevoegd aan je lijst.
+          Gast toegevoegd aan jullie lijst.
         </p>
       )}
 

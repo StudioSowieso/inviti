@@ -80,8 +80,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const quick = [
     {
-      title: "Maak jouw bruiloftsuitnodiging",
-      text: "Configureer helemaal naar jouw smaak",
+      title: "Maak jullie bruiloftsuitnodiging",
+      text: "Configureer helemaal naar jullie smaak",
       icon: PenIcon,
       href: "/uitnodiging",
     },
@@ -110,7 +110,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {sp.betaald && hasPaid && (
         <p role="status" className="rounded-2xl bg-sage px-5 py-4 text-sm text-forest">
-          Bedankt! Je betaling is gelukt. Je kunt nu je uitnodigingen versturen.
+          Bedankt! Jullie betaling is gelukt. Jullie kunnen nu jullie uitnodigingen versturen.
         </p>
       )}
 
@@ -260,7 +260,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               )}
               {replies.length === 0 ? (
                 <p className="mt-4 text-sm leading-relaxed text-muted">
-                  Nog geen reacties. Zodra een gast via de uitnodiging reageert, zie je het hier.
+                  Nog geen reacties. Zodra een gast via de uitnodiging reageert, zien jullie het hier.
                 </p>
               ) : (
                 <ul className="mt-3 divide-y divide-line">

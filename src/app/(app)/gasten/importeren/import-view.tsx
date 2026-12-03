@@ -167,7 +167,7 @@ export function ImportView({ existing }: { existing: MatchGuest[] }) {
       <section className="card p-5 sm:p-6">
         <h2 className="font-serif text-2xl font-medium">Zo werkt importeren</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">
-          Heb je je gasten al in een spreadsheet staan? Dan zet je ze in één keer in je gastenlijst.
+          Staan jullie gasten al in een spreadsheet? Dan zetten jullie ze in één keer in jullie gastenlijst.
         </p>
 
         <ol className="mt-5 space-y-5 text-sm leading-relaxed">
@@ -260,7 +260,7 @@ export function ImportView({ existing }: { existing: MatchGuest[] }) {
                 {counts.existing > 0 && (
                   <>
                     <p>
-                      <strong>{counts.existing}</strong> {counts.existing === 1 ? "gast staat" : "gasten staan"} al in je gastenlijst
+                      <strong>{counts.existing}</strong> {counts.existing === 1 ? "gast staat" : "gasten staan"} al in jullie gastenlijst
                       (zelfde e-mailadres, telefoonnummer of naam). Wat moet er met {counts.existing === 1 ? "die gast" : "hen"} gebeuren?
                     </p>
                     <fieldset className="space-y-2">

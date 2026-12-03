@@ -14,12 +14,12 @@ const EXTRAS: { kind: ExtraKind; eyebrow: string; text: string }[] = [
   {
     kind: "save_the_date",
     eyebrow: "Eerder in het traject",
-    text: "Stuur een vooraankondiging zodat iedereen je trouwdatum alvast weet.",
+    text: "Stuur een vooraankondiging zodat iedereen jullie trouwdatum alvast weet.",
   },
   {
     kind: "after_wedding",
     eyebrow: "Na de bruiloft",
-    text: "Bedank je gasten en kijk samen terug op de grote dag.",
+    text: "Bedank jullie gasten en kijk samen terug op de grote dag.",
   },
 ];
 

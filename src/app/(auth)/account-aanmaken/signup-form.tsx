@@ -151,12 +151,12 @@ export function SignupForm() {
               {
                 value: "buy",
                 title: "Meteen aan de slag · €99",
-                text: "Eenmalig. Volledige versie, inclusief het versturen van je uitnodigingen. Je rekent daarna af via Stripe.",
+                text: "Eenmalig. Volledige versie, inclusief het versturen van jullie uitnodigingen. Jullie rekenen daarna af via Stripe.",
               },
               {
                 value: "trial",
                 title: "Eerst proberen in de testomgeving",
-                text: "Gratis, zonder betaalgegevens. Ontwerp je uitnodiging en bouw je gastenlijst op. Versturen kan later met de volledige versie.",
+                text: "Gratis, zonder betaalgegevens. Ontwerp jullie uitnodiging en bouw jullie gastenlijst op. Versturen kan later met de volledige versie.",
               },
             ] as const
           ).map((o) => (
