@@ -169,7 +169,7 @@ export function ExtrasSection() {
 const PAPER_COSTS = (
   <>
     <span className="block">Drukken: ongeveer €100 tot €300</span>
-    <span className="mt-1 block">Versturen met PostNL (20 tot 50 gram): €304</span>
+    <span className="mt-1 block">Versturen met PostNL (tarief vanaf 1 januari 2027): €304</span>
     <span className="mt-1 block text-[0.9em]">Voorbeeld met 100 kaarten*</span>
   </>
 );
