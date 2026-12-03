@@ -9,7 +9,7 @@ export const COMPANY = {
   postalCode: "6191 WV",
   city: "Beek",
   country: "Nederland",
-  email: "hallo@studio-sowieso.nl",
+  email: "contact@proostmee.nl",
 } as const;
 
 /** Het adres waar het contactformulier naartoe gaat. */

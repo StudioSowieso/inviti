@@ -74,7 +74,7 @@ export function ExampleSection() {
           </ul>
           <ButtonLink href="/themas">Bekijk alle trouwkaartthema&apos;s</ButtonLink>
           <div>
-            <TextLink href="/digitale-trouwkaart">Zo maak je een digitale trouwkaart</TextLink>
+            <TextLink href="/digitale-trouwkaart">Zo maken jullie een digitale trouwkaart</TextLink>
           </div>
         </div>
         <InteractivePhone examples={PHONE_EXAMPLES} />
@@ -321,7 +321,7 @@ export function PriceSection() {
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Kunnen we de bruiloftsuitnodiging via WhatsApp versturen?",
-    a: "Ja. Bij elke gast met een telefoonnummer staat een WhatsApp-knop. Die opent een kant-en-klaar bericht met de naam en de persoonlijke link, dat jullie vanaf je eigen nummer versturen. Versturen kan ook via jullie eigen e-mail of met een link per groep, en hoort bij de volledige versie.",
+    a: "Ja. Bij elke gast met een telefoonnummer staat een WhatsApp-knop. Die opent een kant-en-klaar bericht met de naam en de persoonlijke link, dat jullie vanaf jullie eigen nummer versturen. Versturen kan ook via jullie eigen e-mail of met een link per groep, en hoort bij de volledige versie.",
   },
   {
     q: "Hebben gasten een app of account nodig?",

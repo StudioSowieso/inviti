@@ -14,7 +14,7 @@ export function DashboardMock() {
     { label: "Nee", value: 3, hint: "komen niet", icon: XIcon, tone: "bg-blush text-clay" },
   ];
   const quick = [
-    { title: "Maak jouw bruiloftsuitnodiging", text: "Configureer helemaal naar jouw smaak", icon: PenIcon },
+    { title: "Maak jullie bruiloftsuitnodiging", text: "Configureer helemaal naar jullie smaak", icon: PenIcon },
     { title: "Gastenlijst beheren", text: "Voeg gasten toe en maak groepen", icon: UsersIcon },
     { title: "Uitnodigingen versturen", text: "Stuur via mail, link of WhatsApp", icon: SendIcon },
   ];

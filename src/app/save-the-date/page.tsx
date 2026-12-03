@@ -31,7 +31,7 @@ const PAGE = {
   name: "Save the date",
   title: "Save the date bruiloft maken: tips en teksten | Proost Mee",
   description:
-    "Wanneer stuur je een save the date en wat zet je erop? Met voorbeeldteksten. Maak een digitale save the date en verstuur hem via WhatsApp of mail.",
+    "Wanneer sturen jullie een save the date en wat zetten jullie erop? Met voorbeeldteksten. Maak een digitale save the date en verstuur hem via WhatsApp of mail.",
 };
 
 export const metadata = publicPageMetadata(PAGE);
@@ -39,7 +39,7 @@ export const metadata = publicPageMetadata(PAGE);
 const FAQ = [
   {
     q: "Wat betekent save the date?",
-    a: "Save the date is Engels voor ‘houd deze datum vrij’. Bij een bruiloft is het een korte vooraankondiging: jullie laten weten wanneer je trouwt, zodat gasten de dag alvast vrijhouden. De echte uitnodiging volgt later.",
+    a: "Save the date is Engels voor ‘houd deze datum vrij’. Bij een bruiloft is het een korte vooraankondiging: jullie laten weten wanneer jullie trouwen, zodat gasten de dag alvast vrijhouden. De echte uitnodiging volgt later.",
   },
   {
     q: "Is het save the date of safe the date?",
@@ -66,7 +66,7 @@ const FAQ = [
 const CONTENTS = [
   "Jullie namen",
   "De trouwdatum",
-  "De plaats of het land, als je die al weet",
+  "De plaats of het land, als jullie die al weten",
   "Dat de uitnodiging later volgt",
   "Bij een bruiloft ver weg: tips over reizen en overnachten",
 ];
@@ -101,7 +101,7 @@ const TEXTS = [
 const STEPS = [
   {
     title: "1. Maak eerst de trouwuitnodiging",
-    text: "Kies een thema en vul jullie namen, datum en plaats in. Alles hoeft nog niet af te zijn: je kunt de uitnodiging later aanpassen.",
+    text: "Kies een thema en vul jullie namen, datum en plaats in. Alles hoeft nog niet af te zijn: jullie kunnen de uitnodiging later aanpassen.",
   },
   {
     title: "2. Open de Save the Date",
@@ -109,11 +109,11 @@ const STEPS = [
   },
   {
     title: "3. Kies de blokken",
-    text: "Standaard staan de datum, een aftelklok en het bericht ‘Uitnodiging volgt’ klaar. Verhaal, locatie, programma, dresscode, tekst en afbeeldingen kun je toevoegen.",
+    text: "Standaard staan de datum, een aftelklok en het bericht ‘Uitnodiging volgt’ klaar. Verhaal, locatie, programma, dresscode, tekst en afbeeldingen kunnen jullie toevoegen.",
   },
   {
     title: "4. Verstuur hem",
-    text: "Sla de pagina op en ga naar ‘Versturen’. Stuur per gast een WhatsApp of mail, of deel een link per groep. Wat je hebt verstuurd, vink je zelf af.",
+    text: "Sla de pagina op en ga naar ‘Versturen’. Stuur per gast een WhatsApp of mail, of deel een link per groep. Wat jullie hebben verstuurd, vinken jullie zelf af.",
   },
 ];
 
@@ -126,7 +126,7 @@ export default function SaveTheDatePage() {
         crumb={PAGE.name}
         eyebrow="Vooraankondiging"
         title="Save the date voor jullie bruiloft maken"
-        intro="Met een save the date laten jullie vroeg weten wanneer je trouwt, zodat gasten die dag vrijhouden. Hieronder lees je wanneer je hem stuurt en wat erop staat, met voorbeeldteksten die je kunt overnemen."
+        intro="Met een save the date laten jullie vroeg weten wanneer jullie trouwen, zodat gasten die dag vrijhouden. Hieronder lezen jullie wanneer jullie hem sturen en wat erop staat, met voorbeeldteksten die jullie kunnen overnemen."
         primary={{ href: "/account-aanmaken", label: "Maak jullie Save the Date" }}
         secondary={{ href: "#teksten", label: "Bekijk voorbeeldteksten" }}
         note={SENDING_NOTE}
@@ -141,7 +141,7 @@ export default function SaveTheDatePage() {
         items={[
           { id: "betekenis", label: "Betekenis" },
           { id: "wanneer", label: "Wanneer sturen" },
-          { id: "wat-erop", label: "Wat zet je erop" },
+          { id: "wat-erop", label: "Wat zetten jullie erop" },
           { id: "teksten", label: "Teksten" },
           { id: "digitaal", label: "Digitaal maken" },
           { id: "vragen", label: "Vragen" },
@@ -160,14 +160,14 @@ export default function SaveTheDatePage() {
         </p>
       </Section>
 
-      <Section id="wanneer" title="Wanneer verstuur je een save the date?" tone="paper">
+      <Section id="wanneer" title="Wanneer versturen jullie een save the date?" tone="paper">
         <p className={TEXT}>
           Meestal zo&apos;n zes tot twaalf maanden voor de bruiloft. Het is een richtlijn, geen regel. Stuur hem zodra de
           datum zeker is, het liefst nadat de trouwlocatie is vastgelegd.
         </p>
         <div className="mt-8 overflow-hidden rounded-[1.25rem] border border-line bg-cream">
           <table className="w-full table-fixed text-left text-[0.9rem] leading-relaxed sm:text-[0.95rem]">
-            <caption className="sr-only">Richtlijn voor het moment waarop je een save the date verstuurt</caption>
+            <caption className="sr-only">Richtlijn voor het moment waarop jullie een save the date versturen</caption>
             <thead className="bg-sage/70">
               <tr>
                 <th scope="col" className="w-1/2 p-3 sm:p-4">
@@ -209,12 +209,12 @@ export default function SaveTheDatePage() {
         </p>
       </Section>
 
-      <Section id="wat-erop" title="Wat zet je op een save the date?">
+      <Section id="wat-erop" title="Wat zetten jullie op een save the date?">
         <p className={TEXT}>Houd het kort. Dit is genoeg:</p>
         <CheckList items={CONTENTS} />
         <p className={TEXT}>
           Het programma, de dresscode en de reactiedatum kunnen wachten tot de uitnodiging. Is er iets dat gasten nu al
-          moeten weten, zoals een trouwerij zonder kinderen, dan kun je dat er wel bij zetten.
+          moeten weten, zoals een trouwerij zonder kinderen, dan kunnen jullie dat er wel bij zetten.
         </p>
       </Section>
 
@@ -235,8 +235,8 @@ export default function SaveTheDatePage() {
         <Cards items={STEPS} columns={2} />
         <h3 className={`mt-12 ${H3}`}>Een save the date via WhatsApp versturen</h3>
         <p className={`max-w-2xl ${TEXT}`}>
-          In Proost Mee staat per gast een WhatsApp-knop klaar als je een telefoonnummer hebt ingevuld. Het bericht met de
-          naam en de eigen link is al ingevuld; je kunt de tekst aanpassen. Jij verstuurt het vanaf je eigen telefoon. Die
+          In Proost Mee staat per gast een WhatsApp-knop klaar als jullie een telefoonnummer hebben ingevuld. Het bericht met de
+          naam en de eigen link is al ingevuld; jullie kunnen de tekst aanpassen. Jullie versturen het vanaf jullie eigen telefoon. Die
           link toont alleen de Save the Date, niet jullie trouwuitnodiging.
         </p>
         <p className={`max-w-2xl ${TEXT}`}>{SENDING_NOTE}</p>
@@ -246,7 +246,7 @@ export default function SaveTheDatePage() {
 
       <RelatedPages
         items={[
-          { href: "/digitale-trouwkaart", title: "Digitale trouwkaart maken", text: "Wat erop staat, hoe je hem maakt en hoe je hem verstuurt." },
+          { href: "/digitale-trouwkaart", title: "Digitale trouwkaart maken", text: "Wat erop staat, hoe jullie hem maken en hoe jullie hem versturen." },
           { href: "/rsvp-bruiloft", title: "RSVP voor jullie bruiloft", text: "Wat RSVP betekent, voorbeeldteksten en online reacties ontvangen." },
           { href: "/themas", title: "Trouwkaartthema’s bekijken", text: "Kies de stijl voor jullie uitnodiging en Save the Date." },
         ]}

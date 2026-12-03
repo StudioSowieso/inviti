@@ -10,18 +10,18 @@ import { breadcrumb } from "@/lib/structured-data";
 export const metadata = publicPageMetadata({
   path: "/prijzen",
   title: `Prijs digitale trouwuitnodiging: eenmalig ${PRICE_LABEL} | Proost Mee`,
-  description: `Gratis ontwerpen en je gastenlijst opbouwen. Je betaalt pas als je gaat versturen: eenmalig ${PRICE_LABEL}, geen abonnement. Ook voor Save the Date.`,
+  description: `Gratis ontwerpen en jullie gastenlijst opbouwen. Jullie betalen pas als jullie gaan versturen: eenmalig ${PRICE_LABEL}, geen abonnement. Ook voor Save the Date.`,
 });
 
 const FREE = [
-  "Je uitnodiging ontwerpen met thema en openingsanimatie",
-  "Je gastenlijst opbouwen en importeren",
+  "Jullie uitnodiging ontwerpen met thema en openingsanimatie",
+  "Jullie gastenlijst opbouwen en importeren",
   "Een to-do lijst met deadlines",
 ];
 
 const FULL = [
   "Alles uit de testomgeving",
-  "Verstuur de persoonlijke uitnodiging aan al je gasten",
+  "Verstuur de persoonlijke uitnodiging aan al jullie gasten",
   "Via WhatsApp, e-mail of een link per groep",
   "RSVP's komen automatisch binnen",
 ];
@@ -29,11 +29,11 @@ const FULL = [
 const FAQ = [
   {
     q: "Is het een abonnement?",
-    a: `Nee. Je betaalt eenmalig ${PRICE_LABEL} voor de volledige versie.`,
+    a: `Nee. Jullie betalen eenmalig ${PRICE_LABEL} voor de volledige versie.`,
   },
   {
     q: "Kan ik eerst uitproberen?",
-    a: "Ja, gratis en zonder betaalgegevens. In de testomgeving ontwerp je je uitnodiging, bouw je de gastenlijst op en houd je je to-do's bij. Dat zijn niet alle functies: om uitnodigingen te versturen en RSVP's te ontvangen heb je de volledige versie nodig.",
+    a: "Ja, gratis en zonder betaalgegevens. In de testomgeving ontwerpen jullie de uitnodiging, bouwen jullie de gastenlijst op en houden jullie de to-do's bij. Dat zijn niet alle functies: om uitnodigingen te versturen en RSVP's te ontvangen hebben jullie de volledige versie nodig.",
   },
   {
     q: "Hoe betaal ik?",
@@ -53,10 +53,10 @@ export default function PrijzenPage() {
   return (
     <MarketingShell>
       <JsonLd data={breadcrumb("Prijzen", "/prijzen")} />
-      <PageIntro eyebrow="Prijzen" title="Begin gratis, betaal pas als je gaat versturen">
-        De prijs van Proost Mee is eenmalig {PRICE_LABEL}, zonder abonnement. In de gratis testomgeving ontwerp je jullie
-        uitnodiging, bouw je de gastenlijst op en houd je je to-do&apos;s bij. Dat is niet de volledige versie: versturen en
-        RSVP&apos;s ontvangen horen daar bij. Pas dan betaal je.
+      <PageIntro eyebrow="Prijzen" title="Begin gratis, betaal pas als jullie gaan versturen">
+        De prijs van Proost Mee is eenmalig {PRICE_LABEL}, zonder abonnement. In de gratis testomgeving ontwerpen jullie de
+        uitnodiging, bouwen jullie de gastenlijst op en houden jullie de to-do&apos;s bij. Dat is niet de volledige versie: versturen en
+        RSVP&apos;s ontvangen horen daar bij. Pas dan betalen jullie.
       </PageIntro>
 
       <section className="mx-auto max-w-6xl px-6 pb-28 lg:px-10 lg:pb-40">
@@ -99,7 +99,7 @@ export default function PrijzenPage() {
             >
               Aan de slag
             </Link>
-            <p className="mt-4 text-center text-xs text-paper/60">Je kiest de volledige versie pas als je gaat versturen.</p>
+            <p className="mt-4 text-center text-xs text-paper/60">Jullie kiezen de volledige versie pas als jullie gaan versturen.</p>
           </article>
         </div>
 

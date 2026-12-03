@@ -42,8 +42,8 @@ const FAQ = [
     a: `Het maken is bij Proost Mee gratis: jullie ontwerpen de kaart en zetten de gastenlijst klaar zonder te betalen. Willen jullie de kaart naar gasten versturen en reacties ontvangen, dan betalen jullie eenmalig ${PRICE_LABEL}. Er is geen abonnement en jullie betalen niet per gast.`,
   },
   {
-    q: "Hoe verstuur je een digitale trouwkaart via WhatsApp?",
-    a: "Staat er bij een gast een telefoonnummer, dan staat er in Proost Mee een WhatsApp-knop bij die gast. Die opent een kant-en-klaar bericht met de naam en de persoonlijke link. Jullie versturen het zelf, vanaf je eigen nummer. Versturen kan ook via jullie eigen e-mail of door de link te kopiëren.",
+    q: "Hoe versturen jullie een digitale trouwkaart via WhatsApp?",
+    a: "Staat er bij een gast een telefoonnummer, dan staat er in Proost Mee een WhatsApp-knop bij die gast. Die opent een kant-en-klaar bericht met de naam en de persoonlijke link. Jullie versturen het zelf, vanaf jullie eigen nummer. Versturen kan ook via jullie eigen e-mail of door de link te kopiëren.",
   },
   {
     q: "Hebben gasten een app of account nodig?",
@@ -81,11 +81,11 @@ const STEPS = [
   },
   {
     title: "3. Vul jullie gegevens in",
-    text: "Namen, datum, tijd en plaats. Daarna zet je de blokken aan die jullie nodig hebben en schrijf je de teksten.",
+    text: "Namen, datum, tijd en plaats. Daarna zetten jullie de blokken aan die jullie nodig hebben en schrijven jullie de teksten.",
   },
   {
     title: "4. Kies hoe de kaart opent",
-    text: "Met een envelop die opengaat, met een doorkijk of meteen open. In het voorbeeld zie je wat je gast ziet.",
+    text: "Met een envelop die opengaat, met een doorkijk of meteen open. In het voorbeeld zien jullie wat de gast ziet.",
   },
   {
     title: "5. Zet de gastenlijst klaar",
@@ -93,7 +93,7 @@ const STEPS = [
   },
   {
     title: "6. Verstuur de kaart",
-    text: "Met de volledige versie deel je de persoonlijke links via WhatsApp of e-mail, of een link per groep.",
+    text: "Met de volledige versie delen jullie de persoonlijke links via WhatsApp of e-mail, of een link per groep.",
   },
 ];
 
@@ -175,7 +175,7 @@ export default function DigitaleTrouwkaartPage() {
 
       <Section id="voorbeelden" title="Voorbeelden van digitale trouwkaarten" tone="paper" wide>
         <p className={`max-w-2xl ${TEXT}`}>
-          Hieronder zie je drie voorbeelden met verzonnen namen. Elk thema heeft een eigen stijl, van rustig en groen tot
+          Hieronder zien jullie drie voorbeelden met verzonnen namen. Elk thema heeft een eigen stijl, van rustig en groen tot
           strak of groots. Jullie eigen namen, teksten en foto&apos;s komen op de plek van het voorbeeld.
         </p>
         <div className="mt-10 grid grid-cols-3 items-start gap-3 sm:gap-8">
@@ -197,7 +197,7 @@ export default function DigitaleTrouwkaartPage() {
 
       <Section id="zelf-maken" title="Zelf een digitale trouwkaart maken in 6 stappen" wide>
         <p className={`max-w-2xl ${TEXT}`}>
-          Ontwerpervaring heb je niet nodig. Je vult de gegevens in en ziet in het voorbeeld meteen hoe de kaart wordt.
+          Ontwerpervaring hebben jullie niet nodig. Jullie vullen de gegevens in en zien in het voorbeeld meteen hoe de kaart wordt.
         </p>
         <Cards items={STEPS} columns={3} />
       </Section>
@@ -227,7 +227,7 @@ export default function DigitaleTrouwkaartPage() {
         </p>
       </Section>
 
-      <Section id="teksten" title="Wat zet je op een trouwkaart?" wide>
+      <Section id="teksten" title="Wat zetten jullie op een trouwkaart?" wide>
         <p className={`max-w-2xl ${TEXT}`}>
           Zorg dat gasten zonder navragen weten wanneer ze waar moeten zijn. Loop dit lijstje na:
         </p>
@@ -236,13 +236,13 @@ export default function DigitaleTrouwkaartPage() {
         <p className={`max-w-2xl ${TEXT}`}>Neem een tekst over en vervang de namen, datum en tijd door die van jullie.</p>
         <ExampleTexts items={TEXTS} />
 
-        <h3 className={`mt-14 ${H3}`}>Wanneer verstuur je de trouwuitnodiging?</h3>
+        <h3 className={`mt-14 ${H3}`}>Wanneer versturen jullie de trouwuitnodiging?</h3>
         <p className={`max-w-2xl ${TEXT}`}>
           Veel bruidsparen versturen de uitnodiging ongeveer twee tot drie maanden voor de bruiloft. Een vaste regel is er
           niet: moeten gasten reizen of vrij vragen, stuur hem dan eerder. Willen jullie de datum al veel eerder laten
           weten? Lees dan{" "}
           <Link href="/save-the-date" className={INLINE_LINK}>
-            wanneer je een save the date stuurt
+            wanneer jullie een save the date sturen
           </Link>
           .
         </p>
@@ -269,7 +269,7 @@ export default function DigitaleTrouwkaartPage() {
       <RelatedPages
         items={[
           { href: "/rsvp-bruiloft", title: "RSVP voor jullie bruiloft", text: "Wat RSVP betekent, voorbeeldteksten en online reacties ontvangen." },
-          { href: "/save-the-date", title: "Save the date maken", text: "Wanneer je hem stuurt, wat erop staat en voorbeeldteksten." },
+          { href: "/save-the-date", title: "Save the date maken", text: "Wanneer jullie hem sturen, wat erop staat en voorbeeldteksten." },
           { href: "/zo-werkt-het", title: "Zo werkt Proost Mee", text: "Van uitnodiging en gastenlijst tot de reacties van jullie gasten." },
         ]}
       />

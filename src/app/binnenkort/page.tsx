@@ -34,8 +34,8 @@ export default function ComingSoonPage() {
           <span className="text-blush italic">op ja.</span>
         </h1>
         <p className="mt-6 max-w-md text-[0.95rem] leading-relaxed text-paper/80">
-          We werken aan een plek waar je jullie bruiloftsuitnodiging ontwerpt, je gasten uitnodigt en alle reacties
-          overzichtelijk bijhoudt. Nog even geduld.
+          We werken aan een plek waar jullie de bruiloftsuitnodiging ontwerpen, jullie gasten uitnodigen en alle reacties
+          overzichtelijk bijhouden. Nog even geduld.
         </p>
         <p className="mt-12 text-xs tracking-[0.2em] text-paper/50 uppercase">proostmee.nl</p>
         <div className="mt-6 space-y-2 text-xs leading-relaxed text-paper/60">

@@ -28,7 +28,7 @@ const PAGE = {
   name: "RSVP bruiloft",
   title: "RSVP bruiloft: betekenis en voorbeeldteksten | Proost Mee",
   description:
-    "Wat betekent RSVP op een trouwuitnodiging, welke reactiedatum kies je en wat vraag je? Met voorbeeldteksten, en zo reageren jullie gasten online.",
+    "Wat betekent RSVP op een trouwuitnodiging, welke reactiedatum kiezen jullie en wat vragen jullie? Met voorbeeldteksten, en zo reageren jullie gasten online.",
 };
 
 export const metadata = publicPageMetadata(PAGE);
@@ -75,7 +75,7 @@ const FAQ = [
 const ASK = [
   {
     title: "Kom je wel of niet?",
-    text: "Vraag om een duidelijk ja of nee. ‘Misschien’ helpt je niet bij het tellen.",
+    text: "Vraag om een duidelijk ja of nee. ‘Misschien’ helpt jullie niet bij het tellen.",
   },
   {
     title: "Komt er iemand mee?",
@@ -91,7 +91,7 @@ const ASK = [
   },
   {
     title: "Muziek, tips en herinneringen",
-    text: "Vraag naar een nummer voor de feestavond, een tip voor het bruidspaar of een herinnering of anekdote die je kunt gebruiken in een speech of filmpje.",
+    text: "Vraag naar een nummer voor de feestavond, een tip voor het bruidspaar of een herinnering of anekdote die jullie kunnen gebruiken in een speech of filmpje.",
   },
   {
     title: "Voor welke datum?",
@@ -131,7 +131,7 @@ const SETUP_STEPS = [
   "Dieetwensen staan er standaard in. Willen jullie die niet vragen, dan halen jullie de vraag weg.",
   "Sleep een voorbeeldvraag naar de lijst, zoals vervoer, overnachting, een nummer voor de feestavond, een tip voor het bruidspaar of een herinnering.",
   "Of maak zelf een vraag: een kort antwoord, een lang antwoord, een keuze uit jullie eigen opties, of ja of nee.",
-  "Zet een vraag op verplicht als je het antwoord echt nodig hebt, en sleep de vragen in de volgorde die jullie willen.",
+  "Zet een vraag op verplicht als jullie het antwoord echt nodig hebben, en sleep de vragen in de volgorde die jullie willen.",
 ];
 
 const COUPLE_FEATURES = [
@@ -140,7 +140,7 @@ const COUPLE_FEATURES = [
   "Op het dashboard de laatste reacties en het verwachte aantal personen",
   "De gastenlijst filteren, bijvoorbeeld op status, groep, dieetwens of een gekozen antwoord",
   "De lijst met alle gegevens en antwoorden downloaden als CSV-bestand, met de filters die jullie hebben gekozen. Handig voor de locatie of cateraar",
-  "Zelf een status aanpassen, bijvoorbeeld als iemand je belt",
+  "Zelf een status aanpassen, bijvoorbeeld als iemand jullie belt",
 ];
 
 export default function RsvpBruiloftPage() {
@@ -152,7 +152,7 @@ export default function RsvpBruiloftPage() {
         crumb={PAGE.name}
         eyebrow="Reacties van gasten"
         title="RSVP voor jullie bruiloft"
-        intro="RSVP betekent ‘reageer alstublieft’. Op een trouwuitnodiging vraag je daarmee of een gast komt. Met online RSVP antwoorden gasten direct in de uitnodiging en komt het antwoord meteen in jullie gastenlijst."
+        intro="RSVP betekent ‘reageer alstublieft’. Op een trouwuitnodiging vragen jullie daarmee of een gast komt. Met online RSVP antwoorden gasten direct in de uitnodiging en komt het antwoord meteen in jullie gastenlijst."
         primary={{ href: "/account-aanmaken", label: "Zet jullie RSVP klaar" }}
         secondary={{ href: "#teksten", label: "Bekijk RSVP-teksten" }}
         note={`Voorbereiden is gratis. Online reacties ontvangen zit in de volledige versie: eenmalig ${PRICE_LABEL}.`}
@@ -162,7 +162,7 @@ export default function RsvpBruiloftPage() {
       <Toc
         items={[
           { id: "betekenis", label: "Betekenis" },
-          { id: "wat-vraag-je", label: "Wat vraag je" },
+          { id: "wat-vraag-je", label: "Wat vragen jullie" },
           { id: "eigen-vragen", label: "Eigen vragen" },
           { id: "reactiedatum", label: "Reactiedatum" },
           { id: "teksten", label: "Voorbeeldteksten" },
@@ -184,9 +184,9 @@ export default function RsvpBruiloftPage() {
         </p>
       </Section>
 
-      <Section id="wat-vraag-je" title="Wat vraag je bij een RSVP voor een bruiloft?" tone="paper" wide>
+      <Section id="wat-vraag-je" title="Wat vragen jullie bij een RSVP voor een bruiloft?" tone="paper" wide>
         <p className={`max-w-2xl ${TEXT}`}>
-          Vraag alleen wat je echt nodig hebt. Hoe korter het antwoord, hoe sneller gasten reageren.
+          Vraag alleen wat jullie echt nodig hebben. Hoe korter het antwoord, hoe sneller gasten reageren.
         </p>
         <Cards items={ASK} />
       </Section>
@@ -202,7 +202,7 @@ export default function RsvpBruiloftPage() {
         </p>
       </Section>
 
-      <Section id="reactiedatum" title="Welke reactiedatum kies je?" tone="paper">
+      <Section id="reactiedatum" title="Welke reactiedatum kiezen jullie?" tone="paper">
         <p className={TEXT}>
           Een handige richtlijn is drie tot zes weken voor de bruiloft. Controleer eerst wanneer de locatie of cateraar de
           definitieve aantallen wil weten. Zet jullie reactiedatum daar een week of twee voor, zodat er tijd is om gasten
@@ -217,7 +217,7 @@ export default function RsvpBruiloftPage() {
 
       <Section id="teksten" title="RSVP tekst: voorbeelden om over te nemen" wide>
         <p className={`max-w-2xl ${TEXT}`}>
-          Pas de datum en de manier van reageren aan. De laatste tekst is voor gasten van wie je nog niets hoorde.
+          Pas de datum en de manier van reageren aan. De laatste tekst is voor gasten van wie jullie nog niets hoorden.
         </p>
         <ExampleTexts items={TEXTS} />
       </Section>
@@ -242,11 +242,11 @@ export default function RsvpBruiloftPage() {
         <ResponsesMock />
       </Section>
 
-      <Section id="geen-reactie" title="Wat doe je als gasten niet reageren?">
+      <Section id="geen-reactie" title="Wat doen jullie als gasten niet reageren?">
         <p className={TEXT}>
           Er zijn bijna altijd gasten die het vergeten. Filter na de reactiedatum de gastenlijst op ‘Geen reactie’, dan
-          weet je precies wie je moet hebben. Stuur zelf een vriendelijk berichtje, bijvoorbeeld de herinneringstekst
-          hierboven, of bel even. Krijg je het antwoord aan de telefoon, dan zet je de status zelf goed.
+          weten jullie precies wie jullie moeten hebben. Stuur zelf een vriendelijk berichtje, bijvoorbeeld de herinneringstekst
+          hierboven, of bel even. Krijgen jullie het antwoord aan de telefoon, dan zetten jullie de status zelf goed.
         </p>
       </Section>
 
@@ -254,8 +254,8 @@ export default function RsvpBruiloftPage() {
 
       <RelatedPages
         items={[
-          { href: "/digitale-trouwkaart", title: "Digitale trouwkaart maken", text: "Wat erop staat, hoe je hem maakt en hoe je hem verstuurt." },
-          { href: "/save-the-date", title: "Save the date maken", text: "Wanneer je hem stuurt, wat erop staat en voorbeeldteksten." },
+          { href: "/digitale-trouwkaart", title: "Digitale trouwkaart maken", text: "Wat erop staat, hoe jullie hem maken en hoe jullie hem versturen." },
+          { href: "/save-the-date", title: "Save the date maken", text: "Wanneer jullie hem sturen, wat erop staat en voorbeeldteksten." },
           { href: "/prijzen", title: "Prijzen van Proost Mee", text: "Wat gratis is en wat er in de volledige versie zit." },
         ]}
       />

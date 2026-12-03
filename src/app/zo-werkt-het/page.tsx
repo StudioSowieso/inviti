@@ -10,7 +10,7 @@ export const metadata = publicPageMetadata({
   path: "/zo-werkt-het",
   title: "Zo maak je een online bruiloftsuitnodiging | Proost Mee",
   description:
-    "In drie stappen: ontwerp jullie uitnodiging, zet de gastenlijst klaar en verstuur. Daarna volg je alle RSVP's op één plek.",
+    "In drie stappen: ontwerp jullie uitnodiging, zet de gastenlijst klaar en verstuur. Daarna volgen jullie alle RSVP's op één plek.",
 });
 
 export default function ZoWerktHetPage() {
@@ -25,7 +25,7 @@ export default function ZoWerktHetPage() {
               In drie stappen van idee naar RSVP
             </h1>
             <p data-reveal className="mt-6 max-w-sm leading-relaxed text-ink/70">
-              Zo maak je een online bruiloftsuitnodiging: ontwerp, gastenlijst, versturen en RSVP. Geen ingewikkelde tools,
+              Zo maken jullie een online bruiloftsuitnodiging: ontwerp, gastenlijst, versturen en RSVP. Geen ingewikkelde tools,
               jullie doen wat bij jullie past en Proost Mee houdt het overzicht.
             </p>
           </div>
@@ -46,9 +46,9 @@ export default function ZoWerktHetPage() {
 
       <section className="relative bg-sage/60">
         <div className="relative mx-auto max-w-6xl px-6 py-28 lg:px-10 lg:py-40">
-          <Eyebrow>Alles wat je nodig hebt</Eyebrow>
+          <Eyebrow>Alles wat jullie nodig hebben</Eyebrow>
           <h2 data-split className="mt-5 max-w-2xl font-serif text-4xl leading-[1.06] font-medium sm:text-6xl">
-            Eén plek voor je hele bruiloftscommunicatie
+            Eén plek voor jullie hele bruiloftscommunicatie
           </h2>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (

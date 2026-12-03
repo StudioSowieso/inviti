@@ -9,23 +9,23 @@ export const TRIAL_BANNER_HEIGHT = "2.75rem";
 const BENEFITS = [
   {
     title: "Verstuur jullie uitnodiging",
-    text: "De persoonlijke uitnodiging gaat naar al je gasten, met hun eigen naam en hun eigen link.",
+    text: "De persoonlijke uitnodiging gaat naar al jullie gasten, met hun eigen naam en hun eigen link.",
   },
   {
-    title: "Kies hoe je verstuurt",
-    text: "Via WhatsApp, e-mail of een link per groep. Zo bereik je iedereen op de manier die bij hen past.",
+    title: "Kies hoe jullie versturen",
+    text: "Via WhatsApp, e-mail of een link per groep. Zo bereiken jullie iedereen op de manier die bij hen past.",
   },
   {
     title: "RSVP's komen vanzelf binnen",
-    text: "Gasten reageren met één tik. Je ziet direct wie komt, wie nog niet gereageerd heeft en wie niet kan.",
+    text: "Gasten reageren met één tik. Jullie zien direct wie komt, wie nog niet gereageerd heeft en wie niet kan.",
   },
   {
     title: "Alles uit de testomgeving blijft",
-    text: "Je ontwerp, gastenlijst en to-do's blijven precies zoals ze zijn. Je hoeft niets opnieuw te doen.",
+    text: "Jullie ontwerp, gastenlijst en to-do's blijven precies zoals ze zijn. Jullie hoeven niets opnieuw te doen.",
   },
   {
     title: "Eenmalig, geen abonnement",
-    text: "Je betaalt één keer. Er volgen geen vervolgkosten.",
+    text: "Jullie betalen één keer. Er volgen geen vervolgkosten.",
   },
 ];
 
@@ -65,7 +65,7 @@ export function TrialBanner({ price }: { price: string }) {
         className="sticky top-0 z-40 flex h-11 items-center justify-center gap-3 bg-forest px-4 text-paper sm:gap-5"
       >
         <p className="min-w-0 truncate text-[0.8rem] sm:text-sm">
-          <strong className="font-semibold">Je zit in de testomgeving.</strong>{" "}
+          <strong className="font-semibold">Jullie zitten in de testomgeving.</strong>{" "}
           <span className="hidden text-paper/80 md:inline">
             Uitnodigingen versturen is beschikbaar in de volledige versie.
           </span>
@@ -101,7 +101,7 @@ export function TrialBanner({ price }: { price: string }) {
               Klaar om jullie uitnodiging te versturen?
             </h2>
             <p className="mt-3 text-[0.92rem] leading-relaxed text-paper/80">
-              In de testomgeving heb je alles voorbereid. Met de volledige versie gaat het naar jullie gasten.
+              In de testomgeving hebben jullie alles voorbereid. Met de volledige versie gaat het naar jullie gasten.
             </p>
 
             <div className="mt-auto pt-8">
@@ -124,7 +124,7 @@ export function TrialBanner({ price }: { price: string }) {
 
           {/* Rechts: wat je krijgt */}
           <div className="px-7 py-8 sm:px-9 md:py-10 md:pr-14">
-            <p className="text-sm font-semibold">Dit krijg je</p>
+            <p className="text-sm font-semibold">Dit krijgen jullie</p>
             <ul className="mt-4 space-y-4">
               {BENEFITS.map((b) => (
                 <li key={b.title} className="flex gap-3.5">

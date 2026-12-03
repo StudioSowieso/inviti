@@ -64,7 +64,7 @@ export default async function CheckoutPage() {
           <h1 className="font-serif text-3xl leading-tight font-medium">Proost Mee — volledige versie</h1>
           <p className="font-serif text-3xl font-medium">{PRICE_LABEL}</p>
         </div>
-        <p className="mt-2 text-sm text-muted">Eenmalig, geen abonnement. Verstuur de persoonlijke uitnodiging aan al je gasten.</p>
+        <p className="mt-2 text-sm text-muted">Eenmalig, geen abonnement. Verstuur de persoonlijke uitnodiging aan al jullie gasten.</p>
         <div className="mt-6">
           <EmbeddedCheckoutForm publishableKey={pk} clientSecret={clientSecret} />
         </div>
