@@ -3,6 +3,16 @@ import { CookieSettingsButton } from "@/components/analytics/cookie-settings-but
 import { Logo } from "@/components/logo";
 import { COMPANY } from "@/lib/company";
 
+/** Betaalmethoden die in Stripe aanstaan (gecontroleerd 3-12). Logo's: zie public/images/betaalmethoden/BRON.txt. */
+const PAYMENT_METHODS = [
+  { file: "ideal", label: "iDEAL" },
+  { file: "visa", label: "Visa" },
+  { file: "mastercard", label: "Mastercard" },
+  { file: "apple-pay", label: "Apple Pay" },
+  { file: "google-pay", label: "Google Pay" },
+  { file: "bancontact", label: "Bancontact" },
+];
+
 const COLUMNS = [
   {
     title: "Proost Mee",
@@ -68,6 +78,25 @@ export function MarketingFooter({ brand = "wine" }: { brand?: "classic" | "wine"
         ))}
       </div>
       <div className="mx-auto max-w-6xl space-y-2 border-t border-paper/15 px-6 py-6 text-sm lg:px-10">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-3">
+          <p className="text-paper/60">Veilig betalen via Stripe:</p>
+          <ul className="flex flex-wrap items-center gap-1.5">
+            {PAYMENT_METHODS.map((m) => (
+              <li key={m.file}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/images/betaalmethoden/${m.file}.svg`}
+                  alt={m.label}
+                  width={36}
+                  height={24}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-6 w-9"
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
         <p>© {new Date().getFullYear()} Proost Mee. Proost op ja.</p>
         <p className="text-paper/60">
           Proost Mee is een handelsnaam van {COMPANY.legalName} · KvK {COMPANY.kvk} · btw {COMPANY.vat} ·{" "}
