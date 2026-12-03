@@ -18,14 +18,16 @@ export const maxDuration = 30;
 
 export default async function WishlistPage() {
   const [supabase, user, hasPaid] = await Promise.all([createClient(), getUser(), getHasPaid()]);
-  const [{ data: profile }, { data: main }, { data: wishlist, error }, { data: items, error: itemsError }, { themes }] = await Promise.all([
+  const [{ data: profile }, { data: main }, { data: wishlist, error }, { data: items, error: itemsError }, { data: claimed, error: claimedError }, { themes }] = await Promise.all([
     supabase.from("profiles").select("full_name, partner_name").eq("id", user!.id).maybeSingle(),
     supabase.from("invitations").select("theme_slug, config").order("created_at", { ascending: true }).limit(1).maybeSingle(),
     supabase.from("wishlists").select("token, title, intro").maybeSingle(),
     supabase.from("wishlist_items").select("id, name, description, price_cents, url, image_url").order("position").order("created_at"),
+    // Alleen welke cadeaus zijn afgevinkt; door wie is voor niemand opvraagbaar.
+    supabase.rpc("my_wishlist_claimed"),
     getThemes(),
   ]);
-  if (error || itemsError) throw new Error("De wensenlijst kon niet worden geladen.");
+  if (error || itemsError || claimedError) throw new Error("De wensenlijst kon niet worden geladen.");
 
   const name = profile?.full_name ?? user?.user_metadata?.full_name ?? "";
   const header = (
@@ -76,6 +78,7 @@ export default async function WishlistPage() {
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const origin = host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : "";
   const base = pickTheme(themes, main.theme_slug as string);
+  const claimedIds = new Set((claimed ?? []) as string[]);
   const theme = applyPalette(base, validPalette(base, (main.config as { palette?: string } | null)?.palette ?? ""));
 
   return (
@@ -90,7 +93,7 @@ export default async function WishlistPage() {
         mainConfig={main.config}
         theme={theme}
         items={normalizeWishItems(
-          (items ?? []).map((i) => ({ id: i.id, name: i.name, description: i.description, priceCents: i.price_cents, url: i.url, imageUrl: i.image_url })),
+          (items ?? []).map((i) => ({ id: i.id, name: i.name, description: i.description, priceCents: i.price_cents, url: i.url, imageUrl: i.image_url, claimId: claimedIds.has(i.id as string) ? "afgevinkt" : undefined })),
         )}
       />
     </div>

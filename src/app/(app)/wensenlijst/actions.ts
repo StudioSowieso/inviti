@@ -123,6 +123,16 @@ export async function deleteWishItem(id: string): Promise<Result> {
   return { ok: true };
 }
 
+/** Haalt het vinkje van een eigen cadeau weg, zonder te laten zien wie het had gezet. */
+export async function releaseWishItem(id: string): Promise<Result> {
+  const { supabase, user } = await currentUser();
+  if (!user) return { ok: false, error: LOGGED_OUT };
+  const { error } = await supabase.rpc("release_my_wish", { p_item: id });
+  if (error) return fail("releaseWishItem", error, "Vrijgeven is niet gelukt.");
+  revalidate();
+  return { ok: true };
+}
+
 /** Zet een cadeau één plek hoger of lager. */
 export async function moveWishItem(id: string, direction: -1 | 1): Promise<Result> {
   const { supabase, user } = await currentUser();

@@ -1,11 +1,11 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState, useTransition, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { InvitationView } from "./invitation-view";
 import { Ticket } from "./reis";
 import type { InvitationConfig, InvitationTheme, ThemeColors, ThemeStyle } from "@/lib/invitation/types";
-import { formatPrice, type WishItem } from "@/lib/wishlist";
+import { formatPrice, type WishActions, type WishItem } from "@/lib/wishlist";
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const mix = (key: keyof ThemeColors, pct: number) => `color-mix(in srgb, ${col(key)} ${pct}%, transparent)`;
@@ -52,11 +52,159 @@ const SKINS: Record<ThemeStyle, Skin> = {
   terra: { backdrop: "surface", card: {}, name: caps(6.4, 0.04), photo: ARCH, button: "solid" },
 };
 
-function Card({ item, skin, theme }: { item: WishItem; skin: Skin; theme: InvitationTheme }) {
+function buttonStyle(solid: boolean): CSSProperties {
+  return {
+    padding: "3.2cqw 7cqw",
+    fontSize: "3cqw",
+    letterSpacing: "0.18em",
+    borderRadius: "var(--inv-radius)",
+    border: `0.3cqw solid ${solid ? col("buttonBackground") : col("text")}`,
+    background: solid ? col("buttonBackground") : "transparent",
+    color: solid ? col("buttonText") : col("text"),
+  };
+}
+
+type Mine = { claimId: string; code: string };
+const storageKey = (itemId: string) => `proostmee-wens-${itemId}`;
+
+function readMine(itemId: string): Mine | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(storageKey(itemId)) ?? "null") as Mine | null;
+    return typeof v?.claimId === "string" && typeof v?.code === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeMine(itemId: string, value: Mine | null) {
+  try {
+    if (value) window.localStorage.setItem(storageKey(itemId), JSON.stringify(value));
+    else window.localStorage.removeItem(storageKey(itemId));
+  } catch {
+    // Opslag kan uit staan (privémodus); dan kan de gast het vinkje alleen in dit bezoek terugdraaien.
+  }
+}
+
+/** Het vinkje van dit cadeau, gezien vanuit deze gast: vrij, door mij afgevinkt of door iemand anders. */
+function useClaim(item: WishItem) {
+  const [mine, setMine] = useState<Mine | null>(null);
+  useEffect(() => setMine(readMine(item.id)), [item.id]);
+  const isMine = !!item.claimId && mine?.claimId === item.claimId;
+  return {
+    state: !item.claimId ? ("free" as const) : isMine ? ("mine" as const) : ("taken" as const),
+    code: isMine ? mine!.code : "",
+    remember(value: Mine | null) {
+      writeMine(item.id, value);
+      setMine(value);
+    },
+  };
+}
+
+function ClaimControls({ item, claim, solid, actions }: { item: WishItem; claim: ReturnType<typeof useClaim>; solid: boolean; actions?: WishActions }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const text: CSSProperties = { fontSize: "3.5cqw", lineHeight: 1.7, color: col("muted") };
+  const link = "underline underline-offset-4 disabled:opacity-50";
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!actions) return;
+    setError(null);
+    start(async () => {
+      const r = await actions.claim(item.id, email).catch(() => ({ ok: false as const, error: "Dat is niet gelukt. Controleer je verbinding." }));
+      if (!r.ok) return setError(r.error);
+      claim.remember({ claimId: r.claimId, code: r.code });
+      setOpen(false);
+      setEmail("");
+    });
+  }
+
+  function undo() {
+    if (!actions) return;
+    setError(null);
+    start(async () => {
+      const r = await actions.undo(item.id, claim.code).catch(() => ({ ok: false as const, error: "Dat is niet gelukt. Controleer je verbinding." }));
+      if (!r.ok) return setError(r.error);
+      claim.remember(null);
+    });
+  }
+
+  let content: ReactNode;
+  if (claim.state === "taken") {
+    content = (
+      <p className="uppercase" style={{ fontSize: "3cqw", letterSpacing: "0.18em", fontWeight: 600 }}>
+        ✓ Al afgevinkt
+      </p>
+    );
+  } else if (claim.state === "mine") {
+    content = (
+      <div role="status">
+        <p style={{ fontSize: "3.8cqw", fontWeight: 600 }}>✓ Jij hebt dit cadeau afgevinkt</p>
+        <button type="button" onClick={undo} disabled={pending} className={link} style={{ ...text, marginTop: "1.6cqw" }}>
+          {pending ? "Bezig…" : "Toch niet? Vinkje weghalen"}
+        </button>
+      </div>
+    );
+  } else if (open) {
+    content = (
+      <form onSubmit={submit} className="flex flex-col items-center" style={{ gap: "3cqw" }}>
+        <label className="block w-full">
+          <span className="block" style={{ fontSize: "3.7cqw", marginBottom: "2cqw" }}>
+            Jouw e-mailadres
+          </span>
+          <input
+            type="email"
+            required
+            autoFocus
+            autoComplete="email"
+            maxLength={254}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full text-center"
+            // Minimaal 16px, anders zoomt een iPhone in bij het typen.
+            style={{ fontSize: "max(16px, 3.8cqw)", padding: "2.8cqw 3cqw", background: "#fff", color: "#222", border: `0.3cqw solid ${col("line")}`, borderRadius: "min(var(--inv-radius), 3cqw)" }}
+          />
+        </label>
+        <p style={{ ...text, fontSize: "3.2cqw" }}>Het bruidspaar ziet niet wie dit cadeau heeft afgevinkt.</p>
+        <button type="submit" disabled={pending} className="uppercase disabled:opacity-60" style={buttonStyle(true)}>
+          {pending ? "Bezig…" : "Cadeau afvinken"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className={link} style={text}>
+          Annuleren
+        </button>
+      </form>
+    );
+  } else {
+    content = (
+      <button type="button" onClick={() => actions && setOpen(true)} className="uppercase" style={buttonStyle(solid)}>
+        Dit geef ik
+      </button>
+    );
+  }
+
+  return (
+    <div style={{ marginTop: "5cqw" }}>
+      {content}
+      {error && (
+        <p role="alert" style={{ fontSize: "3.5cqw", lineHeight: 1.6, fontWeight: 600, marginTop: "2.4cqw" }}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Card({ item, skin, theme, actions }: { item: WishItem; skin: Skin; theme: InvitationTheme; actions?: WishActions }) {
   const solid = skin.button === "solid";
   const open = theme.style === "groots" || theme.style === "terra";
+  const claim = useClaim(item);
+  // Wat een ander al heeft afgevinkt, vervaagt: zo zie je in één oogopslag wat nog vrij is.
+  const faded: CSSProperties = claim.state === "taken" ? { opacity: 0.45 } : {};
   const body: ReactNode = (
     <>
+      <div style={faded}>
       {item.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -82,26 +230,16 @@ function Card({ item, skin, theme }: { item: WishItem; skin: Skin; theme: Invita
           {item.description}
         </p>
       )}
-      {item.url && (
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="inline-block uppercase"
-          style={{
-            marginTop: "5cqw",
-            padding: "3.2cqw 7cqw",
-            fontSize: "3cqw",
-            letterSpacing: "0.18em",
-            borderRadius: "var(--inv-radius)",
-            border: `0.3cqw solid ${solid ? col("buttonBackground") : col("text")}`,
-            background: solid ? col("buttonBackground") : "transparent",
-            color: solid ? col("buttonText") : col("text"),
-          }}
-        >
-          Bekijk cadeau
-        </a>
+      </div>
+      {item.url && claim.state !== "taken" && (
+        <div style={{ marginTop: "5cqw" }}>
+          <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-block uppercase" style={buttonStyle(solid)}>
+            Bekijk cadeau
+          </a>
+        </div>
       )}
+      {/* Tweede knop in de andere vorm, zodat de twee naast "Bekijk cadeau" uit elkaar te houden zijn. */}
+      <ClaimControls item={item} claim={claim} solid={item.url ? !solid : solid} actions={actions} />
     </>
   );
 
@@ -122,7 +260,7 @@ function Card({ item, skin, theme }: { item: WishItem; skin: Skin; theme: Invita
   );
 }
 
-function WishCards({ items, theme }: { items: WishItem[]; theme: InvitationTheme }) {
+function WishCards({ items, theme, actions }: { items: WishItem[]; theme: InvitationTheme; actions?: WishActions }) {
   const skin = SKINS[theme.style];
   const background = skin.backdrop === "none" ? undefined : col(skin.backdrop);
   return (
@@ -130,7 +268,7 @@ function WishCards({ items, theme }: { items: WishItem[]; theme: InvitationTheme
       {items.length ? (
         <ul className="flex flex-col" style={{ gap: "9cqw", padding: "10cqw 8cqw 14cqw" }}>
           {items.map((i) => (
-            <Card key={i.id} item={i} skin={skin} theme={theme} />
+            <Card key={i.id} item={i} skin={skin} theme={theme} actions={actions} />
           ))}
         </ul>
       ) : (
@@ -145,6 +283,6 @@ function WishCards({ items, theme }: { items: WishItem[]; theme: InvitationTheme
 }
 
 /** De wensenlijst zoals een gast die ziet, in het thema van de trouwuitnodiging. */
-export function WishlistView({ config, theme, items, className }: { config: InvitationConfig; theme: InvitationTheme; items: WishItem[]; className?: string }) {
-  return <InvitationView config={config} theme={theme} extra={<WishCards items={items} theme={theme} />} className={className} />;
+export function WishlistView({ config, theme, items, actions, className }: { config: InvitationConfig; theme: InvitationTheme; items: WishItem[]; actions?: WishActions; className?: string }) {
+  return <InvitationView config={config} theme={theme} extra={<WishCards items={items} theme={theme} actions={actions} />} className={className} />;
 }

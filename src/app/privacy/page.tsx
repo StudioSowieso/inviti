@@ -57,6 +57,12 @@ export default function PrivacyPage() {
             en bewaren we een kopie van de productfoto.
           </li>
           <li>
+            <strong>Cadeau afvinken op een wensenlijst:</strong> het e-mailadres dat je als gast invult. Het bruidspaar
+            krijgt dit niet te zien en ziet alleen dat het cadeau is afgevinkt. We bewaren het tot het vinkje wordt
+            weggehaald of het cadeau, de wensenlijst of het account wordt verwijderd. Je browser onthoudt dat jij het
+            vinkje zette, zodat je het kunt terugdraaien.
+          </li>
+          <li>
             <strong>Je gastenlijst:</strong> namen, e-mailadressen, telefoonnummers, of iemand een +1 meeneemt,
             dieetwensen, groepen en de reactie (RSVP) van je gasten. Dieetwensen kunnen soms iets zeggen over gezondheid
             of geloof. Neem alleen op wat nodig is en wat je gasten zelf aan jou doorgeven.

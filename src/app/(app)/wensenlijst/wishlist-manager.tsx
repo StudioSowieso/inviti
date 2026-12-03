@@ -10,7 +10,7 @@ import { preparePhoto } from "@/lib/prepare-photo";
 import { createClient } from "@/lib/supabase/client";
 import { formatPrice, MAX_DESCRIPTION, MAX_INTRO, MAX_NAME, MAX_TITLE, MAX_WISH_ITEMS, priceInput, type WishItem } from "@/lib/wishlist";
 import { buildWishlistConfig } from "@/lib/wishlist-config";
-import { deleteWishItem, discardWishImage, fetchProduct, moveWishItem, saveWishItem, saveWishlistText } from "./actions";
+import { deleteWishItem, discardWishImage, fetchProduct, moveWishItem, releaseWishItem, saveWishItem, saveWishlistText } from "./actions";
 
 const SMALL = "inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium transition hover:bg-sage/60 disabled:opacity-50";
 const ICON = "grid size-9 shrink-0 place-items-center rounded-full border border-line bg-paper transition hover:bg-sage/60 disabled:opacity-30";
@@ -66,6 +66,11 @@ export function WishlistManager({
             )}
           </div>
 
+          <p className="text-sm text-muted">
+            Gasten kunnen een cadeau afvinken, zodat niemand het dubbel koopt. Jullie zien dat het is afgevinkt, niet door wie.
+            {items.some((i) => i.claimId) && ` Afgevinkt: ${items.filter((i) => i.claimId).length} van ${items.length}.`}
+          </p>
+
           {editing === "new" && <ItemForm userId={userId} onClose={() => setEditing(null)} />}
 
           {error && (
@@ -101,6 +106,24 @@ export function WishlistManager({
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 font-medium break-words">{item.name}</p>
                     {item.priceCents !== null && <p className="text-sm text-forest tabular-nums">{formatPrice(item.priceCents)}</p>}
+                    {item.claimId && (
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sage px-2.5 py-0.5 text-xs font-medium text-forest">
+                          <CheckIcon width={12} height={12} /> Afgevinkt
+                        </span>
+                        <button
+                          type="button"
+                          className="text-xs text-muted underline underline-offset-4 hover:text-ink disabled:opacity-50"
+                          disabled={pending}
+                          onClick={() =>
+                            window.confirm(`"${item.name}" weer vrijgeven? Degene die het afvinkte krijgt daar geen bericht van, dus het kan dan dubbel gekocht worden.`) &&
+                            run(() => releaseWishItem(item.id))
+                          }
+                        >
+                          Weer vrijgeven
+                        </button>
+                      </p>
+                    )}
                     {item.url && (
                       <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-xs text-muted hover:text-ink">
                         <span className="truncate">{new URL(item.url).hostname.replace(/^www\./, "")}</span>
@@ -122,7 +145,7 @@ export function WishlistManager({
                       type="button"
                       className={`${ICON} text-clay`}
                       disabled={pending}
-                      onClick={() => window.confirm(`"${item.name}" van de wensenlijst verwijderen?`) && run(() => deleteWishItem(item.id))}
+                      onClick={() => window.confirm(`"${item.name}" van de wensenlijst verwijderen?${item.claimId ? " Een gast heeft dit cadeau al afgevinkt." : ""}`) && run(() => deleteWishItem(item.id))}
                       aria-label={`${item.name} verwijderen`}
                     >
                       <TrashIcon width={16} height={16} />

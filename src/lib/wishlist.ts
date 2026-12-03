@@ -7,6 +7,14 @@ export const MAX_TITLE = 80;
 export const MAX_INTRO = 600;
 const MAX_PRICE_CENTS = 100_000_000;
 
+export type ClaimResult = { ok: true; claimId: string; code: string } | { ok: false; error: string };
+export type UndoResult = { ok: true } | { ok: false; error: string };
+/** Wat een gast op de gastpagina kan doen. Ontbreekt dit (het voorbeeld in de app), dan doen de knoppen niets. */
+export type WishActions = {
+  claim: (itemId: string, email: string) => Promise<ClaimResult>;
+  undo: (itemId: string, code: string) => Promise<UndoResult>;
+};
+
 export type WishItem = {
   id: string;
   name: string;
@@ -14,6 +22,8 @@ export type WishItem = {
   priceCents: number | null;
   url: string;
   imageUrl: string;
+  /** Kenmerk van het vinkje als een gast dit cadeau heeft afgevinkt. Zegt niets over wie. */
+  claimId?: string;
 };
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
@@ -81,6 +91,7 @@ export function normalizeWishItems(raw: unknown): WishItem[] {
         priceCents: typeof i.priceCents === "number" ? i.priceCents : null,
         url: normalizeProductUrl(i.url),
         imageUrl: typeof i.imageUrl === "string" && i.imageUrl.startsWith("https://") ? i.imageUrl : "",
+        claimId: typeof i.claimId === "string" ? i.claimId : undefined,
       },
     ];
   });
