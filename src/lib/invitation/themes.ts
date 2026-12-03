@@ -24,7 +24,11 @@ const QUERY = `*[_type == "invitationTheme" && active != false] | order(order as
 function sanityConfig() {
   const projectId = process.env.SANITY_PROJECT_ID;
   if (!projectId) return null;
-  const perspective = process.env.SANITY_PERSPECTIVE === "drafts" ? "drafts" : "published";
+  // Concepten alleen buiten productie: op Production altijd gepubliceerde thema's.
+  const perspective =
+    process.env.SANITY_PERSPECTIVE === "drafts" && process.env.VERCEL_ENV !== "production"
+      ? "drafts"
+      : "published";
   return {
     projectId,
     dataset: process.env.SANITY_DATASET || "production",
