@@ -7,6 +7,7 @@ import { defaultConfig } from "@/lib/invitation/defaults";
 import { FALLBACK_THEMES } from "@/lib/invitation/fallback-themes";
 import { DashboardMock, TodoMock, VersturenMock } from "./backoffice-mocks";
 import { GuestMock } from "./guest-mock";
+import { WishlistDemo } from "./wishlist-demo";
 import { applyPalette } from "@/lib/invitation/palettes";
 import { buildExtraConfig } from "@/lib/invitation/extras";
 import type { ExtraKind, ThemeColors } from "@/lib/invitation/types";
@@ -51,7 +52,8 @@ const SCREEN_W = 340;
 export type Interactive = Pick<InvitationViewProps, "replayKey" | "onStageChange"> & { animation: "envelope" | "reveal" };
 
 /** Backoffice-schermen (statische voorbeelden) en anders een echte uitnodiging. */
-function renderScreen(slug: string, config: ReturnType<typeof defaultConfig>, theme: ReturnType<typeof applyPalette>, interactive?: Interactive) {
+function renderScreen(slug: string, config: ReturnType<typeof defaultConfig>, theme: ReturnType<typeof applyPalette>, interactive?: Interactive, wishlist?: boolean) {
+  if (wishlist) return <WishlistDemo theme={theme} />;
   if (slug === "gastenlijst") return <GuestMock />;
   if (slug === "dashboard") return <DashboardMock />;
   if (slug === "versturen") return <VersturenMock />;
@@ -74,10 +76,12 @@ export function PhoneScreen({
   tone,
   kind,
   interactive,
+  wishlist,
 }: {
   slug: string;
   tone?: Tone;
   kind?: ExtraKind;
+  wishlist?: boolean;
   interactive?: Interactive;
 }) {
   const animation = interactive?.animation ?? ("none" as const);
@@ -119,7 +123,7 @@ export function PhoneScreen({
     >
       {size && (
         <div style={{ width: SCREEN_W, height: size.h, transform: `scale(${size.k})`, transformOrigin: "top left" }}>
-          <DemoContext.Provider value>{renderScreen(slug, config, theme, interactive)}</DemoContext.Provider>
+          <DemoContext.Provider value>{renderScreen(slug, config, theme, interactive, wishlist)}</DemoContext.Provider>
         </div>
       )}
     </div>
@@ -133,6 +137,7 @@ export function PhoneFrame({
   tone,
   kind,
   interactive,
+  wishlist,
 }: {
   slugs: string[];
   className?: string;
@@ -140,6 +145,8 @@ export function PhoneFrame({
   /** Toon een Save the Date of After Wedding in plaats van de trouwuitnodiging. */
   kind?: ExtraKind;
   interactive?: Interactive;
+  /** Toon de cadeaus van de wensenlijst in dit thema. */
+  wishlist?: boolean;
 }) {
   return (
     <div
@@ -156,7 +163,7 @@ export function PhoneFrame({
             className={`absolute inset-0 ${interactive ? "" : "pointer-events-none"}`}
             style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
           >
-            <PhoneScreen slug={slug} tone={tone} kind={kind} interactive={interactive} />
+            <PhoneScreen slug={slug} tone={tone} kind={kind} interactive={interactive} wishlist={wishlist} />
           </div>
         ))}
       </div>

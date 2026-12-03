@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, Sparkle } from "@/components/icons";
 import { Eyebrow } from "@/components/landing/bits";
 import { InteractivePhone, type PhoneExample } from "@/components/landing/interactive-phone";
+import { PhoneFrame } from "@/components/landing/phone";
 import { PRICE_LABEL } from "@/lib/stripe";
 
 // De tekstblokken van de homepage, opgebouwd volgens het SEO/GEO-plan: elke kop krijgt meteen een
@@ -164,6 +165,49 @@ export function ExtrasSection() {
   );
 }
 
+const WISHES = [
+  "Cadeaus met naam, beschrijving, prijs, link en afbeelding",
+  "Gegevens ophalen uit een productlink, of zelf invullen",
+  "Een eigen link, in hetzelfde thema als jullie uitnodiging",
+  "Gasten vinken af wat ze geven; jullie zien niet wie",
+];
+
+export function WishlistSection() {
+  return (
+    <section aria-labelledby="wensenlijst" className="mx-auto max-w-6xl px-6 pt-24 lg:px-10 lg:pt-32">
+      <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <Eyebrow>Wensenlijst</Eyebrow>
+          <h2 id="wensenlijst" className={`mt-5 scroll-mt-28 ${H2}`}>
+            Een wensenlijst voor jullie bruiloft
+          </h2>
+          <p className={LEAD}>
+            Zet de cadeaus die jullie graag krijgen op een online wensenlijst en deel die met jullie gasten. Zo koopt niemand
+            iets dubbel en blijft het voor jullie een verrassing wie wat geeft.
+          </p>
+          <ul className="mt-6 space-y-3">
+            {WISHES.map((c) => (
+              <li key={c} className="flex gap-3 text-[0.95rem] leading-relaxed">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-sage text-forest">
+                  <CheckIcon width={11} height={11} />
+                </span>
+                {c}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[0.95rem] leading-relaxed text-ink/75">
+            Samenstellen is gratis. Delen met gasten hoort bij de volledige versie van eenmalig {PRICE_LABEL}.
+          </p>
+          <ButtonLink href="/wensenlijst-bruiloft">Meer over de wensenlijst</ButtonLink>
+        </div>
+        <div role="img" aria-label="Voorbeeld van een wensenlijst op een telefoon, met een braadpan en een afgevinkt cadeau">
+          <PhoneFrame slugs={["creme-taupe"]} tone="olive" wishlist className="mx-auto w-full max-w-[18rem]" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Rekenvoorbeeld papier (prijspeil november 2026). Dit is vergelijkende reclame: controleer minstens elke januari.
 // Drukken: gemiddeld €1 tot €3 per kaart (The Perfect Wedding). Porto: PostNL 20-50 gram, €3,04 vanaf 1 januari 2027.
 const PAPER_COSTS = (
@@ -267,7 +311,7 @@ const PLANS = [
     name: "Gratis uitproberen",
     price: "€0",
     note: "Zonder betaalgegevens",
-    items: ["Uitnodiging ontwerpen met thema en openingsanimatie", "Gastenlijst opbouwen en importeren", "To-do lijst met deadlines"],
+    items: ["Uitnodiging ontwerpen met thema en openingsanimatie", "Gastenlijst opbouwen en importeren", "Wensenlijst samenstellen", "To-do lijst met deadlines"],
   },
   {
     name: "Volledige versie",
@@ -278,6 +322,7 @@ const PLANS = [
       "Persoonlijke uitnodiging naar al jullie gasten sturen",
       "Versturen via WhatsApp, e-mail of een link per groep",
       "Gasten reageren online en jullie zien wie er komt",
+      "Wensenlijst delen, waarop gasten cadeaus afvinken",
     ],
   },
 ];
@@ -344,8 +389,12 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: "In de gastenlijst staat per gast de naam, de contactgegevens, een eventuele +1, de dieetwens, de groep en de antwoorden op jullie eigen vragen. Reacties van gasten komen daar automatisch bij, en jullie kunnen de status ook zelf aanpassen. Jullie filteren de lijst bijvoorbeeld op dieetwens of een gekozen antwoord, en downloaden alle gegevens als CSV-bestand, met de gekozen filters. Het overzicht telt de aantallen op.",
   },
   {
+    q: "Kunnen we ook een cadeaulijst voor de bruiloft delen?",
+    a: "Ja. Na het maken van de trouwuitnodiging kunnen jullie een wensenlijst samenstellen, in hetzelfde thema en met een eigen link. Gasten vinken met hun e-mailadres af welk cadeau ze geven. Jullie zien dat een cadeau is afgevinkt, niet door wie. Delen hoort bij de volledige versie.",
+  },
+  {
     q: "Is Proost Mee gratis?",
-    a: `Uitproberen is gratis: jullie ontwerpen de uitnodiging, bouwen de gastenlijst op en gebruiken de to-do lijst. Versturen kan met de volledige versie. Die kost eenmalig ${PRICE_LABEL}, zonder abonnement.`,
+    a: `Uitproberen is gratis: jullie ontwerpen de uitnodiging, bouwen de gastenlijst op, stellen de wensenlijst samen en gebruiken de to-do lijst. Versturen en delen kan met de volledige versie. Die kost eenmalig ${PRICE_LABEL}, zonder abonnement.`,
   },
   {
     q: "Wat gebeurt er met de gegevens van onze gasten?",

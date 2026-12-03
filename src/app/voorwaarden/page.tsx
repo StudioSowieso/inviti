@@ -63,18 +63,18 @@ export default function TermsPage() {
       <LegalSection title="3. De dienst">
         <p>
           {COMPANY.tradeName} is een webapp waarmee je online bruiloftsuitnodigingen ontwerpt, een gastenlijst bijhoudt,
-          uitnodigingen verstuurt en reacties (RSVP) verzamelt.
+          uitnodigingen verstuurt, reacties (RSVP) verzamelt en een wensenlijst met cadeaus deelt.
         </p>
         <LegalList>
           <li>
-            <strong>Testomgeving (gratis).</strong> Je kunt je uitnodiging ontwerpen, je gastenlijst opbouwen en je
-            to-do&apos;s bijhouden zonder te betalen en zonder betaalgegevens. De testomgeving heeft niet alle functies
-            en is bedoeld om de dienst uit te proberen. Voor het versturen van uitnodigingen en het ontvangen van
-            RSVP&apos;s is de volledige versie nodig.
+            <strong>Testomgeving (gratis).</strong> Je kunt je uitnodiging ontwerpen, je gastenlijst opbouwen, je
+            wensenlijst samenstellen en je to-do&apos;s bijhouden zonder te betalen en zonder betaalgegevens. De testomgeving heeft niet alle functies
+            en is bedoeld om de dienst uit te proberen. Voor het versturen van uitnodigingen, het ontvangen van
+            RSVP&apos;s en het delen van de wensenlijst is de volledige versie nodig.
           </li>
           <li>
-            <strong>Volledige versie.</strong> Na aankoop kun je je uitnodiging aan je gasten versturen en hun reacties
-            verzamelen, zoals beschreven op de pagina{" "}
+            <strong>Volledige versie.</strong> Na aankoop kun je je uitnodiging aan je gasten versturen, hun reacties
+            verzamelen en je wensenlijst delen, zoals beschreven op de pagina{" "}
             <Link href="/prijzen" className="text-forest underline underline-offset-4">
               Prijzen
             </Link>

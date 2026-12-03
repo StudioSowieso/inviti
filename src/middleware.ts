@@ -41,7 +41,8 @@ export async function middleware(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
-  if (!user && PROTECTED.some((p) => path.startsWith(p))) {
+  // Alleen het pad zelf en wat eronder valt: /wensenlijst-bruiloft is een openbare pagina, /wensenlijst niet.
+  if (!user && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
     const url = request.nextUrl.clone();
     url.pathname = "/inloggen";
     url.search = "";

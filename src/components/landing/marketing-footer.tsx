@@ -29,6 +29,7 @@ const COLUMNS = [
       { href: "/digitale-trouwkaart", label: "Digitale trouwkaart" },
       { href: "/save-the-date", label: "Save the date" },
       { href: "/rsvp-bruiloft", label: "RSVP bruiloft" },
+      { href: "/wensenlijst-bruiloft", label: "Wensenlijst bruiloft" },
     ],
   },
   {

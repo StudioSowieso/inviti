@@ -1,4 +1,4 @@
-import { CheckIcon, ListIcon, PenIcon, SendIcon, Sparkle, UsersIcon } from "@/components/icons";
+import { CheckIcon, GiftIcon, ListIcon, PenIcon, SendIcon, Sparkle, UsersIcon } from "@/components/icons";
 
 export const STEPS = [
   {
@@ -18,7 +18,7 @@ export const STEPS = [
   },
 ];
 
-export const FEATURES = [
+export const FEATURES: { icon: typeof GiftIcon; title: string; text: string; link?: { href: string; label: string } }[] = [
   {
     icon: PenIcon,
     title: "Uitnodiging naar jullie smaak",
@@ -48,5 +48,11 @@ export const FEATURES = [
     icon: ListIcon,
     title: "To-do lijst met deadlines",
     text: "Plan alles wat nog moet gebeuren en koppel het aan een persoon. Proost Mee vinkt zelf af wanneer de gastenlijst klaar is of de uitnodigingen zijn verstuurd.",
+  },
+  {
+    icon: GiftIcon,
+    title: "Wensenlijst voor cadeaus",
+    text: "Zet jullie cadeauwensen in dezelfde stijl als de uitnodiging en deel ze met een eigen link. Gasten vinken af wat ze geven, zonder dat jullie zien wie.",
+    link: { href: "/wensenlijst-bruiloft", label: "Meer over de wensenlijst" },
   },
 ];

@@ -20,6 +20,7 @@ Werk altijd op `preview`; merge naar `main` via een pull request om naar product
 - `/dashboard`: RSVP-overzicht, snel starten en to-do's
 - `/gasten`: gastenlijst met filters, CSV-export en RSVP-status per gast
 - `/gasten/nieuw`: gast toevoegen (groepen worden automatisch aangemaakt)
+- `/wensenlijst-bruiloft`: openbare uitlegpagina over de wensenlijst
 - `/wensenlijst`: cadeauwensen beheren (kan na het maken van de trouwuitnodiging); gasten zien de lijst op `/w/[token]` in hetzelfde thema
 - `/uitnodiging`: thema kiezen en de uitnodiging samenstellen (details, blokken, animatie) met live voorbeeld. Thema's staan in Sanity: zie `sanity/README.md`
 

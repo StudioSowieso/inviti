@@ -20,6 +20,10 @@ const BENEFITS = [
     text: "Gasten reageren met één tik. Jullie zien direct wie komt, wie nog niet gereageerd heeft en wie niet kan.",
   },
   {
+    title: "Deel jullie wensenlijst",
+    text: "Met een eigen link. Gasten vinken cadeaus af, zonder dat jullie zien wie.",
+  },
+  {
     title: "Alles uit de testomgeving blijft",
     text: "Jullie ontwerp, gastenlijst en to-do's blijven precies zoals ze zijn. Jullie hoeven niets opnieuw te doen.",
   },
@@ -84,7 +88,7 @@ export function TrialBanner({ price }: { price: string }) {
         aria-labelledby="upgrade-title"
         className="m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-[1.75rem] bg-paper p-0 text-ink shadow-[0_30px_80px_-20px_rgb(0_0_0/0.45)] backdrop:bg-ink/55 backdrop:backdrop-blur-sm"
       >
-        <div className="relative max-h-[92dvh] overflow-y-auto md:grid md:grid-cols-[0.9fr_1.1fr] md:overflow-visible">
+        <div className="relative max-h-[92dvh] overflow-y-auto md:grid md:grid-cols-[0.9fr_1.1fr]">
           <button
             type="button"
             onClick={() => ref.current?.close()}

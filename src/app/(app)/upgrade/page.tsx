@@ -11,6 +11,7 @@ const POINTS = [
   "Verstuur de persoonlijke uitnodiging aan al jullie gasten",
   "Via WhatsApp, e-mail of een link per groep",
   "RSVP's komen automatisch binnen",
+  "Jullie wensenlijst delen met gasten",
   "Eenmalig, geen abonnement",
 ];
 
@@ -24,7 +25,7 @@ export default async function UpgradePage() {
         <h1 className="mt-3 font-serif text-4xl leading-tight font-medium">Klaar om te versturen?</h1>
         <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">
           De testomgeving is gratis en laat jullie ontwerpen, jullie gastenlijst opbouwen en jullie to-do’s bijhouden. Dat zijn niet alle
-          functies: voor het versturen en het ontvangen van RSVP’s hebben jullie de volledige versie nodig.
+          functies: voor het versturen, het ontvangen van RSVP’s en het delen van de wensenlijst hebben jullie de volledige versie nodig.
         </p>
         <ul className="mt-6 space-y-3 text-sm">
           {POINTS.map((t) => (

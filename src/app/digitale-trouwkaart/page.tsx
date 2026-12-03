@@ -258,6 +258,9 @@ export default function DigitaleTrouwkaartPage() {
           <Link href="/prijzen" className={INLINE_LINK}>
             Bekijk wat er bij de prijs zit
           </Link>
+          <Link href="/wensenlijst-bruiloft" className={INLINE_LINK}>
+            Voeg een wensenlijst voor cadeaus toe
+          </Link>
           <Link href="/#vergelijking" className={INLINE_LINK}>
             Vergelijk digitaal met papieren trouwkaarten
           </Link>

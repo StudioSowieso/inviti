@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CtaBand, Eyebrow } from "@/components/landing/bits";
 import { FEATURES, STEPS } from "@/components/landing/content";
 import { MarketingShell } from "@/components/landing/marketing-shell";
@@ -52,12 +53,17 @@ export default function ZoWerktHetPage() {
           </h2>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <article key={f.title} data-card className="card p-7">
+              <article key={f.title} data-card className={`card p-7 ${f.link ? "sm:col-span-2 lg:col-span-3" : ""}`}>
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blush text-clay">
                   <f.icon width={20} height={20} />
                 </span>
                 <h3 className="mt-5 font-serif text-2xl leading-tight font-medium">{f.title}</h3>
-                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/70">{f.text}</p>
+                <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-ink/70">{f.text}</p>
+                {f.link && (
+                  <Link href={f.link.href} className="mt-4 inline-block font-medium text-forest underline underline-offset-4">
+                    {f.link.label}
+                  </Link>
+                )}
               </article>
             ))}
           </div>

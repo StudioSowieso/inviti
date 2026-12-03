@@ -16,6 +16,7 @@ export const metadata = publicPageMetadata({
 const FREE = [
   "Jullie uitnodiging ontwerpen met thema en openingsanimatie",
   "Jullie gastenlijst opbouwen en importeren",
+  "Een wensenlijst met cadeaus samenstellen",
   "Een to-do lijst met deadlines",
 ];
 
@@ -24,6 +25,7 @@ const FULL = [
   "Verstuur de persoonlijke uitnodiging aan al jullie gasten",
   "Via WhatsApp, e-mail of een link per groep",
   "RSVP's komen automatisch binnen",
+  "Jullie wensenlijst delen; gasten vinken cadeaus af",
 ];
 
 const FAQ = [
@@ -33,7 +35,11 @@ const FAQ = [
   },
   {
     q: "Kan ik eerst uitproberen?",
-    a: "Ja, gratis en zonder betaalgegevens. In de testomgeving ontwerpen jullie de uitnodiging, bouwen jullie de gastenlijst op en houden jullie de to-do's bij. Dat zijn niet alle functies: om uitnodigingen te versturen en RSVP's te ontvangen hebben jullie de volledige versie nodig.",
+    a: "Ja, gratis en zonder betaalgegevens. In de testomgeving ontwerpen jullie de uitnodiging, bouwen jullie de gastenlijst op, stellen jullie de wensenlijst samen en houden jullie de to-do's bij. Dat zijn niet alle functies: om uitnodigingen te versturen, RSVP's te ontvangen en de wensenlijst te delen hebben jullie de volledige versie nodig.",
+  },
+  {
+    q: "Zit de wensenlijst bij de prijs?",
+    a: "Ja. Samenstellen kan gratis, nadat jullie de trouwuitnodiging hebben gemaakt. Delen met gasten hoort bij de volledige versie, zonder extra kosten.",
   },
   {
     q: "Hoe betaal ik?",
@@ -55,8 +61,8 @@ export default function PrijzenPage() {
       <JsonLd data={breadcrumb("Prijzen", "/prijzen")} />
       <PageIntro eyebrow="Prijzen" title="Begin gratis, betaal pas als jullie gaan versturen">
         De prijs van Proost Mee is eenmalig {PRICE_LABEL}, zonder abonnement. In de gratis testomgeving ontwerpen jullie de
-        uitnodiging, bouwen jullie de gastenlijst op en houden jullie de to-do&apos;s bij. Dat is niet de volledige versie: versturen en
-        RSVP&apos;s ontvangen horen daar bij. Pas dan betalen jullie.
+        uitnodiging, bouwen jullie de gastenlijst op en houden jullie de to-do&apos;s bij. Dat is niet de volledige versie: versturen,
+        RSVP&apos;s ontvangen en de wensenlijst delen horen daar bij. Pas dan betalen jullie.
       </PageIntro>
 
       <section className="mx-auto max-w-6xl px-6 pb-28 lg:px-10 lg:pb-40">

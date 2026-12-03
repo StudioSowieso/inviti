@@ -19,7 +19,7 @@ import {
  * Nieuwe landingspagina's en gidsen hier toevoegen. Elke pagina in deze lijst moet een knop "Cookie-instellingen"
  * hebben, zodat intrekken altijd kan.
  */
-const MEASURED_PATHS = ["/", "/digitale-trouwkaart", "/rsvp-bruiloft", "/save-the-date", "/zo-werkt-het", "/themas", "/prijzen", "/voorwaarden", "/privacy", "/inloggen", "/account-aanmaken"];
+const MEASURED_PATHS = ["/", "/digitale-trouwkaart", "/rsvp-bruiloft", "/save-the-date", "/wensenlijst-bruiloft", "/zo-werkt-het", "/themas", "/prijzen", "/voorwaarden", "/privacy", "/inloggen", "/account-aanmaken"];
 
 /**
  * De bedankpagina na een betaling laadt Google Tag Manager zelf, alleen met toestemming, om de aankoop te melden
