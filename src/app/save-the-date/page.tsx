@@ -227,7 +227,8 @@ export default function SaveTheDatePage() {
 
       <Section id="digitaal" title="Een digitale save the date in dezelfde stijl als jullie uitnodiging" wide>
         <p className={`max-w-2xl ${TEXT}`}>
-          In Proost Mee hoort de Save the Date bij jullie trouwuitnodiging. Hij krijgt automatisch hetzelfde thema, dezelfde
+          Een save the date kaart hoeft niet van papier te zijn. In Proost Mee hoort de Save the Date bij jullie
+          trouwuitnodiging. Hij krijgt automatisch hetzelfde thema, dezelfde
           kleuren en dezelfde gegevens, zodat alles bij elkaar past. Er is geen openingsanimatie en geen RSVP: gasten zien
           meteen de datum.
         </p>

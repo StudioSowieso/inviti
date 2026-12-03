@@ -25,7 +25,8 @@ export default function ZoWerktHetPage() {
               In drie stappen van idee naar RSVP
             </h1>
             <p data-reveal className="mt-6 max-w-sm leading-relaxed text-ink/70">
-              Geen ingewikkelde tools. Jullie doen wat bij jullie past, Proost Mee houdt het overzicht.
+              Zo maak je een online bruiloftsuitnodiging: ontwerp, gastenlijst, versturen en RSVP. Geen ingewikkelde tools,
+              jullie doen wat bij jullie past en Proost Mee houdt het overzicht.
             </p>
           </div>
           <ol className="relative pl-10 sm:pl-14">

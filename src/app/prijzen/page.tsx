@@ -54,8 +54,9 @@ export default function PrijzenPage() {
     <MarketingShell>
       <JsonLd data={breadcrumb("Prijzen", "/prijzen")} />
       <PageIntro eyebrow="Prijzen" title="Begin gratis, betaal pas als je gaat versturen">
-        In de gratis testomgeving ontwerp je jullie uitnodiging, bouw je de gastenlijst op en houd je je to-do&apos;s bij. Dat is
-        niet de volledige versie: versturen en RSVP&apos;s ontvangen horen daar bij. Pas dan betaal je, eenmalig en zonder abonnement.
+        De prijs van Proost Mee is eenmalig {PRICE_LABEL}, zonder abonnement. In de gratis testomgeving ontwerp je jullie
+        uitnodiging, bouw je de gastenlijst op en houd je je to-do&apos;s bij. Dat is niet de volledige versie: versturen en
+        RSVP&apos;s ontvangen horen daar bij. Pas dan betaal je.
       </PageIntro>
 
       <section className="mx-auto max-w-6xl px-6 pb-28 lg:px-10 lg:pb-40">
