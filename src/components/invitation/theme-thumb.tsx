@@ -550,7 +550,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             </p>
             <Branch size={22} />
           </div>
-          <HeroBranch className="-mx-4 mt-1" style={{ width: "calc(100% + 2rem)", color: c.accent }} />
+          <HeroBranch className="mx-auto mt-1" style={{ width: "auto", height: "8.5rem", color: c.accent }} />
           <p className="-mt-1 text-[1.45rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont) }}>
             Emma &amp; Finn
           </p>
