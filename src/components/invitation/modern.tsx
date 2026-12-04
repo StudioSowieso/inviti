@@ -17,6 +17,8 @@ import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)", fontWeight: 400 } satisfies CSSProperties;
+/** Alle lopende tekst, cijfers en namen: het schreefloze lettertype van het thema. Het schreefletterlettertype is alleen voor de grote datum. */
+const sans = { fontFamily: "var(--inv-body)", fontWeight: 300 } satisfies CSSProperties;
 const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 
 // ---------- Fotovervangers (zwart-wit) ----------
@@ -168,7 +170,7 @@ function Card({
 
 function Script({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <InvHeading className={`text-[2.6rem] leading-[1.05] ${className}`} style={script}>
+    <InvHeading className={`text-[2.6rem] leading-[0.9] ${className}`} style={script}>
       {children}
     </InvHeading>
   );
@@ -220,12 +222,12 @@ function ModernCountdown({ date, time }: { date: string; time: string }) {
       {cells.map(([value, label], i) => (
         <div key={label} className="flex items-start">
           {i > 0 && (
-            <span className="px-[0.1rem] text-[2.2rem] leading-[1.15]" style={{ ...heading, color: col("muted") }}>
+            <span className="px-[0.1rem] text-[2.2rem] leading-[1.15]" style={{ ...sans, color: col("muted") }}>
               :
             </span>
           )}
           <div className="text-center">
-            <p className="text-[2.7rem] leading-none tabular-nums" style={heading}>
+            <p className="text-[2.7rem] leading-none tabular-nums" style={sans}>
               {value}
             </p>
             <p className="mt-2 text-[0.55rem] tracking-[0.04em]" style={{ color: col("muted") }}>
@@ -250,7 +252,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           className="relative mx-3 mt-3 overflow-hidden rounded-[1.4rem] px-6 pt-8 pb-12"
           style={{ background: col("surface") }}
         >
-          <p className="text-right text-[1.05rem] tracking-[0.04em]" style={heading}>
+          <p className="text-right text-[0.95rem] tracking-[0.18em]" style={{ ...sans, fontWeight: 400 }}>
             {names}
           </p>
           <div className="relative mt-3 h-[27.5rem]">
@@ -280,7 +282,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
               ))}
             </div>
           </div>
-          <p className="mt-2 text-[1.7rem] tracking-[0.01em]" style={{ ...heading, color: col("text") }}>
+          <p className="mt-2 text-[1.35rem] tracking-[0.12em]" style={{ ...sans, color: col("text") }}>
             {formatDateDots(config.date)}
           </p>
           {config.city && (
@@ -371,7 +373,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
                 className="grid grid-cols-[4.3rem_1fr] items-baseline gap-x-4 py-4"
                 style={{ borderTop: i === 0 ? undefined : `1px solid ${col("line")}` }}
               >
-                <span className="text-[1.7rem] leading-none tabular-nums" style={heading}>
+                <span className="text-[1.5rem] leading-none tabular-nums" style={{ ...sans, fontWeight: 400 }}>
                   {item.time}
                 </span>
                 <span>
@@ -439,7 +441,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           <p className="text-[2.4rem] leading-[1.2]" style={script}>
             {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
           </p>
-          <p className="mt-3 text-[1.35rem] tracking-[0.06em]" style={heading}>
+          <p className="mt-3 text-[1.1rem] tracking-[0.2em]" style={{ ...sans, fontWeight: 400 }}>
             {names}
           </p>
           {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-70">Vragen? mail naar {block.contactEmail}</p>}
