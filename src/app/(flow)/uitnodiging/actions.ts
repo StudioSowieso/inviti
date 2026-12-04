@@ -9,44 +9,35 @@ import { getThemes } from "@/lib/invitation/themes";
 import { createClient } from "@/lib/supabase/server";
 import { logError } from "@/lib/log-error";
 
-export async function createInvitation(formData: FormData) {
+/** Slaat de allereerste uitnodiging op met wat er in de editor staat en opent daarna het gevraagde onderdeel. */
+export async function createInvitation(themeSlug: string, rawConfig: unknown, tab: string): Promise<{ ok: false; error: string }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/inloggen");
+  if (!user) return { ok: false, error: "Je bent uitgelogd. Log opnieuw in om op te slaan." };
 
-  const slug = String(formData.get("theme") ?? "");
   const { themes } = await getThemes();
-  const chosen = themes.find((t) => t.slug === slug);
-  if (!chosen) redirect("/uitnodiging/trouwuitnodiging");
+  const chosen = themes.find((t) => t.slug === themeSlug);
+  if (!chosen) return { ok: false, error: "Dit thema bestaat niet meer. Kies een ander thema." };
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, partner_name, wedding_date")
-    .eq("id", user.id)
-    .maybeSingle();
+  const config = normalizeConfig(rawConfig);
+  config.palette = validPalette(chosen, config.palette);
 
-  const config = normalizeConfig(
-    {},
-    {
-      partner1: (profile?.full_name as string | null)?.split(" ")[0] ?? undefined,
-      partner2: (profile?.partner_name as string | null)?.split(" ")[0] ?? undefined,
-      date: (profile?.wedding_date as string | null) ?? undefined,
-    },
-  );
-
-  config.palette = validPalette(chosen, String(formData.get("palette") ?? ""));
-
-  // Bestaat er al een uitnodiging, dan blijft die ongewijzigd. De groepen (Dag-/Avond-gasten) volgen bij het openen.
-  const { count } = await supabase.from("invitations").select("id", { count: "exact", head: true });
-  if (!count) {
-    const { error } = await supabase.from("invitations").insert({ owner_id: user.id, theme_slug: slug, config });
-    if (error) console.error("[createInvitation]", error);
+  // Bestaat er al een uitnodiging (bijvoorbeeld gemaakt in een ander tabblad), dan blijft die ongewijzigd.
+  const { count, error: countError } = await supabase.from("invitations").select("id", { count: "exact", head: true });
+  if (count) return { ok: false, error: "Jullie hebben al een uitnodiging. Ververs de pagina om die te openen." };
+  const { error } = countError
+    ? { error: countError }
+    : await supabase.from("invitations").insert({ owner_id: user.id, theme_slug: themeSlug, config });
+  if (error) {
+    console.error("[createInvitation]", error);
+    await logError("createInvitation", error.message, { detail: { code: error.code } });
+    return { ok: false, error: "Opslaan is niet gelukt. Probeer het opnieuw." };
   }
 
   revalidatePath("/uitnodiging", "layout");
-  redirect("/uitnodiging/trouwuitnodiging");
+  redirect(`/uitnodiging/trouwuitnodiging?${new URLSearchParams({ tab })}`);
 }
 
 export type SaveResult = { ok: true; savedAt: string } | { ok: false; error: string };

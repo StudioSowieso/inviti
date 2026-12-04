@@ -40,7 +40,7 @@ import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl } from 
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
-import { saveExtraInvitation, saveInvitation } from "./actions";
+import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions";
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
 import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
 import { preparePhoto } from "@/lib/prepare-photo";
@@ -82,7 +82,7 @@ export function Configurator({
   themes: InvitationTheme[];
   initialThemeSlug: string;
   initialConfig: InvitationConfig;
-  /** Save the Date of After Wedding die nog niet eerder is opgeslagen. */
+  /** Uitnodiging, Save the Date of After Wedding die nog niet eerder is opgeslagen. */
   isNew?: boolean;
 }) {
   const router = useRouter();
@@ -289,7 +289,26 @@ export function Configurator({
     if (other) moveTo(key, blockKey(other));
   }
 
+  /** De allereerste trouwuitnodiging bestaat nog niet in de database. */
+  const isFirst = !kind && !invitationId;
+
+  /** Slaat de eerste uitnodiging op; daarna laadt de editor opnieuw op het gevraagde onderdeel. */
+  async function createFirst(nextTab: Tab) {
+    // Bij succes stuurt de actie door en komt er geen resultaat terug.
+    const res = await createInvitation(themeSlug, config, nextTab);
+    if (res && !res.ok) setStatus({ kind: "error", message: res.error });
+  }
+
+  /** Naar een andere stap. Wie voor het eerst verdergaat, heeft daarmee zijn uitnodiging opgeslagen. */
+  function goToTab(next: Tab) {
+    setMobileView("edit");
+    if (next === tab) return;
+    if (isFirst) startTransition(() => createFirst(next));
+    else setTab(next);
+  }
+
   function save() {
+    if (isFirst) return startTransition(() => createFirst(tab));
     startTransition(async () => {
       const res = kind
         ? await saveExtraInvitation(kind, config.blocks)
@@ -415,10 +434,8 @@ export function Configurator({
                   type="button"
                   role="tab"
                   aria-selected={tab === t.id}
-                  onClick={() => {
-                    setTab(t.id);
-                    setMobileView("edit");
-                  }}
+                  disabled={isFirst && pending}
+                  onClick={() => goToTab(t.id)}
                   className={`flex min-w-fit flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition ${
                     tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
                   }`}
@@ -746,18 +763,18 @@ export function Configurator({
                 <button
                   type="button"
                   disabled={stepNumber === 1}
-                  onClick={() => setTab(TABS[stepNumber - 2].id)}
+                  onClick={() => goToTab(TABS[stepNumber - 2].id)}
                   className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-medium transition hover:bg-cream disabled:opacity-40"
                 >
                   Vorige
                 </button>
                 <button
                   type="button"
-                  disabled={stepNumber === TABS.length}
-                  onClick={() => setTab(TABS[stepNumber].id)}
+                  disabled={stepNumber === TABS.length || (isFirst && pending)}
+                  onClick={() => goToTab(TABS[stepNumber].id)}
                   className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
                 >
-                  Volgende
+                  {isFirst && pending ? "Opslaan…" : "Volgende"}
                 </button>
               </div>
             )}
