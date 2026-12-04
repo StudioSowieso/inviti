@@ -27,7 +27,7 @@ export function InvitationPreview({ variants }: { variants: PreviewVariant[] }) 
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute top-0 left-0 origin-top-left"
+            className="no-scrollbar pointer-events-none absolute top-0 left-0 origin-top-left"
             style={{ width: "21rem", height: "42rem", transform: `scale(${SCALE})` }}
           >
             <InvitationView key={current.id} config={current.config} theme={current.theme} startOpen className="h-full" />

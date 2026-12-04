@@ -803,7 +803,7 @@ export function Configurator({
                 </div>
               </div>
               <div className="bg-sage/40 p-5">
-                <div className="relative mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
+                <div className="no-scrollbar relative mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
                   <InvitationView
                     config={config}
                     theme={theme}
@@ -840,7 +840,7 @@ export function Configurator({
           >
             <XIcon />
           </button>
-          <div className="h-dvh w-full overflow-hidden sm:h-[min(52rem,92dvh)] sm:max-w-[26rem] sm:rounded-[2rem]">
+          <div className="no-scrollbar h-dvh w-full overflow-hidden sm:h-[min(52rem,92dvh)] sm:max-w-[26rem] sm:rounded-[2rem]">
             <InvitationView config={config} theme={theme} className="h-full" />
           </div>
         </div>
