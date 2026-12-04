@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { formatDateDots, formatDateLong, monogram, nameScale } from "@/lib/invitation/format";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
-import { BurgStripes, Cherries, WavyCard } from "./burgundy-art";
+import { BurgStripes, Cherries, WAVY, WavyCard } from "./burgundy-art";
 import { PAPER_NOISE } from "./nature";
 import { OpenButton } from "./open-button";
 import { useAddress } from "./address";
@@ -13,6 +13,7 @@ import { useAddress } from "./address";
  * lakzegel met initialen, een adresetiket met golvende rand en een postzegel met kersen en poststempel.
  * Bij openen breekt het zegel, klapt de klep open (gestreepte voering), komt de kaart omhoog en schuift
  * alles omlaag, waarna de uitnodiging zichtbaar is.
+ * De doorkijk (BurgundyReveal, onderaan) is een golvend venster in streepjesbehang met hangende kersen.
  */
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
@@ -301,6 +302,174 @@ export function BurgEnvelope({ config, opening, onOpen }: Props) {
       </div>
 
       <button type="button" onClick={onOpen} aria-label="Open de uitnodiging" className="absolute inset-0 z-[7] cursor-pointer" tabIndex={opening ? -1 : 0} />
+    </div>
+  );
+}
+
+// ---------- Doorkijk: door het golvende venster, tussen de kersen door ----------
+
+/** Meet het scherm, zodat het venster, de kersen en de zoom op elk formaat kloppen. */
+function useSize() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => el.clientWidth && setSize({ w: el.clientWidth, h: el.clientHeight });
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, size };
+}
+
+/** Kersen die bij het openen uit het venster opspringen: richting (x, y in venstereenheden), maat, draai, vertraging. */
+const POP = [
+  [-52, -46, 15, -50, 0], [48, -58, 12, 40, 40], [-24, -74, 10, 25, 110], [20, -40, 17, -20, 70], [-60, -8, 11, 70, 130],
+  [60, -14, 14, -65, 20], [-40, -30, 9, -15, 190], [36, -80, 9, 55, 150], [2, -64, 13, 10, 220], [-8, -28, 8, -75, 90],
+];
+
+const KEYFRAMES = `
+@keyframes burg-sway { from { transform: rotate(-3.5deg) } to { transform: rotate(3.5deg) } }
+@keyframes burg-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) }
+  12% { opacity: 1 }
+  45% { opacity: 1; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1) }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x) * 1.5), calc(-50% + var(--y) + 55cqh)) rotate(calc(var(--r) * 3)) scale(1) }
+}
+@media (prefers-reduced-motion: reduce) { .burg-sway { animation: none !important } }
+`;
+
+/** Een paar kersen aan een lang steeltje vanaf de bovenrand; ze wiegen zacht en vallen bij het openen. */
+function Hanging({ x, bottom, width, opening, delay, seconds }: { x: number; bottom: number; width: number; opening: boolean; delay: number; seconds: number }) {
+  const height = (width * 90) / 80;
+  const top = bottom - height;
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute top-0 z-[3]"
+      style={{
+        left: x - width * 0.675,
+        width,
+        transform: opening ? `translateY(140cqh) rotate(${delay ? 38 : -34}deg)` : "none",
+        transition: `transform 950ms cubic-bezier(.45,-.25,.8,.5) ${opening ? delay : 0}ms`,
+      }}
+    >
+      <div className="burg-sway" style={{ paddingTop: top, transformOrigin: "67.5% 0", animation: `burg-sway ${seconds}s ease-in-out infinite alternate` }}>
+        <span className="absolute top-0 -translate-x-1/2" style={{ left: "67.5%", width: 5, height: top + height * 0.09, background: col("surface"), borderRadius: 3 }} />
+        <span className="absolute top-0 -translate-x-1/2" style={{ left: "67.5%", width: 2, height: top + height * 0.09, background: col("footerBackground") }} />
+        <Cherries className="relative block" style={{ width, height, filter: "drop-shadow(0 8px 8px rgb(40 5 12 / .3))" }} />
+      </div>
+    </div>
+  );
+}
+
+export function BurgundyReveal({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
+  const { ref, size } = useSize();
+  const id = useId().replace(/:/g, "");
+  const date = formatDateDots(config.date);
+
+  let scene: ReactNode = <BurgStripes className="absolute inset-0" />;
+  if (size) {
+    const { w, h } = size;
+    const W = Math.min(w * 0.82, h * 0.5);
+    const H = Math.min(h * 0.6, W * 1.36);
+    const cx = w / 2;
+    const cy = h * 0.555;
+    const left = cx - W / 2;
+    const top = cy - H / 2;
+    const n = (v: number) => v * (W / 100);
+    // Ver genoeg inzoomen dat het venster ook de hoeken van het scherm voorbij is.
+    const scale = 1.3 * Math.max(w / (0.9 * W), (2 * Math.max(cy, h - cy)) / (0.9 * H));
+    const place = `translate(${left} ${top}) scale(${W / 100} ${H / 100})`;
+    const zoom: CSSProperties = {
+      transformOrigin: `${cx}px ${cy}px`,
+      transform: opening ? `scale(${scale})` : "none",
+      transition: `transform 1400ms cubic-bezier(.68,0,.28,1) ${opening ? 200 : 0}ms`,
+    };
+    const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 260ms ease" };
+    const longest = nameScale(9, to.first, to.second ?? "");
+
+    scene = (
+      <>
+        <svg aria-hidden="true" width={w} height={h} className="pointer-events-none absolute inset-0 overflow-visible">
+          <defs>
+            <pattern id={`bs${id}`} width={(w * 2) / 13} height={h} patternUnits="userSpaceOnUse">
+              <rect width={(w * 2) / 13} height={h} style={{ fill: col("background") }} />
+              <rect width={w / 13 + 0.5} height={h} style={{ fill: col("text") }} />
+            </pattern>
+            <mask id={`bm${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h}>
+              <rect width={w} height={h} fill="white" />
+              <path d={WAVY} transform={place} fill="black" />
+            </mask>
+          </defs>
+          {/* Streepjesbehang met een golvend venster erin; samen komen ze op je af. */}
+          <g style={zoom}>
+            <g mask={`url(#bm${id})`}>
+              <rect width={w} height={h} fill={`url(#bs${id})`} />
+              <path d={WAVY} transform={place} fill="none" stroke="rgb(40 5 12 / .22)" strokeWidth={22} vectorEffect="non-scaling-stroke" />
+            </g>
+            <path d={WAVY} transform={place} style={{ fill: col("surface"), fillOpacity: opening ? 0 : 1, transition: `fill-opacity 550ms ease ${opening ? 220 : 0}ms` }} />
+            <path d={WAVY} transform={place} fill="none" style={{ stroke: col("background") }} strokeWidth={11} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+            <path d={WAVY} transform={place} fill="none" style={{ stroke: col("surface") }} strokeWidth={3} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          </g>
+        </svg>
+
+        <div className="pointer-events-none absolute z-[2] flex flex-col items-center justify-center text-center" style={{ left, top, width: W, height: H, color: col("text"), padding: `${n(14)}px ${n(9)}px ${n(8)}px`, ...fade }}>
+          <p style={{ ...script, fontSize: n(9.5), lineHeight: 1 }}>{to.eyebrow}</p>
+          <p className="uppercase [overflow-wrap:anywhere]" style={{ ...heading, fontSize: n(13 * longest), lineHeight: 1.04, marginTop: n(5) }}>
+            <span className="block">{to.first}</span>
+            {to.second && (
+              <>
+                <span className="block normal-case" style={{ ...script, fontSize: n(11.5), lineHeight: 1.05 }}>
+                  &amp;
+                </span>
+                <span className="block">{to.second}</span>
+              </>
+            )}
+          </p>
+          {date && (
+            <p style={{ ...mono, fontSize: n(3.6), letterSpacing: "0.14em", fontWeight: 700, marginTop: n(5) }}>{date}</p>
+          )}
+          <OpenButton opening={opening} style={{ marginTop: n(8) }} />
+        </div>
+
+        <Hanging x={left + W * 0.07} bottom={top + H * 0.17} width={n(34)} opening={opening} delay={0} seconds={3.1} />
+        <Hanging x={left + W * 0.97} bottom={top + H * 0.04} width={n(26)} opening={opening} delay={110} seconds={2.5} />
+
+        {POP.map(([x, y, s, r, delay], i) => (
+          <div
+            key={i}
+            aria-hidden="true"
+            className="pointer-events-none absolute z-[4]"
+            style={
+              {
+                left: cx,
+                top: cy,
+                width: n(s),
+                opacity: 0,
+                "--x": `${n(x)}px`,
+                "--y": `${n(y)}px`,
+                "--r": `${r}deg`,
+                animation: opening ? `burg-pop 1300ms cubic-bezier(.25,.6,.5,1) ${delay}ms both` : "none",
+              } as CSSProperties
+            }
+          >
+            <Cherries className="block w-full" />
+          </div>
+        ))}
+      </>
+    );
+  }
+
+  return (
+    <div ref={ref} className="absolute inset-0 z-30 overflow-hidden" style={{ containerType: "size", pointerEvents: opening ? "none" : "auto" }}>
+      <style>{KEYFRAMES}</style>
+      <div className="absolute inset-0" style={{ opacity: opening ? 0 : 1, transition: `opacity 280ms ease ${opening ? 1460 : 0}ms` }}>
+        {scene}
+      </div>
+      <button type="button" onClick={onOpen} aria-label="Open de uitnodiging" className="absolute inset-0 z-[6] cursor-pointer" tabIndex={opening ? -1 : 0} />
     </div>
   );
 }

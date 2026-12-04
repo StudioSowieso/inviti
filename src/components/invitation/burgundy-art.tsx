@@ -42,7 +42,7 @@ function wavyPath(amp: number, waves: [number, number]) {
   return `M${pts.join("L")}Z`;
 }
 
-const WAVY = wavyPath(1.6, [2, 3]);
+export const WAVY = wavyPath(1.6, [2, 3]);
 
 /** Kaart met golvende rand: crème vlak met een rand in de kleur van het papier eromheen. */
 export function WavyCard({

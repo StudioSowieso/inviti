@@ -365,6 +365,8 @@ export function Configurator({
         ? "Een instapkaart scheurt open en onthult de uitnodiging."
       : theme.style === "nature"
         ? "Gescheurde pagina's gaan open en onthullen de uitnodiging."
+      : theme.style === "burgundy"
+        ? "De kersen vallen en gasten gaan door het golvende venster de uitnodiging in."
       : theme.style === "terra"
         ? "Gasten gaan onder de grote boog door en zien dan de uitnodiging."
       : theme.style === "sunset"

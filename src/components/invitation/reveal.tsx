@@ -14,6 +14,7 @@ import { SweetReveal } from "./sweet-envelope";
 import { PAPER_NOISE, tearPaths } from "./nature";
 import { ReisReveal } from "./reis-envelope";
 import { TerraReveal } from "./terra-envelope";
+import { BurgundyReveal } from "./burgundy-envelope";
 import { OpenButton } from "./open-button";
 import { AddressEyebrow, joinNames, useAddress } from "./address";
 
@@ -28,6 +29,7 @@ import { AddressEyebrow, joinNames, useAddress } from "./address";
  * - Bourgondisch: het gestreepte papier schuift als gordijnen opzij.
  * - Modern (Strak): wit scherm met een hartje; je zoomt in op het hartje en ziet de uitnodiging.
  * - Terra: een grote boog van banen; je gaat onder de boog door.
+ * - Bordeaux: een golvend venster in streepjesbehang; de kersen vallen en je gaat door het venster.
  * - Overige thema's: deuren in de kleuren van het thema slaan open.
  * De echte uitnodiging staat de hele tijd achter de animatie, dus je ziet hem verschijnen.
  */
@@ -53,6 +55,7 @@ export function RevealOverlay({ theme, ...props }: RevealProps & { theme: Invita
   if (theme.style === "reis") return <ReisReveal {...props} />;
   if (theme.style === "lago") return <GlassReveal {...props} />;
   if (theme.style === "terra") return <TerraReveal {...props} />;
+  if (theme.style === "burgundy") return <BurgundyReveal {...props} />;
   if (theme.style === "cheers") return <HeartsReveal {...props} />;
   if (theme.style === "landgoed") return <LandgoedReveal {...props} />;
   return <DoorsReveal {...props} />;
