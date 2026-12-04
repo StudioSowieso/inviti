@@ -478,7 +478,7 @@ const THEMES: ThemeInput[] = [
   },
   {
     slug: "cheers",
-    title: "Cheers",
+    title: "Lang leve",
     description:
       "Kleurrijk en speels: crèmepapier met stiftletters in felroze, een zwart-wit foto met een oranje golvend kader waar de namen overheen vallen en een datum in slab-kapitalen.",
     colors: {
