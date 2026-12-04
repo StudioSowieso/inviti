@@ -441,7 +441,7 @@ const HEART_CENTERED = "M0.00 10.29L-1.59 8.83C-7.26 3.70 -11.00 0.31 -11.00 -3.
 
 function HeartReveal({ config, opening, onOpen }: RevealProps) {
   const to = useAddress(config);
-  // Het witte scherm heeft een hartvormig gat; het gat en het gekleurde hartje zoomen exact gelijk,
+  // Het scherm in de achtergrondkleur van het thema heeft een hartvormig gat; het gat en het gekleurde hartje zoomen exact gelijk,
   // zodat je in het hartje inzoomt en de uitnodiging erachter te voorschijn komt.
   const zoom: CSSProperties = {
     transform: opening ? "scale(26)" : "scale(1)",
@@ -453,8 +453,8 @@ function HeartReveal({ config, opening, onOpen }: RevealProps) {
       <svg aria-hidden="true" viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
         <g transform="translate(50 74)">
           <g style={zoom}>
-            {/* Wit vlak met een hartvormig gat (evenodd) */}
-            <path d={`M-400 -400H400V400H-400Z ${HEART_CENTERED}`} fill="#fff" fillRule="evenodd" />
+            {/* Vlak met een hartvormig gat (evenodd) */}
+            <path d={`M-400 -400H400V400H-400Z ${HEART_CENTERED}`} fill="var(--inv-background)" fillRule="evenodd" />
           </g>
           <g style={{ ...zoom, opacity: opening ? 0 : 1, transitionProperty: "transform, opacity", transitionDuration: "1500ms, 450ms", transitionTimingFunction: "cubic-bezier(.7,0,.3,1), ease" }}>
             <path d={HEART} fill="var(--inv-accent)" transform={heart} />
@@ -463,7 +463,7 @@ function HeartReveal({ config, opening, onOpen }: RevealProps) {
       </svg>
       <div
         className="pointer-events-none absolute inset-x-0 z-[4] px-8 text-center"
-        style={{ bottom: "calc(54% + 4.5rem)", color: "#1f1d1b", opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
+        style={{ bottom: "calc(54% + 4.5rem)", color: "var(--inv-text)", opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
       >
         <AddressEyebrow>{to.eyebrow}</AddressEyebrow>
         <p className="mt-2 text-[1.6rem] leading-tight text-balance uppercase [overflow-wrap:anywhere]" style={heading}>
