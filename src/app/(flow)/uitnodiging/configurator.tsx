@@ -44,6 +44,7 @@ import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
 import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
 import { preparePhoto } from "@/lib/prepare-photo";
+import { PhoneFrame } from "./phone-frame";
 import { RsvpEditor } from "./rsvp-editor";
 import { VariantSwitcher, type VariantItem } from "./variant-switcher";
 import { Logo } from "@/components/logo";
@@ -596,22 +597,6 @@ export function Configurator({
                       );
                     })}
                   </div>
-                  <div className="mt-5 rounded-2xl bg-cream px-5 py-4 text-sm leading-relaxed">
-                    <p className="font-medium">Welke namen zien je gasten bij de animatie?</p>
-                    <ul className="mt-2 space-y-1.5 text-muted">
-                      <li>
-                        <strong className="font-medium text-ink">Persoonlijke uitnodiging:</strong> gasten zien hun eigen naam bij de animatie, met die van hun introducé als die bekend is.
-                      </li>
-                      <li>
-                        <strong className="font-medium text-ink">Groepsuitnodiging:</strong> gasten zien “Wij gaan trouwen” en jullie namen.
-                      </li>
-                    </ul>
-                    <p className="mt-2 text-muted">
-                      {config.animation === "none"
-                        ? "Bij Direct openen is er geen animatie, dus ook geen beginscherm met namen."
-                        : "Vul bij het voorbeeld twee gastnamen in om de persoonlijke variant te bekijken."}
-                    </p>
-                  </div>
                   <button
                     type="button"
                     disabled={config.animation === "none"}
@@ -620,6 +605,27 @@ export function Configurator({
                   >
                     <RefreshIcon width={16} height={16} /> Animatie afspelen in voorbeeld
                   </button>
+
+                  <section className="mt-8 border-t border-line pt-7" aria-labelledby="namen-bij-animatie">
+                    <h3 id="namen-bij-animatie" className="font-serif text-2xl leading-snug font-medium">
+                      Welke namen zien je gasten bij de animatie?
+                    </h3>
+                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-2xl bg-cream px-4 py-3.5">
+                        <dt className="text-sm font-semibold">Persoonlijke uitnodiging</dt>
+                        <dd className="mt-1 text-sm leading-relaxed text-muted">Gasten zien hun eigen naam bij de animatie, met die van hun introducé als die bekend is.</dd>
+                      </div>
+                      <div className="rounded-2xl bg-cream px-4 py-3.5">
+                        <dt className="text-sm font-semibold">Groepsuitnodiging</dt>
+                        <dd className="mt-1 text-sm leading-relaxed text-muted">Gasten zien “Wij gaan trouwen” en jullie namen.</dd>
+                      </div>
+                    </dl>
+                    <p className="mt-3 text-sm text-muted">
+                      {config.animation === "none"
+                        ? "Bij Direct openen is er geen animatie, dus ook geen beginscherm met namen."
+                        : "Vul bij het voorbeeld twee gastnamen in om de persoonlijke variant te bekijken."}
+                    </p>
+                  </section>
                 </div>
               )}
 
@@ -874,29 +880,27 @@ export function Configurator({
                     </label>
                   </div>
                   <p className="mt-2 text-xs text-muted" role="status">
-                    {exampleGuest ? "Je ziet nu de persoonlijke uitnodiging." : "Leeg: je ziet de groepsuitnodiging."} Deze namen worden niet opgeslagen.
+                    {exampleGuest ? "Persoonlijke uitnodiging." : "Leeg: groepsuitnodiging."} Namen worden niet opgeslagen.
                   </p>
                 </fieldset>
               )}
-              <div className="bg-sage/40 p-5">
-                <div className={`no-scrollbar relative mx-auto ${showExample ? "h-[min(42rem,calc(100dvh-21rem))]" : "h-[min(42rem,calc(100dvh-14rem))]"} min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]`}>
-                  <InvitationView
-                    config={config}
-                    theme={theme}
-                    guest={exampleGuest}
-                    startOpen
-                    replayKey={replayKey}
-                    playKey={playKey}
-                    onStageChange={setViewStage}
-                    focusBlock={tab === "blokken" ? openBlock : null}
-                    showEmptyImages
-                    className="h-full"
-                  />
-                  {tab === "rsvp" && !kind && (
-                    <RsvpSheet preview token="" theme={theme} questions={config.rsvpQuestions ?? []} onClose={noop} />
-                  )}
-                </div>
-              </div>
+              <PhoneFrame>
+                <InvitationView
+                  config={config}
+                  theme={theme}
+                  guest={exampleGuest}
+                  startOpen
+                  replayKey={replayKey}
+                  playKey={playKey}
+                  onStageChange={setViewStage}
+                  focusBlock={tab === "blokken" ? openBlock : null}
+                  showEmptyImages
+                  className="h-full"
+                />
+                {tab === "rsvp" && !kind && (
+                  <RsvpSheet preview token="" theme={theme} questions={config.rsvpQuestions ?? []} onClose={noop} />
+                )}
+              </PhoneFrame>
             </div>
           </aside>
         </div>
