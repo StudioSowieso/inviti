@@ -197,7 +197,7 @@ function LeafReveal({ config, opening, onOpen }: RevealProps) {
           <p className="text-[0.55rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
             {to.eyebrow}
           </p>
-          <p className="mt-3 text-[2.5rem] leading-[1.15]" style={script}>
+          <p className="mt-3 text-[2.5rem] leading-[1.15] font-medium" style={heading}>
             {to.first}
           </p>
           {to.second && (
@@ -205,7 +205,7 @@ function LeafReveal({ config, opening, onOpen }: RevealProps) {
               <p className="text-[1.2rem] italic" style={{ ...heading, color: col("accent") }}>
                 &amp;
               </p>
-              <p className="text-[2.5rem] leading-[1.15]" style={script}>
+              <p className="text-[2.5rem] leading-[1.15] font-medium" style={heading}>
                 {to.second}
               </p>
             </>

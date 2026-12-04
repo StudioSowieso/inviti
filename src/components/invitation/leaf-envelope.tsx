@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BranchArt, makeBranch } from "./leaf";
 import { OpenButton } from "./open-button";
@@ -8,14 +8,13 @@ import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Envelop voor het thema "leaf": de vouwen van de envelop zijn olijftakken. Vier takken lopen vanaf de
- * hoeken naar het midden en vormen samen de klep en de voorkant; in het midden zit een krans met de
- * initialen als zegel. Tik: de krans verdwijnt, de klep klapt open (met zijn takken) en de envelop
+ * hoeken naar het midden en vormen samen de klep en de voorkant; in het midden zit een rond zegel met de
+ * initialen. Tik: het zegel verdwijnt, de klep klapt open (met zijn takken) en de envelop
  * schuift omlaag.
  */
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 
 const FLAP = 52; // hoogte van de klep in % van het scherm
 const EASE = "cubic-bezier(.6,0,.2,1)";
@@ -25,7 +24,6 @@ const EDGE_A = makeBranch(41, { len: 300, bow: 5, leaves: 20, leafLen: 27, olive
 const EDGE_B = makeBranch(58, { len: 300, bow: 4, leaves: 20, leafLen: 27, olives: 2 });
 const EDGE_C = makeBranch(73, { len: 300, bow: 5, leaves: 20, leafLen: 27, olives: 3 });
 const EDGE_D = makeBranch(86, { len: 300, bow: 4, leaves: 20, leafLen: 27, olives: 2 });
-const WREATH = makeBranch(12, { len: 120, bow: 40, leaves: 11, leafLen: 17 });
 
 type Corner = { x: "l" | "r"; y: "t" | "b"; data: typeof EDGE_A };
 
@@ -71,7 +69,7 @@ export function LeafEnvelope({ config, opening, onOpen }: Props) {
   const to = useAddress(config);
   const base = col("envelope");
   const hair = "color-mix(in srgb, var(--inv-accent) 35%, transparent)";
-  const initials = `${config.partner1.trim()[0] ?? ""}${config.partner2.trim()[0] ?? ""}`.toUpperCase();
+  const initials = [config.partner1, config.partner2].map((n) => n.trim().charAt(0).toUpperCase()).filter(Boolean);
 
   return (
     <div
@@ -130,7 +128,7 @@ export function LeafEnvelope({ config, opening, onOpen }: Props) {
             <AddressEyebrow className="mb-1 !text-[0.52rem]" style={{ color: col("muted") }}>
               {to.eyebrow}
             </AddressEyebrow>
-            <p className="text-[1.9rem] leading-tight" style={{ ...script, color: col("text") }}>
+            <p className="text-[1.9rem] leading-tight font-medium" style={{ ...heading, color: col("text") }}>
               {joinNames(to)}
             </p>
             <div className="mt-4">
@@ -186,41 +184,35 @@ export function LeafEnvelope({ config, opening, onOpen }: Props) {
         </div>
       </div>
 
-      {/* Zegel: krans van twee takken om de initialen */}
+      {/* Zegel met de initialen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 z-[4]"
+        className="pointer-events-none absolute left-1/2 z-[4] flex items-center justify-center gap-1 rounded-full text-[1.3rem] font-medium whitespace-nowrap"
         style={{
+          ...heading,
           top: `${FLAP - 2}%`,
-          width: "9.6rem",
-          height: "9.6rem",
-          marginLeft: "-4.8rem",
-          marginTop: "-4.8rem",
+          width: "5.8rem",
+          height: "5.8rem",
+          marginLeft: "-2.9rem",
+          marginTop: "-2.9rem",
           opacity: opening ? 0 : 1,
           transform: opening ? "scale(1.5)" : "none",
           transition: "opacity 420ms ease, transform 520ms ease",
-          color: col("buttonBackground"),
+          background: col("surface"),
+          color: col("text"),
+          boxShadow: `0 0 0 1px ${hair}, 0 8px 18px rgb(0 0 0 / .18)`,
         }}
       >
-        <div
-          className="absolute inset-[1.9rem] flex items-center justify-center rounded-full text-[1.3rem]"
-          style={{
-            ...heading,
-            background: col("surface"),
-            color: col("text"),
-            boxShadow: `0 0 0 1px ${hair}, 0 8px 18px rgb(0 0 0 / .18)`,
-          }}
-        >
-          {initials}
-        </div>
-        <svg viewBox="-20 -52 160 104" className="absolute inset-0 h-full w-full" style={{ overflow: "visible" }}>
-          <g transform="translate(8 30) rotate(-70) scale(.95)">
-            <BranchArt data={WREATH} stemWidth={2} leafWidth={1.1} leafFill={30} oliveSize={7} />
-          </g>
-          <g transform="translate(112 30) scale(-1 1) rotate(-70) scale(.95)">
-            <BranchArt data={WREATH} stemWidth={2} leafWidth={1.1} leafFill={30} oliveSize={7} />
-          </g>
-        </svg>
+        {initials.map((letter, i) => (
+          <Fragment key={i}>
+            {i > 0 && (
+              <span className="text-[1.05rem] italic" style={{ color: col("accent") }}>
+                &amp;
+              </span>
+            )}
+            <span>{letter}</span>
+          </Fragment>
+        ))}
       </div>
 
       <button

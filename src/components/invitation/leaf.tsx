@@ -16,7 +16,6 @@ import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 
 // ---------- Getekende olijftakken ----------
 
@@ -323,13 +322,13 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
           <HeroBranch className="-mx-6 mt-2" style={{ width: "calc(100% + 3rem)" }} />
           <div className="-mt-2">
             <div className="flex flex-wrap items-baseline justify-center gap-x-2.5">
-              <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
+              <span className="font-medium leading-[1.15]" style={{ ...heading, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                 {config.partner1}
               </span>
               <span className="text-[1.35rem] italic" style={{ ...heading, color: col("accent") }}>
                 &amp;
               </span>
-              <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
+              <span className="font-medium leading-[1.15]" style={{ ...heading, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                 {config.partner2}
               </span>
             </div>
@@ -511,7 +510,7 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
           style={{ background: col("footerBackground"), color: col("footerText") }}
         >
           <BranchPair size={190} />
-          <p className="mt-4 text-[2.2rem] leading-[1.2] text-balance" style={script}>
+          <p className="mt-4 text-[2.2rem] leading-[1.2] font-medium text-balance" style={heading}>
             {block.closing ? `${block.closing} ` : ""}
             {config.partner1}{" "}
             <span className="whitespace-nowrap">&amp; {config.partner2}</span>

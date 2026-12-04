@@ -553,7 +553,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <div className="-mx-4 mt-1 overflow-hidden" style={{ aspectRatio: "100 / 56" }}>
             <HeroBranch fit="xMidYMid slice" className="!h-full" style={{ width: "100%", height: "100%", color: c.accent }} />
           </div>
-          <p className="-mt-1 text-[1.45rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont) }}>
+          <p className="-mt-1 text-[1.45rem] leading-none font-medium" style={{ fontFamily: fontStack(theme.headingFont) }}>
             Emma &amp; Finn
           </p>
           <BranchPair size={70} className="mt-1" />
