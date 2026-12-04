@@ -18,8 +18,3 @@ export const CONTACT_EMAIL = "contact@proostmee.nl";
 /** Datum waarop de voorwaarden (LEGAL_UPDATED) en de privacyverklaring (PRIVACY_UPDATED) voor het laatst zijn aangepast. */
 export const LEGAL_UPDATED = "3 december 2026";
 export const PRIVACY_UPDATED = "3 december 2026";
-  email: "hallo@studio-sowieso.nl",
-} as const;
-
-/** Datum waarop de privacyverklaring voor het laatst is aangepast. */
-export const PRIVACY_UPDATED = "29 november 2026";
