@@ -6,9 +6,7 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ClockIcon,
-  CopyIcon,
   ExpandIcon,
-  ExternalIcon,
   GripIcon,
   HomeIcon,
   ImageIcon,
@@ -855,25 +853,23 @@ export function Configurator({
           </div>
 
           {/* ---------- Live voorbeeld ---------- */}
-          <aside className={`lg:self-stretch ${mobileView === "edit" ? "hidden lg:block" : ""}`}>
+          <aside className={`min-w-0 lg:self-stretch ${mobileView === "edit" ? "hidden lg:block" : ""}`}>
             <div className="card overflow-hidden lg:sticky lg:top-[calc(5.25rem_+_var(--banner-h,0px))]">
-              <div className="flex items-center justify-between border-b border-line px-5 py-3">
-                <p className="eyebrow text-clay">Live voorbeeld{activeVariant ? ` · ${activeVariant.name}` : ""}</p>
-                <div className="flex items-center gap-0.5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line py-3 pr-3 pl-5">
+                <p className="eyebrow line-clamp-2 min-w-[8.75rem] flex-1 !tracking-[0.14em] text-clay">Live voorbeeld{activeVariant ? ` · ${activeVariant.name}` : ""}</p>
+                <div className="ml-auto flex shrink-0 items-center gap-0.5">
                   {!kind && (
                     <ToolButton label="Animatie opnieuw afspelen" disabled={config.animation === "none"} onClick={replay}>
                       <RefreshIcon width={17} height={17} />
                     </ToolButton>
                   )}
-                  <ToolButton label="Volledig voorbeeld" onClick={() => setFullPreview(true)}>
-                    <ExpandIcon width={17} height={17} />
-                  </ToolButton>
-                  <ToolButton label="Link kopiëren (beschikbaar na publiceren)" disabled onClick={() => {}}>
-                    <CopyIcon width={17} height={17} />
-                  </ToolButton>
-                  <ToolButton label="Openen in nieuw tabblad (beschikbaar na publiceren)" disabled onClick={() => {}}>
-                    <ExternalIcon width={17} height={17} />
-                  </ToolButton>
+                  <button
+                    type="button"
+                    onClick={() => setFullPreview(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-muted transition hover:bg-cream hover:text-ink"
+                  >
+                    <ExpandIcon width={17} height={17} /> Volledig voorbeeld
+                  </button>
                 </div>
               </div>
               {showExample && (
