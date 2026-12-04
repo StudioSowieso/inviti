@@ -21,6 +21,7 @@ import { normalizeConfig } from "@/lib/invitation/defaults";
 import { applyPalette } from "@/lib/invitation/palettes";
 import { getThemes, pickTheme } from "@/lib/invitation/themes";
 import { InvitationPreview, type PreviewVariant } from "./invitation-preview";
+import { DashCard } from "./dash-card";
 import { TodoItem } from "./todo-item";
 
 export const metadata: Metadata = { title: "Dashboard — Proost Mee" };
@@ -127,6 +128,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8 2xl:gap-12">
             {/* RSVP-overzicht */}
             <section className="relative order-1 overflow-hidden rounded-[1.5rem] bg-sage p-5 text-ink shadow-[0_18px_40px_-26px_rgb(90_65_54/0.45)] sm:p-6 xl:p-8">
+              <h2 className="relative mb-5 font-serif text-2xl font-medium sm:mb-6">RSVP-overzicht</h2>
               <div className="relative grid gap-5 sm:grid-cols-[minmax(0,17rem)_1fr] sm:gap-8">
                 {/* Ringen zoals in het ontwerp: brede bogen die links en rechts buiten beeld lopen.
                     Bovenste ring Ja, middelste Nog niet, onderste Nee; elk toont zijn aandeel van alle gasten. */}
@@ -175,10 +177,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </div>
 
                 <div className="flex flex-col justify-center">
-                <h2 className="eyebrow text-ink/80">RSVP-overzicht</h2>
-                <p className="mt-1 mb-5 text-sm text-ink/75 sm:mb-6">
-                  Totaal uitgenodigde gasten: <span className="font-semibold text-ink">{total}</span>
-                </p>
                 <ul className="grid grid-cols-3 gap-3 sm:mt-0 sm:grid-cols-1 sm:gap-5">
                   {stats.map(({ label, value, hint, icon: Icon, tone }) => (
                     <li key={label} className="sm:flex sm:items-center sm:gap-4">
@@ -200,13 +198,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </section>
 
             {/* Snel starten */}
-            <section className="order-3">
-              <h2 className="font-serif text-2xl font-medium">Snel starten</h2>
-              <ul className="mt-4 grid gap-3">
+            <DashCard title="Snel starten" id="snel-starten" className="order-3">
+              <ul className="divide-y divide-line">
                 {quick.map(({ title, text, icon: Icon, href, lockedLabel }) => {
                   const inner = (
                     <>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cream text-forest">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sage/60 text-forest">
                         <Icon />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -227,12 +224,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {href ? (
                         <Link
                           href={href}
-                          className="card flex items-center gap-4 p-4 transition hover:border-clay/40 hover:shadow-[0_8px_30px_-16px_rgb(31_36_32/0.3)]"
+                          className="flex items-center gap-4 px-5 py-4 transition hover:bg-sage/30 sm:px-6"
                         >
                           {inner}
                         </Link>
                       ) : (
-                        <UpgradeTrigger className="card flex w-full cursor-pointer items-center gap-4 p-4 text-left transition hover:border-clay/40">
+                        <UpgradeTrigger className="flex w-full cursor-pointer items-center gap-4 px-5 py-4 text-left transition hover:bg-sage/30 sm:px-6">
                           {inner}
                         </UpgradeTrigger>
                       )}
@@ -240,37 +237,41 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   );
                 })}
               </ul>
-            </section>
+            </DashCard>
 
             {/* Voorbeeld van de uitnodiging */}
             {previews.length > 0 && (
-              <section className="card order-5 p-5 sm:p-6">
+              <DashCard title="Jullie uitnodiging" id="jullie-uitnodiging" className="order-5" bodyClassName="p-5 sm:p-6">
                 <InvitationPreview variants={previews} />
-              </section>
+              </DashCard>
             )}
         </div>
 
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8 2xl:gap-12">
             {/* Reacties die gasten zelf via hun uitnodiging hebben gestuurd */}
-            <section aria-labelledby="reacties" className="card order-2 p-5 sm:p-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 id="reacties" className="font-serif text-2xl font-medium">Laatste reacties</h2>
+            <DashCard
+              title="Laatste reacties"
+              id="reacties"
+              className="order-2"
+              bodyClassName="px-5 pt-4 pb-2 sm:px-6"
+              aside={
                 <Link href="/gasten" className="text-sm font-medium text-forest underline-offset-4 hover:underline">
                   Gastenlijst
                 </Link>
-              </div>
+              }
+            >
               {yes > 0 && (
-                <p className="mt-1 text-sm text-muted">
+                <p className="text-sm text-muted">
                   Verwacht: {yes + extra} {yes + extra === 1 ? "persoon" : "personen"}
                   {extra > 0 ? ` (waarvan ${extra} introducée${extra === 1 ? "" : "s"})` : ""}
                 </p>
               )}
               {replies.length === 0 ? (
-                <p className="mt-4 text-sm leading-relaxed text-muted">
+                <p className="pb-3 text-sm leading-relaxed text-muted">
                   Nog geen reacties. Zodra een gast via de uitnodiging reageert, zien jullie het hier.
                 </p>
               ) : (
-                <ul className="mt-3 divide-y divide-line">
+                <ul className="divide-y divide-line">
                   {replies.map((g) => {
                     const coming = g.rsvp_response === "attending";
                     return (
@@ -293,9 +294,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   })}
                 </ul>
               )}
-            </section>
+            </DashCard>
 
-          {/* To Do: een echt lijstje, bewust anders dan de kaarten bij Snel starten */}
+          {/* To Do: een echt lijstje, zelfde opzet als de andere blokken */}
           <section className="order-4 overflow-hidden rounded-[1.5rem] border border-line bg-paper shadow-[0_10px_40px_-24px_rgb(31_36_32/0.35)]">
             <div className="border-b border-line bg-cream/70 px-5 pt-5 pb-4">
               <div className="flex items-center justify-between gap-3">
