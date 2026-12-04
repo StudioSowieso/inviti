@@ -629,22 +629,38 @@ export function Configurator({
                         return (
                           <li
                             key={key}
-                            draggable={!fixed && !open}
-                            onDragStart={() => !fixed && setDragging(key)}
                             onDragOver={(e) => {
                               if (dragging && !fixed) e.preventDefault();
                             }}
                             onDrop={(e) => {
+                              // Alleen bij het verslepen van een blok; tekst slepen binnen de velden blijft gewoon werken.
+                              if (!dragging) return;
                               e.preventDefault();
-                              if (dragging) moveTo(dragging, key);
+                              moveTo(dragging, key);
                               setDragging(null);
                             }}
-                            onDragEnd={() => setDragging(null)}
                             className={`overflow-hidden rounded-2xl border bg-paper transition ${
                               dragging === key ? "border-clay opacity-50" : "border-line"
                             }`}
                           >
-                            <div className="flex items-center gap-2 p-2.5 pr-3 sm:gap-3">
+                            {/* Alleen de kop is sleepbaar, zodat je in een geopend blok gewoon tekst kunt selecteren. */}
+                            <div
+                              draggable={!fixed}
+                              onDragStart={(e) => {
+                                if (fixed) return;
+                                e.dataTransfer.setData("text/plain", key);
+                                e.dataTransfer.effectAllowed = "move";
+                                const card = e.currentTarget.parentElement;
+                                if (card) {
+                                  const r = card.getBoundingClientRect();
+                                  // Het hele blok beweegt mee; bij een geopend blok alleen de kop, dat blijft overzichtelijk.
+                                  e.dataTransfer.setDragImage(open ? e.currentTarget : card, e.clientX - r.left, e.clientY - r.top);
+                                }
+                                setDragging(key);
+                              }}
+                              onDragEnd={() => setDragging(null)}
+                              className="flex items-center gap-2 p-2.5 pr-3 sm:gap-3"
+                            >
                               <span
                                 className={`grid size-8 shrink-0 place-items-center ${fixed ? "text-line" : "cursor-grab text-muted"}`}
                                 aria-hidden="true"
