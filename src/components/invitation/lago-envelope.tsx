@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "lago": een bosgroen scherm met de namen in dunne hoofdletters. Bij het openen schuiven de
@@ -35,9 +36,7 @@ export function LagoEnvelope({ config, opening, onOpen }: Props) {
         <p className="uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98 }}>
           {config.partner2}
         </p>
-        <p className="uppercase" style={{ ...heading, fontSize: "3.6cqw", letterSpacing: "0.3em", marginTop: "12cqw", opacity: 0.8 }}>
-          Klik om te openen
-        </p>
+        <OpenButton background={col("background")} color={col("footerBackground")} style={{ marginTop: "12cqw" }} />
       </div>
       <button type="button" onClick={onOpen} aria-label="Open de uitnodiging" className="absolute inset-0 z-[6] cursor-pointer" tabIndex={opening ? -1 : 0} />
     </div>

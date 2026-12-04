@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { FirBranch, PineCone } from "./winter-art";
 import { nameSize } from "./winter";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "winter": een kraftpapieren envelop met een dennentak en een rond zegel met een dennenappel.
@@ -52,7 +53,7 @@ export function WinterEnvelope({ config, opening, onOpen }: Props) {
             </span>
             <span className="block">{config.partner2}</span>
           </p>
-          <p style={{ ...body, fontStyle: "italic", fontSize: "4cqw", letterSpacing: "0.1em", marginTop: "10cqw", color: col("muted") }}>Klik om te openen</p>
+          <OpenButton style={{ marginTop: "10cqw" }} />
         </div>
 
         <div

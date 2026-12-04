@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { ArchStripes, VRule } from "./terra-art";
 import { nameSize } from "./terra";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "terra": een terracotta envelop met een boog van lichte banen en een rond zegel.
@@ -57,7 +58,7 @@ export function TerraEnvelope({ config, opening, onOpen }: Props) {
             <span className="block">{config.partner2}</span>
           </p>
           <VRule className="mx-auto" style={{ height: "7cqw", marginTop: "6cqw", background: col("background"), opacity: 0.8 }} />
-          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.22em", textTransform: "uppercase", marginTop: "4cqw", opacity: 0.9 }}>Klik om te openen</p>
+          <OpenButton background={col("background")} color={`color-mix(in srgb, ${col("envelope")} 62%, black)`} style={{ marginTop: "4cqw" }} />
         </div>
 
         <div

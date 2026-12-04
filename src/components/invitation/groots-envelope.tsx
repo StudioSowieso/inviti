@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { monogram } from "@/lib/invitation/format";
 import { scriptSize } from "./groots";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "groots": een diepe envelop met een rond zegel met de beginletters in handschrift.
@@ -51,7 +52,7 @@ export function GrootsEnvelope({ config, opening, onOpen }: Props) {
               {config.partner2}
             </span>
           </p>
-          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.26em", textTransform: "uppercase", marginTop: "8cqw", opacity: 0.8 }}>Klik om te openen</p>
+          <OpenButton background={col("envelopeCard")} color={col("envelope")} style={{ marginTop: "8cqw" }} />
         </div>
 
         <div

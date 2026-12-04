@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
+import { OpenButton } from "./open-button";
 
 /**
  * Envelop voor het thema "modern": één grote envelop over het hele scherm. De klep klapt omhoog open
@@ -75,12 +76,7 @@ export function ModernEnvelope({
           <p className="text-[1.5rem] leading-tight tracking-[0.08em]" style={{ ...heading, color: ink }}>
             {names}
           </p>
-          <span
-            className="mt-6 inline-flex items-center px-7 py-2.5 text-[0.68rem] tracking-[0.1em]"
-            style={{ background: ink, color: base, borderRadius: "var(--inv-radius)" }}
-          >
-            Klik om te openen
-          </span>
+          <OpenButton className="mt-6" background={ink} color={base} />
         </div>
 
         {/* Klep */}

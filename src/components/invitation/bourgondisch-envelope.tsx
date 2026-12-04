@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BourgCard, BourgStripes, Doodle } from "./bourgondisch-art";
+import { OpenButton } from "./open-button";
 
 /**
  * Animaties voor het thema "bourgondisch":
@@ -42,18 +43,7 @@ function NameCard({ config, opening, label }: { config: InvitationConfig; openin
       <p className="mt-2 text-[2.1rem] leading-[1.05] text-balance" style={{ ...script, color: col("text") }}>
         {config.partner1} <span style={{ color: col("accent") }}>&amp;</span> {config.partner2}
       </p>
-      <span
-        className="mt-4 inline-flex items-center px-6 py-2.5 text-[0.58rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
-        style={{
-          background: col("buttonBackground"),
-          color: col("buttonText"),
-          borderRadius: "var(--inv-radius)",
-          opacity: opening ? 0 : 1,
-          transition: "opacity 300ms ease",
-        }}
-      >
-        {label}
-      </span>
+      <OpenButton opening={opening} label={label} className="mt-4" />
     </BourgCard>
   );
 }

@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Vine } from "./landgoed-art";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "landgoed": een crème envelop met een olijfgroen hart als zegel. De klep klapt open,
@@ -47,9 +48,7 @@ export function LandgoedEnvelope({ config, opening, onOpen }: Props) {
           style={{ top: `${FLAP + 9}%`, color: col("text"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
           <p style={{ ...script, fontSize: "15cqw", lineHeight: 1.1 }}>{names}</p>
-          <p className="uppercase" style={{ ...heading, fontSize: "3.6cqw", letterSpacing: "0.24em", marginTop: "6cqw", opacity: 0.7 }}>
-            Klik om te openen
-          </p>
+          <OpenButton style={{ marginTop: "6cqw" }} />
         </div>
 
         {/* Klep met hartzegel */}

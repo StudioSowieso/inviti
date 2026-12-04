@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BranchArt, makeBranch } from "./leaf";
+import { OpenButton } from "./open-button";
 
 /**
  * Envelop voor het thema "leaf": de vouwen van de envelop zijn olijftakken. Vier takken lopen vanaf de
@@ -59,18 +60,7 @@ function Edge({ x, y, data }: Corner) {
 
 function Hint({ opening, label }: { opening: boolean; label: string }) {
   return (
-    <span
-      className="inline-flex items-center px-6 py-3 text-[0.6rem] font-medium tracking-[0.18em] whitespace-nowrap uppercase"
-      style={{
-        background: col("buttonBackground"),
-        color: col("buttonText"),
-        borderRadius: "var(--inv-radius)",
-        opacity: opening ? 0 : 1,
-        transition: "opacity 300ms ease",
-      }}
-    >
-      {label}
-    </span>
+    <OpenButton opening={opening} label={label} />
   );
 }
 

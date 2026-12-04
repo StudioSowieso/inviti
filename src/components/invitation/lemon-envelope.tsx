@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BigLemon, Frame, LEMON_STRIPES, LemonBranch, LemonSprig } from "./lemon";
+import { OpenButton } from "./open-button";
 
 /**
  * Animaties voor het thema "lemon":
@@ -34,18 +35,7 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 
 function Hint({ opening, label }: { opening: boolean; label: string }) {
   return (
-    <span
-      className="inline-flex items-center px-6 py-3 text-[0.6rem] font-medium tracking-[0.18em] whitespace-nowrap uppercase"
-      style={{
-        background: col("buttonBackground"),
-        color: col("buttonText"),
-        borderRadius: "var(--inv-radius)",
-        opacity: opening ? 0 : 1,
-        transition: "opacity 300ms ease",
-      }}
-    >
-      {label}
-    </span>
+    <OpenButton opening={opening} label={label} />
   );
 }
 
@@ -99,9 +89,7 @@ export function LemonEnvelope({ config, opening, onOpen }: Props) {
           <p className="text-[2.2rem] leading-none" style={{ ...script, color: col("accent") }}>
             {config.partner1} &amp; {config.partner2}
           </p>
-          <p className="mt-3 text-[0.58rem] tracking-[0.3em] uppercase" style={{ color: col("text") }}>
-            Klik om te openen
-          </p>
+          <OpenButton className="mt-4" />
         </div>
 
         {/* Klep */}

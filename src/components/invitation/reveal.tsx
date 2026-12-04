@@ -11,6 +11,7 @@ import { SunsetReveal } from "./sunset-envelope";
 import { SweetReveal } from "./sweet-envelope";
 import { PAPER_NOISE, tearPaths } from "./nature";
 import { ReisReveal } from "./reis-envelope";
+import { OpenButton } from "./open-button";
 
 /**
  * "Doorkijk": de animatie waarmee de uitnodiging opent. Elk thema heeft zijn eigen doorkijk:
@@ -73,19 +74,7 @@ function OpenHint({
   light?: boolean;
 }) {
   return (
-    <span
-      className="inline-flex items-center gap-2 px-6 py-3 text-[0.6rem] font-medium tracking-[0.18em] whitespace-nowrap uppercase"
-      style={{
-        background: light ? col("envelopeCard") : col("buttonBackground"),
-        color: light ? col("text") : col("buttonText"),
-        borderRadius: "var(--inv-radius)",
-        boxShadow: light ? "0 6px 16px -6px rgb(0 0 0 / .45)" : undefined,
-        opacity: opening ? 0 : 1,
-        transition: "opacity 350ms ease",
-      }}
-    >
-      {label}
-    </span>
+    <OpenButton opening={opening} label={label} background={light ? col("envelopeCard") : undefined} color={light ? col("text") : undefined} />
   );
 }
 

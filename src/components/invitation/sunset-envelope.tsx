@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { HalfCard, WavyCard } from "./sunset";
 import { PAPER_NOISE } from "./nature";
+import { OpenButton } from "./open-button";
 
 /**
  * Animaties voor het thema "sunset":
@@ -27,7 +28,7 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 
 function NamesCard({ config, opening, label }: { config: InvitationConfig; opening: boolean; label: string }) {
   return (
-    <HalfCard className="w-full px-5 pt-14 pb-7 text-center">
+    <HalfCard className="w-full px-5 pt-14 pb-12 text-center">
       <p className="text-[2.1rem] leading-[1.05]" style={{ ...script, color: col("accent") }}>
         {config.partner1}
         <span className="mx-1.5 text-[1.5rem]" style={{ color: col("text") }}>
@@ -38,18 +39,7 @@ function NamesCard({ config, opening, label }: { config: InvitationConfig; openi
       <p className="mt-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("text") }}>
         Wij gaan trouwen
       </p>
-      <span
-        className="mt-4 inline-flex items-center px-6 py-2.5 text-[0.55rem] font-medium tracking-[0.2em] whitespace-nowrap uppercase"
-        style={{
-          background: col("buttonBackground"),
-          color: col("buttonText"),
-          borderRadius: "var(--inv-radius)",
-          opacity: opening ? 0 : 1,
-          transition: "opacity 300ms ease",
-        }}
-      >
-        {label}
-      </span>
+      <OpenButton opening={opening} label={label} className="mt-4" />
     </HalfCard>
   );
 }
@@ -169,12 +159,7 @@ export function SunsetEnvelope({ config, opening, onOpen }: Props) {
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[5%] z-[5] flex justify-center" style={{ opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}>
-        <span
-          className="inline-flex items-center px-6 py-3 text-[0.6rem] font-medium tracking-[0.18em] whitespace-nowrap uppercase"
-          style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
-        >
-          Klik om te openen
-        </span>
+        <OpenButton />
       </div>
       <TapArea opening={opening} onOpen={onOpen} />
     </div>

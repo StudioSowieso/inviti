@@ -4,6 +4,7 @@ import { useId, type CSSProperties } from "react";
 import { formatDateDots, monogram } from "@/lib/invitation/format";
 import type { InvitationConfig } from "@/lib/invitation/types";
 import { NaturePhoto, PAPER_NOISE, Sprig } from "./nature";
+import { OpenButton } from "./open-button";
 
 /**
  * Envelop-animatie van het thema "nature": een penseelstreken-achtergrond als gips, een
@@ -309,10 +310,9 @@ export function NatureEnvelope({
         <button
           type="button"
           onClick={onOpen}
-          className="text-[0.56rem] tracking-[0.32em] uppercase"
-          style={{ color: col("muted") }}
+          className="cursor-pointer"
         >
-          Klik om te openen
+          <OpenButton />
         </button>
       </div>
     </div>

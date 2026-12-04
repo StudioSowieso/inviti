@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BurgStripes } from "./burgundy-art";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "burgundy": een bordeaux envelop met een gestreepte binnenkant. De klep klapt open
@@ -52,9 +53,7 @@ export function BurgEnvelope({ config, opening, onOpen }: Props) {
             <p className="mt-3 text-[1.7rem] leading-[1.1] uppercase" style={heading}>
               {names}
             </p>
-            <p className="mt-5 text-[0.56rem] font-bold tracking-[0.18em] uppercase opacity-80" style={mono}>
-              Klik om te openen
-            </p>
+            <OpenButton className="mt-6" background={col("envelopeCard")} color={col("envelope")} />
           </div>
         </div>
 

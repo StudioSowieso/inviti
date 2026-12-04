@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Poppy, Sprig } from "./klaproos-art";
 import { nameSize } from "./klaproos";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "klaproos": een zachte papieren envelop met een getekende klaproos en een rond zegel met een takje.
@@ -52,7 +53,7 @@ export function KlaproosEnvelope({ config, opening, onOpen }: Props) {
             </span>
             <span className="block">{config.partner2}</span>
           </p>
-          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.24em", textTransform: "uppercase", marginTop: "9cqw", color: col("muted") }}>Klik om te openen</p>
+          <OpenButton style={{ marginTop: "9cqw" }} />
         </div>
 
         <div

@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { formatDateUpper, monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
+import { OpenButton } from "./open-button";
 
 /**
  * Envelop voor de klassieke thema's (o.a. "In alle eenvoud"): één grote envelop over het hele scherm.
@@ -123,12 +124,7 @@ export function ClassicEnvelope({
           <p className="mt-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("muted") }}>
             {formatDateUpper(config.date)}
           </p>
-          <span
-            className="mt-7 inline-flex items-center gap-2 px-7 py-3 text-[0.6rem] font-medium tracking-[0.16em] uppercase"
-            style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
-          >
-            Klik om te openen
-          </span>
+          <OpenButton className="mt-7" />
         </div>
 
         {/* Klep */}

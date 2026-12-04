@@ -4,6 +4,7 @@ import { useMemo, type CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Blossom, buildSprig, CornerSprigs, SprigArt, type SprigData } from "./flowers";
 import { PAPER_NOISE } from "./nature";
+import { OpenButton } from "./open-button";
 
 /**
  * Animaties voor het thema "flowers":
@@ -106,12 +107,7 @@ export function FlowersEnvelope({ config, opening, onOpen }: Props) {
           <p className="text-[1.5rem] leading-[1.2] tracking-[0.16em] uppercase" style={heading}>
             {config.partner2}
           </p>
-          <span
-            className="mt-5 inline-flex items-center px-6 py-2.5 text-[0.55rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
-            style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
-          >
-            Klik om te openen
-          </span>
+          <OpenButton className="mt-5" />
         </div>
 
         {/* Klep met het zegel */}
@@ -245,12 +241,7 @@ export function FlowersReveal({ config, opening, onOpen }: Props) {
           <p className="text-[1.9rem] leading-[1.2] tracking-[0.16em] uppercase" style={{ ...heading, color: col("text") }}>
             {config.partner2}
           </p>
-          <span
-            className="mt-6 inline-flex items-center px-6 py-2.5 text-[0.55rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
-            style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
-          >
-            Klik om te openen
-          </span>
+          <OpenButton className="mt-6" />
         </div>
       </div>
       <TapArea opening={opening} onOpen={onOpen} />

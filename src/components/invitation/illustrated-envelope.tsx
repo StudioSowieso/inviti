@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Seal, Sparkle } from "./illustrated-art";
 import { nameSize } from "./illustrated";
+import { OpenButton } from "./open-button";
 
 /**
  * Animatie voor het thema "illustrated": een kobaltblauwe envelop met een crèmekleurig zegel met een schelp.
@@ -51,9 +52,7 @@ export function IllustratedEnvelope({ config, opening, onOpen }: Props) {
             <span className="block">{config.partner1}</span>
             <span className="block">{second}</span>
           </p>
-          <p className="lowercase" style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.8 }}>
-            Klik om te openen
-          </p>
+          <OpenButton background={col("envelopeCard")} color={col("envelope")} style={{ marginTop: "8cqw" }} />
         </div>
         <Sparkle className="absolute z-[2]" style={{ left: "12cqw", top: `${FLAP + 10}%`, width: "4.5cqw", color: col("accent"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }} />
         <Sparkle className="absolute z-[2]" style={{ right: "11cqw", bottom: "14%", width: "3.6cqw", color: col("accent"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }} />
