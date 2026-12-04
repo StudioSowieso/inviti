@@ -406,7 +406,7 @@ function DoorsReveal({ config, opening, onOpen }: RevealProps) {
         style={{ top: "30%", opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
       >
         <span
-          className="grid size-[4.4rem] place-items-center rounded-full text-[1.3rem] tracking-[0.08em]"
+          className="grid size-[4.4rem] place-items-center rounded-full text-[1.3rem] leading-none whitespace-nowrap"
           style={{
             background: col("envelopeCard"),
             color: col("text"),

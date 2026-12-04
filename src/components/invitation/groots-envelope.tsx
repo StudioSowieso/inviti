@@ -8,12 +8,13 @@ import { OpenButton } from "./open-button";
 import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
- * Animatie voor het thema "groots": een diepe envelop met een rond zegel met de beginletters in handschrift.
+ * Animatie voor het thema "groots": een diepe envelop met een rond zegel met de beginletters in de titelletter.
  * De klep klapt open, de envelop schuift omlaag en de uitnodiging verschijnt.
  */
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 const body = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 
 const FLAP = 50;
@@ -88,8 +89,8 @@ export function GrootsEnvelope({ config, opening, onOpen }: Props) {
               color: col("envelope"),
               backfaceVisibility: "hidden",
               boxShadow: `0 0 0 1cqw ${col("envelopeCard")}, 0 6px 10px rgb(0 0 0 / .3)`,
-              ...script,
-              fontSize: "9cqw",
+              ...heading,
+              fontSize: "8cqw",
               lineHeight: 1,
             }}
           >
