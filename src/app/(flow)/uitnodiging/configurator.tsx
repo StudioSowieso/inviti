@@ -307,8 +307,10 @@ export function Configurator({
     else setTab(next);
   }
 
-  function save() {
+  /** Met `close` ga je na een geslaagde opslag terug naar het overzicht. */
+  function save({ close = false }: { close?: boolean } = {}) {
     if (isFirst) return startTransition(() => createFirst(tab));
+    if (close && !dirty) return router.push("/uitnodiging");
     startTransition(async () => {
       const res = kind
         ? await saveExtraInvitation(kind, config.blocks)
@@ -317,6 +319,7 @@ export function Configurator({
         savedSnapshot.current = snapshot(themeSlug, config);
         setUnsaved(false);
         setStatus({ kind: "saved" });
+        if (close) router.push("/uitnodiging");
       } else {
         setStatus({ kind: "error", message: res.error });
       }
@@ -407,7 +410,7 @@ export function Configurator({
           </p>
           <button
             type="button"
-            onClick={save}
+            onClick={() => save()}
             disabled={pending || !dirty}
             className="btn-primary w-auto shrink-0 px-6 py-2.5"
           >
@@ -784,13 +787,20 @@ export function Configurator({
                 >
                   Vorige
                 </button>
+                {/* Na de laatste stap is er niets meer om heen te gaan: dan sla je op en ga je terug naar het overzicht. */}
                 <button
                   type="button"
-                  disabled={stepNumber === TABS.length || (isFirst && pending)}
-                  onClick={() => goToTab(TABS[stepNumber].id)}
+                  disabled={pending}
+                  onClick={() => (stepNumber === TABS.length ? save({ close: true }) : goToTab(TABS[stepNumber].id))}
                   className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
                 >
-                  {isFirst && pending ? "Opslaan…" : "Volgende"}
+                  {stepNumber === TABS.length
+                    ? pending
+                      ? "Opslaan…"
+                      : "Opslaan en afsluiten"
+                    : isFirst && pending
+                      ? "Opslaan…"
+                      : "Volgende"}
                 </button>
               </div>
             )}
