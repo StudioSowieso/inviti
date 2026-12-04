@@ -120,10 +120,14 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
       const longDate = formatDateUpper(config.date);
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ background: col("background"), color: col("text"), ...CONTAINER }}>
-          <div className="relative" style={{ aspectRatio: "100 / 168" }}>
-            {/* Datum onder elkaar, met de verticale lijn ernaast */}
+          <div className="relative" style={{ aspectRatio: "100 / 148" }}>
+            {/* Linkerkolom: datum en opgedraaide tekst delen één as, de lijn ernaast loopt er in één stuk langs */}
             {stack.length > 0 && (
-              <p className="absolute" style={{ ...heading, color: col("accent"), left: "9cqw", top: "13cqw", fontSize: "12cqw", lineHeight: 0.92, fontWeight: 500 }} aria-label={longDate}>
+              <p
+                className="absolute text-center"
+                style={{ ...heading, color: col("accent"), left: "6cqw", width: "22cqw", top: "13cqw", fontSize: "12cqw", lineHeight: 0.92, fontWeight: 500 }}
+                aria-label={longDate}
+              >
                 {stack.map((s) => (
                   <span key={s} className="block">
                     {s}
@@ -131,20 +135,27 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
                 ))}
               </p>
             )}
-            <VRule className="absolute" style={{ left: "28cqw", top: 0, height: "11cqw" }} />
-            <VRule className="absolute" style={{ left: "28cqw", top: "50cqw", height: "44cqw" }} />
-
-            {/* Opgedraaide tekst naast de lijn */}
+            <VRule className="absolute" style={{ left: "31cqw", top: "13cqw", height: "81cqw" }} />
             <InvTitle
               aria-label={lead}
               className="absolute"
-              style={{ ...caps(2.8, 0.22), left: "19cqw", top: "50cqw", height: "44cqw", writingMode: "vertical-rl", transform: "rotate(180deg)", textAlign: "right" }}
+              style={{
+                ...caps(2.8, 0.22),
+                left: "6cqw",
+                width: "22cqw",
+                top: "56cqw",
+                height: "38cqw",
+                writingMode: "vertical-rl",
+                transform: "rotate(180deg)",
+                textAlign: "right",
+                lineHeight: "22cqw",
+              }}
             >
               {lead}
             </InvTitle>
 
-            {/* Namen en gegevens */}
-            <div className="absolute" style={{ left: "34cqw", top: "47cqw", width: "60cqw" }}>
+            {/* Namen en gegevens, bovenaan op één lijn met de datum */}
+            <div className="absolute" style={{ left: "37cqw", top: "13cqw", width: "58cqw" }}>
               <p aria-label={names} style={{ color: col("accent") }}>
                 <span className="block" style={{ ...heading, ...BIG, fontSize: `${size}cqw`, lineHeight: 1.02, fontWeight: 500 }}>
                   {config.partner1}
@@ -154,7 +165,7 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
                   <span style={{ ...heading, ...BIG, fontSize: `${size}cqw`, lineHeight: 1.02, fontWeight: 500 }}>{config.partner2}</span>
                 </span>
               </p>
-              <div style={{ marginTop: "9cqw" }}>
+              <div style={{ marginTop: "10cqw" }}>
                 {longDate && <p style={{ ...caps(3.4, 0.12), fontWeight: 500 }}>{longDate}</p>}
                 {(config.time || config.city) && (
                   <p style={{ ...caps(2.7, 0.16), marginTop: "3cqw" }}>
@@ -166,7 +177,7 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
             </div>
 
             {/* Boog van banen onderaan */}
-            <ArchStripes className="absolute" style={{ left: "34cqw", bottom: 0, width: "58cqw" }} />
+            <ArchStripes className="absolute" style={{ left: "37cqw", bottom: 0, width: "58cqw" }} />
           </div>
         </section>
       );
@@ -240,7 +251,7 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
               <li key={i} style={{ paddingBottom: "8cqw" }}>
                 {i > 0 && <VRule className="mx-auto" style={{ height: "8cqw", marginBottom: "8cqw", opacity: 0.6 }} />}
                 <p style={{ ...caps(3.2, 0.2), color: col("accent") }}>{item.time}</p>
-                <p style={{ ...heading, ...BIG, fontSize: "7.6cqw", lineHeight: 1.12, marginTop: "1.5cqw", fontWeight: 500 }}>{item.title}</p>
+                <p style={{ ...script, color: col("text"), fontSize: "11cqw", lineHeight: 1.05, marginTop: "2cqw" }}>{item.title}</p>
                 {item.subtitle && <p style={{ ...body, color: col("muted"), fontSize: "4cqw", lineHeight: 1.5, marginTop: "2cqw" }}>{item.subtitle}</p>}
               </li>
             ))}

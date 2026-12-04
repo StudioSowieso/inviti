@@ -63,7 +63,7 @@ function Title({ title, eyebrow, tone }: { title: string; eyebrow?: string; tone
         {title}
       </InvHeading>
       {eyebrow && (
-        <p style={{ ...script, color: soft(tone), fontSize: "6.2cqw", lineHeight: 1.3, marginTop: "2.4cqw" }}>{eyebrow}</p>
+        <p className="uppercase" style={{ ...body, color: soft(tone), fontSize: "3.3cqw", letterSpacing: "0.26em", lineHeight: 1.4, marginTop: "4cqw" }}>{eyebrow}</p>
       )}
     </header>
   );
@@ -133,7 +133,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
               <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
                 {config.partner1}
               </span>
-              <span className="relative block" style={{ ...script, fontSize: "15cqw", lineHeight: 1, margin: "-3cqw 0 -4cqw", zIndex: 1 }}>
+              <span className="relative block" style={{ ...script, fontSize: "15cqw", lineHeight: 1, margin: "-2cqw 0", zIndex: 1 }}>
                 en
               </span>
               <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
