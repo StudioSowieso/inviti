@@ -7,7 +7,7 @@ import { InvHeading } from "./inv-title";
 import { formatDateDots, formatDateLong, nameScale } from "@/lib/invitation/format";
 import { useCountdown } from "./use-countdown";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
-import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
+import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 /**
  * Stijl "nature": papieren textuur, gescheurde randen tussen de secties, botanische
