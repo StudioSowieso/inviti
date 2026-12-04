@@ -212,7 +212,7 @@ const THEMES: ThemeInput[] = [
     },
     headingFont: "DM Serif Display",
     bodyFont: "Jost",
-    scriptFont: "Yellowtail",
+    scriptFont: "Allura",
     buttonShape: "rounded",
     style: "sunset",
   },

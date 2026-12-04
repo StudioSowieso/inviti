@@ -2,8 +2,9 @@
 
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
-import { HalfCard, WavyCard } from "./sunset";
+import { HalfCard, WavyCard, script } from "./sunset";
 import { PAPER_NOISE } from "./nature";
+import { nameScale } from "@/lib/invitation/format";
 import { OpenButton } from "./open-button";
 import { useAddress } from "./address";
 
@@ -15,7 +16,7 @@ import { useAddress } from "./address";
  */
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 
 const EASE = "cubic-bezier(.6,0,.2,1)";
 
@@ -29,31 +30,27 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 
 function NamesCard({ config, opening, label }: { config: InvitationConfig; opening: boolean; label: string }) {
   const to = useAddress(config);
+  const k = nameScale(9, to.first, to.second ?? "");
+  const eyebrow = (
+    <p className="text-[0.5rem] font-medium tracking-[0.26em] uppercase" style={{ color: col("muted") }}>
+      {to.eyebrow}
+    </p>
+  );
   return (
     <HalfCard className="w-full px-5 pt-14 pb-12 text-center">
-      {to.personal && (
-        <p className="mb-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("text") }}>
-          {to.eyebrow}
-        </p>
-      )}
-      <p className="text-[2.1rem] leading-[1.05]" style={{ ...script, color: col("accent") }}>
+      {eyebrow}
+      <p className="mt-3 leading-[1.05]" style={{ ...heading, color: col("accent"), fontSize: `${2.3 * k}rem` }}>
         {to.first}
         {to.second && (
           <>
-            {" "}
-            <span className="mr-1.5 text-[1.5rem]" style={{ color: col("text") }}>
+            <span className="mx-2 align-[-0.05em]" style={{ ...script, color: col("text"), fontSize: "1.9rem" }}>
               &amp;
             </span>
             {to.second}
           </>
         )}
       </p>
-      {!to.personal && (
-        <p className="mt-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("text") }}>
-          {to.eyebrow}
-        </p>
-      )}
-      <OpenButton opening={opening} label={label} className="mt-4" />
+      <OpenButton opening={opening} label={label} className="mt-5" />
     </HalfCard>
   );
 }
@@ -117,7 +114,7 @@ export function SunsetEnvelope({ config, opening, onOpen }: Props) {
             <svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible" style={{ fill: col("surfaceAlt"), filter: "drop-shadow(0 6px 8px rgb(60 20 5 / .3))" }}>
               <path d={CARD_PATH} />
             </svg>
-            <p className="absolute inset-x-[16%] top-[6%] text-center text-[1.5rem] leading-none" style={{ ...script, color: col("accent") }}>
+            <p className="absolute inset-x-[16%] top-[6%] text-center text-[0.5rem] leading-none font-medium tracking-[0.26em] uppercase" style={{ color: col("accent") }}>
               Wij gaan trouwen
             </p>
           </div>
@@ -158,14 +155,14 @@ export function SunsetEnvelope({ config, opening, onOpen }: Props) {
               <path d={TAG_INNER} fill="none" stroke={`color-mix(in srgb, ${col("accent")} 80%, white)`} strokeWidth="0.8" />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[0.38rem] tracking-[0.12em] whitespace-nowrap uppercase" style={{ color: col("text") }}>
+              <span className="text-[0.36rem] font-medium tracking-[0.2em] whitespace-nowrap uppercase" style={{ color: col("muted") }}>
                 {to.eyebrow}
               </span>
-              <span className="mt-1 text-[1.35rem] leading-[0.95]" style={{ ...script, color: col("accent") }}>
+              <span className="mt-1.5 leading-[1]" style={{ ...heading, color: col("accent"), fontSize: `${1.25 * nameScale(7, to.first, to.second ?? "")}rem` }}>
                 {to.first}
                 {to.second && (
                   <>
-                    <span className="block text-[1rem]" style={{ color: col("text") }}>
+                    <span className="block text-[1.05rem] leading-[0.9]" style={{ ...script, color: col("text") }}>
                       &amp;
                     </span>
                     {to.second}
@@ -212,7 +209,7 @@ export function SunsetReveal({ config, opening, onOpen }: Props) {
         {/* perzikkleurig kaartje met golvende zijkanten */}
         <div aria-hidden="true" className="absolute inset-x-[4%] top-[5%] h-[66%]" style={{ ...layer(1, 1.5, 220, 2), filter: "drop-shadow(0 14px 14px rgb(60 20 5 / .35))" }}>
           <WavyCard tone="surface" className="h-full">
-            <div className="px-6 pt-6 text-center text-[0.55rem] leading-relaxed tracking-[0.12em] uppercase" style={{ color: col("accent") }}>
+            <div className="px-6 pt-6 text-center text-[0.52rem] leading-[1.9] font-medium tracking-[0.22em] uppercase" style={{ color: col("accent") }}>
               Wij nodigen jullie uit
               <br />
               om met ons te vieren
@@ -225,10 +222,10 @@ export function SunsetReveal({ config, opening, onOpen }: Props) {
           className="absolute inset-x-[15%] top-[27%] h-[48%] rounded-[1.2rem] px-5 pt-6 text-center"
           style={{ ...layer(-1, -1, 110, 3), background: orange, backgroundImage: PAPER_NOISE, boxShadow: "0 16px 24px -14px rgb(60 20 5 / .6)" }}
         >
-          <p className="text-[2rem] leading-none" style={{ ...script, color: col("surface") }}>
+          <p className="text-[1.7rem] leading-[1.05]" style={{ ...heading, color: col("surface") }}>
             Wij gaan trouwen
           </p>
-          <p className="mt-3 text-[0.5rem] tracking-[0.2em] uppercase" style={{ color: col("surface") }}>
+          <p className="mt-3 text-[0.5rem] font-medium tracking-[0.22em] uppercase" style={{ color: col("surface") }}>
             Een kaartje vol details
           </p>
         </div>

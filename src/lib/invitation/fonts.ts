@@ -59,5 +59,7 @@ export function googleFontsHref(...names: string[]) {
 
 /** De lettertypes die een thema echt gebruikt (het scriptlettertype alleen bij de stijlen "nature", "leaf", "modern", "sweet", "lemon", "flowers", "sunset", "bourgondisch", "burgundy", "landgoed", "lago", "illustrated", "groots", "klaproos", "winter" en "reis"). */
 export function themeFonts(theme: InvitationTheme) {
+  // Zonsondergang gebruikt een fijn, lopend handschrift als accent, ongeacht het scriptlettertype uit Sanity.
+  if (theme.style === "sunset") return [theme.headingFont, theme.bodyFont, "Allura"];
   return [theme.headingFont, theme.bodyFont, ...(theme.style !== "classic" ? [theme.scriptFont] : [])];
 }
