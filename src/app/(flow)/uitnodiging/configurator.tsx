@@ -355,6 +355,8 @@ export function Configurator({
   const revealText =
     theme.style === "leaf"
       ? "Gasten gaan door de takken heen en zien dan de uitnodiging."
+      : theme.style === "lago"
+        ? "De openingsfoto staat achter matglas; na een tik wordt hij helder en verschijnt de uitnodiging."
       : theme.style === "reis"
         ? "Een instapkaart scheurt open en onthult de uitnodiging."
       : theme.style === "nature"

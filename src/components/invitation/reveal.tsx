@@ -4,6 +4,7 @@ import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, InvitationTheme, ThemeColors } from "@/lib/invitation/types";
 import { BranchArt, makeBranch } from "./leaf";
+import { LAGO_HERO_PHOTO } from "./lago";
 import { BourgReveal } from "./bourgondisch-envelope";
 import { FlowersReveal } from "./flowers-envelope";
 import { LemonReveal } from "./lemon-envelope";
@@ -47,6 +48,7 @@ export function RevealOverlay({ theme, ...props }: RevealProps & { theme: Invita
   if (theme.style === "sweet") return <SweetReveal {...props} />;
   if (theme.style === "bourgondisch") return <BourgReveal {...props} />;
   if (theme.style === "reis") return <ReisReveal {...props} />;
+  if (theme.style === "lago") return <GlassReveal {...props} />;
   return <DoorsReveal {...props} />;
 }
 
@@ -472,6 +474,59 @@ function HeartReveal({ config, opening, onOpen }: RevealProps) {
       </div>
       <div className="pointer-events-none absolute inset-x-0 z-[4] flex justify-center" style={{ top: "calc(46% + 4.5rem)" }}>
         <OpenHint opening={opening} label="Klik om te openen" />
+      </div>
+    </Root>
+  );
+}
+
+// ---------- Lago: de beginfoto achter matglas ----------
+
+/** De foto van de beginpagina achter matglas. Na een tik lost het glas op en gaat de foto over in de uitnodiging. */
+function GlassReveal({ config, opening, onOpen }: RevealProps) {
+  const to = useAddress(config);
+  const hero = config.blocks.find((b) => b.type === "hero");
+  const photo = (hero?.type === "hero" && hero.photo) || LAGO_HERO_PHOTO;
+  const clear: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 900ms ease" };
+  return (
+    <Root opening={opening} onOpen={onOpen}>
+      <div
+        className="absolute inset-0"
+        style={{ background: "var(--inv-footerBackground)", opacity: opening ? 0 : 1, transition: `opacity 650ms ease ${opening ? "1100ms" : "0ms"}` }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        {/* Matglas over de hele foto */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            ...clear,
+            backdropFilter: "blur(14px) saturate(1.2)",
+            WebkitBackdropFilter: "blur(14px) saturate(1.2)",
+            background:
+              "linear-gradient(135deg, rgb(255 255 255 / .22), rgb(255 255 255 / .04) 40%, rgb(255 255 255 / .14) 62%, rgb(255 255 255 / .03)), color-mix(in srgb, var(--inv-footerBackground) 32%, transparent)",
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-7" style={{ ...clear, transitionDuration: "450ms" }}>
+          <div
+            className="w-full max-w-[18rem] px-6 py-9 text-center text-white"
+            style={{
+              background: "rgb(255 255 255 / .14)",
+              border: "1px solid rgb(255 255 255 / .45)",
+              borderRadius: "1.25rem",
+              boxShadow: "inset 0 1px 0 rgb(255 255 255 / .35), 0 18px 40px rgb(0 0 0 / .25)",
+              textShadow: "0 1px 8px rgb(0 0 0 / .35)",
+            }}
+          >
+            <AddressEyebrow>{to.eyebrow}</AddressEyebrow>
+            <p className="mt-3 text-[2rem] leading-tight text-balance uppercase [overflow-wrap:anywhere]" style={heading}>
+              {joinNames(to)}
+            </p>
+            <div className="mt-6" style={{ textShadow: "none" }}>
+              <OpenHint opening={opening} light />
+            </div>
+          </div>
+        </div>
       </div>
     </Root>
   );

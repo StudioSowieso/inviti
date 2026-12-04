@@ -21,7 +21,7 @@ const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 const body = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 
 /** Standaard achtergrondfoto van de beginpagina, tot iemand een eigen foto uploadt. */
-const LAGO_HERO_PHOTO = "/images/lago-hero.jpg";
+export const LAGO_HERO_PHOTO = "/images/lago-hero.jpg";
 
 const CONTAINER: CSSProperties = { containerType: "inline-size" };
 
