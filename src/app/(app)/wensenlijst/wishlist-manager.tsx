@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { unstable_isUnrecognizedActionError } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, CopyIcon, ExternalIcon, GiftIcon, LockIcon, PenIcon, PlusIcon, RefreshIcon, TrashIcon, XIcon } from "@/components/icons";
 import { WishlistView } from "@/components/invitation/wishlist";
 import { UpgradeTrigger } from "@/components/trial-banner";
@@ -14,6 +15,26 @@ import { deleteWishItem, discardWishImage, fetchProduct, moveWishItem, releaseWi
 
 const SMALL = "inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium transition hover:bg-sage/60 disabled:opacity-50";
 const ICON = "grid size-9 shrink-0 place-items-center rounded-full border border-line bg-paper transition hover:bg-sage/60 disabled:opacity-30";
+
+// Na een nieuwe versie van de site kent de server de opslagactie van een nog openstaande pagina niet meer.
+// Dan bewaren we de invoer even in de browser, laden de pagina opnieuw en zetten alles terug.
+const KEPT = "wishlist-kept";
+
+type ItemFields = { url: string; name: string; description: string; price: string; imageUrl: string };
+type ItemDraft = { id?: string; form: ItemFields; added: string[] };
+type Kept = { item?: ItemDraft; text?: Text };
+
+/** true: de pagina wordt opnieuw geladen, verder niets meer doen. */
+function reloadIfOutdated(error: unknown, kept: Kept) {
+  if (!unstable_isUnrecognizedActionError(error)) return false;
+  try {
+    sessionStorage.setItem(KEPT, JSON.stringify(kept));
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
 
 export function WishlistManager({
   userId,
@@ -39,13 +60,40 @@ export function WishlistManager({
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [restored, setRestored] = useState<ItemDraft | null>(null);
+  const [renewed, setRenewed] = useState(false);
+  useEffect(() => {
+    let kept: Kept;
+    try {
+      const raw = sessionStorage.getItem(KEPT);
+      if (!raw) return;
+      sessionStorage.removeItem(KEPT);
+      kept = JSON.parse(raw) as Kept;
+    } catch {
+      return;
+    }
+    if (kept.text) setDraft(kept.text);
+    if (kept.item) {
+      const id = items.some((i) => i.id === kept.item?.id) ? kept.item.id : undefined;
+      setRestored({ ...kept.item, id });
+      setEditing(id ?? "new");
+    }
+    setRenewed(true);
+    // Alleen bij het openen van de pagina.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function closeForm() {
+    setEditing(null);
+    setRestored(null);
+    setRenewed(false);
+  }
   const config = useMemo(() => buildWishlistConfig(mainConfig, draft.title.trim() || title, draft.intro), [mainConfig, draft, title]);
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>) {
     setError(null);
     start(async () => {
-      const r = await action().catch(() => ({ ok: false, error: "Er ging iets mis. Probeer het opnieuw." }));
-      if (!r.ok) setError(r.error ?? "Er ging iets mis.");
+      const r = await action().catch((e) => (reloadIfOutdated(e, {}) ? null : { ok: false, error: "Er ging iets mis. Probeer het opnieuw." }));
+      if (r && !r.ok) setError(r.error ?? "Er ging iets mis.");
     });
   }
 
@@ -71,7 +119,13 @@ export function WishlistManager({
             {items.some((i) => i.claimId) && ` Afgevinkt: ${items.filter((i) => i.claimId).length} van ${items.length}.`}
           </p>
 
-          {editing === "new" && <ItemForm userId={userId} onClose={() => setEditing(null)} />}
+          {renewed && (
+            <p role="status" className="rounded-xl bg-sage px-4 py-3 text-sm text-forest">
+              Er stond een nieuwe versie online, daarom is de pagina vernieuwd. Wat je had ingevuld is bewaard: klik nog een keer op de knop.
+            </p>
+          )}
+
+          {editing === "new" && <ItemEditor userId={userId} restored={restored} onClose={closeForm} />}
 
           {error && (
             <p role="alert" className="text-sm text-clay">
@@ -91,7 +145,7 @@ export function WishlistManager({
             {items.map((item, index) =>
               editing === item.id ? (
                 <li key={item.id}>
-                  <ItemForm userId={userId} item={item} onClose={() => setEditing(null)} />
+                  <ItemEditor userId={userId} item={item} restored={restored?.id === item.id ? restored : null} onClose={closeForm} />
                 </li>
               ) : (
                 <li key={item.id} className="card flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap">
@@ -233,7 +287,10 @@ function TextPanel({ draft, onChange, saved }: { draft: Text; onChange: (t: Text
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await saveWishlistText(draft.title, draft.intro).catch(() => ({ ok: false as const, error: "Opslaan is niet gelukt." }));
+          const r = await saveWishlistText(draft.title, draft.intro).catch((e) =>
+            reloadIfOutdated(e, { text: draft }) ? null : { ok: false as const, error: "Opslaan is niet gelukt." },
+          );
+          if (!r) return;
           if (!r.ok) setError(r.error);
           else onChange({ title: draft.title.trim(), intro: draft.intro.trim() });
         });
@@ -269,20 +326,23 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 // ---------- Cadeau toevoegen of bewerken ----------
 
-function ItemForm({ userId, item, onClose }: { userId: string; item?: WishItem; onClose: () => void }) {
-  const [form, setForm] = useState({
-    url: item?.url ?? "",
-    name: item?.name ?? "",
-    description: item?.description ?? "",
-    price: priceInput(item?.priceCents ?? null),
-    imageUrl: item?.imageUrl ?? "",
-  });
+function ItemEditor({ userId, item, restored, onClose }: { userId: string; item?: WishItem; restored: ItemDraft | null; onClose: () => void }) {
+  const [form, setForm] = useState<ItemFields>(
+    () =>
+      restored?.form ?? {
+        url: item?.url ?? "",
+        name: item?.name ?? "",
+        description: item?.description ?? "",
+        price: priceInput(item?.priceCents ?? null),
+        imageUrl: item?.imageUrl ?? "",
+      },
+  );
   const [busy, setBusy] = useState<"fetch" | "upload" | "save" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   // Foto's die in dit formulier zijn toegevoegd; wat niet wordt opgeslagen, ruimen we op.
-  const added = useRef<string[]>([]);
+  const added = useRef<string[]>(restored?.added ?? []);
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
 
   function cleanup(keep = "") {
@@ -290,12 +350,17 @@ function ItemForm({ userId, item, onClose }: { userId: string; item?: WishItem; 
     added.current = [];
   }
 
+  const keep = (): Kept => ({ item: { id: item?.id, form, added: added.current } });
+
   async function lookUp() {
     if (!form.url.trim() || busy) return;
     setBusy("fetch");
     setError(null);
     setNotes([]);
-    const r = await fetchProduct(form.url).catch(() => ({ ok: false as const, error: "Ophalen is niet gelukt. Vul de gegevens zelf in." }));
+    const r = await fetchProduct(form.url).catch((e) =>
+      reloadIfOutdated(e, keep()) ? null : { ok: false as const, error: "Ophalen is niet gelukt. Vul de gegevens zelf in." },
+    );
+    if (!r) return;
     setBusy(null);
     if (!r.ok) return setError(r.error);
     if (r.imageUrl) added.current.push(r.imageUrl);
@@ -338,7 +403,10 @@ function ItemForm({ userId, item, onClose }: { userId: string; item?: WishItem; 
     if (busy) return;
     setBusy("save");
     setError(null);
-    const r = await saveWishItem({ id: item?.id, ...form }).catch(() => ({ ok: false as const, error: "Opslaan is niet gelukt. Probeer het opnieuw." }));
+    const r = await saveWishItem({ id: item?.id, ...form }).catch((e) =>
+      reloadIfOutdated(e, keep()) ? null : { ok: false as const, error: "Opslaan is niet gelukt. Probeer het opnieuw." },
+    );
+    if (!r) return;
     setBusy(null);
     if (!r.ok) return setError(r.error);
     cleanup(form.imageUrl);
