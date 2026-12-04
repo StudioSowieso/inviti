@@ -297,15 +297,10 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
     case "countdown":
       return (
         <Card type="countdown" className="text-center">
-          {block.eyebrow && (
-            <p className="text-[0.7rem] leading-relaxed" style={{ color: col("muted") }}>
-              {block.eyebrow}
-              {block.title && (
-                <>
-                  <br />
-                  {block.title}
-                </>
-              )}
+          {block.eyebrow && <Script>{block.eyebrow}</Script>}
+          {block.title && (
+            <p className="mt-3 text-[0.78rem] leading-relaxed" style={{ color: col("muted") }}>
+              {block.title}
             </p>
           )}
           <ModernCountdown date={config.date} time={config.time} />
@@ -370,7 +365,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
             {block.items.map((item, i) => (
               <li
                 key={i}
-                className="grid grid-cols-[4.3rem_1fr] items-baseline gap-x-4 py-4"
+                className="grid grid-cols-[4.3rem_1fr] items-center gap-x-4 py-4"
                 style={{ borderTop: i === 0 ? undefined : `1px solid ${col("line")}` }}
               >
                 <span className="text-[1.5rem] leading-none tabular-nums" style={{ ...sans, fontWeight: 400 }}>
