@@ -8,7 +8,7 @@ import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Doorkijk voor het thema "landgoed": een tuinpoort in een haag met witte bloemen. Door de spijlen zie je de
- * uitnodiging al. Bij het openen verdwijnt het hartslot, zwaaien de poortdeuren open en loop je door de boog
+ * uitnodiging al. Bij het openen verdwijnt het hartslot, zwaaien de poortdeuren open en loop je rustig door de boog
  * naar binnen. Het tafereel is 100 x 200 en dekt altijd het hele scherm.
  */
 
@@ -34,7 +34,7 @@ const rnd = (n: number) => {
   return v - Math.floor(v);
 };
 
-const LEAVES = Array.from({ length: 760 }, (_, i) => ({
+const LEAVES = Array.from({ length: 330 }, (_, i) => ({
   x: -8 + rnd(i + 1) * 116,
   y: -6 + rnd(i + 901) * 212,
   r: Math.round(rnd(i + 1801) * 360),
@@ -43,16 +43,15 @@ const LEAVES = Array.from({ length: 760 }, (_, i) => ({
 })).filter((l) => outside(l.x, l.y) > 7.5);
 
 const TINTS = [
-  `color-mix(in srgb, ${col("background")} 82%, black)`,
-  `color-mix(in srgb, ${col("background")} 86%, white)`,
-  `color-mix(in srgb, ${col("background")} 70%, white)`,
-  `color-mix(in srgb, ${col("footerBackground")} 80%, black)`,
+  `color-mix(in srgb, ${col("background")} 93%, black)`,
+  `color-mix(in srgb, ${col("background")} 94%, white)`,
+  `color-mix(in srgb, ${col("background")} 89%, white)`,
+  `color-mix(in srgb, ${col("background")} 88%, black)`,
 ];
 
-/** Bloemen: langs de boog en een paar los in de haag. */
+/** Een paar kleine bloemen langs de boog. */
 const FLOWERS: [number, number, number][] = [
-  [9, 100, 2.6], [11, 76, 3.4], [6, 84, 2], [20, 59, 2.4], [28, 50, 3.6], [37, 45, 2], [63, 46, 2.4], [74, 52, 3.5], [81, 61, 2.2],
-  [91, 79, 3], [92, 104, 2.1], [8, 150, 2.8], [92, 142, 3.3], [7, 170, 3.5], [14, 177, 2.2], [90, 172, 3.2], [82, 179, 2], [6, 26, 2.2], [95, 34, 2.6],
+  [9, 99, 1.9], [13, 72, 2.3], [29, 51, 2.5], [74, 54, 2.2], [90, 81, 2], [91, 168, 2.3], [9, 170, 1.9],
 ];
 
 function Flower({ x, y, r }: { x: number; y: number; r: number }) {
@@ -72,18 +71,16 @@ const LAYER = "absolute inset-0 h-full w-full overflow-visible";
 function GateHalf() {
   const top = (x: number) => 90 - Math.sqrt(Math.max(0, 38 * 38 - (x - 50) * (x - 50)));
   return (
-    <g fill="none" strokeLinecap="round" style={{ stroke: col("footerBackground") }}>
-      <path d="M13 168V90A37 37 0 0 1 49.4 53V168Z" strokeWidth={1.5} />
-      {[19, 25, 31, 37, 43].map((x) => (
+    <g fill="none" strokeLinecap="round" style={{ stroke: col("accent") }}>
+      <path d="M13 168V90A37 37 0 0 1 49.4 53V168Z" strokeWidth={0.9} />
+      {[21, 30, 40].map((x) => (
         <g key={x}>
-          <path d={`M${x} 167V${(top(x) + 4).toFixed(1)}`} strokeWidth={0.8} />
-          <circle cx={x} cy={top(x) + 4} r={1.1} style={{ fill: col("footerBackground") }} stroke="none" />
+          <path d={`M${x} 167V${(top(x) + 4).toFixed(1)}`} strokeWidth={0.45} />
+          <circle cx={x} cy={top(x) + 4} r={0.7} style={{ fill: col("accent") }} stroke="none" />
         </g>
       ))}
-      <path d="M13 96H49.4M13 142H49.4M13 147H49.4" strokeWidth={0.9} />
-      {/* krullen */}
-      <path d="M49 119C41 108 29 110 30 118C31 124 39 123 38 118M49 119C41 130 29 128 30 120" strokeWidth={0.8} />
-      <path d="M13 96C20 86 30 88 29 93C28 96 24 95 25 93M49 96C42 86 32 88 33 93" strokeWidth={0.7} />
+      <path d="M13 96H49.4M13 146H49.4" strokeWidth={0.55} />
+      <path d="M49 119C41 108 29 110 30 118C31 124 39 123 38 118" strokeWidth={0.5} />
     </g>
   );
 }
@@ -95,7 +92,7 @@ export function LandgoedReveal({ config, opening, onOpen }: Props) {
   const swing = (angle: number, hinge: number): CSSProperties => ({
     transformOrigin: `${hinge}% 55%`,
     transform: opening ? `rotateY(${angle}deg)` : "rotateY(0deg)",
-    transition: `transform 950ms cubic-bezier(.55,0,.3,1) ${opening ? "200ms" : "0ms"}`,
+    transition: `transform 1300ms cubic-bezier(.45,0,.35,1) ${opening ? "150ms" : "0ms"}`,
   });
   const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 300ms ease" };
 
@@ -106,7 +103,7 @@ export function LandgoedReveal({ config, opening, onOpen }: Props) {
         className="absolute inset-0"
         style={{
           opacity: opening ? 0 : 1,
-          transition: `opacity 500ms ease ${opening ? "1250ms" : "0ms"}`,
+          transition: `opacity 850ms ease ${opening ? "900ms" : "0ms"}`,
         }}
       >
         <div
@@ -116,8 +113,8 @@ export function LandgoedReveal({ config, opening, onOpen }: Props) {
             height: "max(200cqw, 100cqh)",
             perspective: "900px",
             transformOrigin: "50% 55%",
-            transform: `translate(-50%, -50%) scale(${opening ? 2.9 : 1})`,
-            transition: `transform 1250ms cubic-bezier(.6,0,.35,1) ${opening ? "550ms" : "0ms"}`,
+            transform: `translate(-50%, -50%) scale(${opening ? 1.35 : 1})`,
+            transition: `transform 1250ms cubic-bezier(.45,0,.4,1) ${opening ? "500ms" : "0ms"}`,
           }}
         >
           {/* zacht waas achter de spijlen */}
@@ -125,10 +122,10 @@ export function LandgoedReveal({ config, opening, onOpen }: Props) {
             <path d={OPENING} style={{ fill: col("surface"), opacity: opening ? 0 : 0.93, transition: `opacity 700ms ease ${opening ? "350ms" : "0ms"}` }} />
           </svg>
 
-          <svg aria-hidden="true" viewBox="0 0 100 200" className={LAYER} style={swing(104, 13)}>
+          <svg aria-hidden="true" viewBox="0 0 100 200" className={LAYER} style={swing(88, 13)}>
             <GateHalf />
           </svg>
-          <svg aria-hidden="true" viewBox="0 0 100 200" className={LAYER} style={swing(-104, 87)}>
+          <svg aria-hidden="true" viewBox="0 0 100 200" className={LAYER} style={swing(-88, 87)}>
             <g transform="translate(100 0) scale(-1 1)">
               <GateHalf />
             </g>
@@ -140,9 +137,9 @@ export function LandgoedReveal({ config, opening, onOpen }: Props) {
             {LEAVES.map((l, i) => (
               <path key={i} d={LEAF} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r}) scale(${l.s.toFixed(2)})`} style={{ fill: TINTS[l.tint] }} />
             ))}
-            <path d="M12 168V90A38 38 0 0 1 88 90V168" fill="none" strokeWidth={3} style={{ stroke: col("surface") }} />
-            <path d="M9.4 168V90A40.6 40.6 0 0 1 90.6 90V168" fill="none" strokeWidth={1.1} strokeLinecap="round" strokeDasharray="0.1 2.6" style={{ stroke: col("surface") }} />
-            <path d="M5 168H95" strokeWidth={3} strokeLinecap="round" style={{ stroke: col("surface") }} />
+            <path d="M12 168V90A38 38 0 0 1 88 90V168" fill="none" strokeWidth={1.8} style={{ stroke: col("surface") }} />
+            <path d="M9.4 168V90A40.6 40.6 0 0 1 90.6 90V168" fill="none" strokeWidth={0.6} strokeLinecap="round" strokeDasharray="0.1 2.6" style={{ stroke: col("surface") }} />
+            <path d="M9 168H91" strokeWidth={1.4} strokeLinecap="round" style={{ stroke: col("surface") }} />
             {FLOWERS.map(([x, y, r], i) => (
               <Flower key={i} x={x} y={y} r={r} />
             ))}
@@ -154,9 +151,9 @@ export function LandgoedReveal({ config, opening, onOpen }: Props) {
             className="absolute left-1/2"
             style={{
               top: "59.5%",
-              width: "24%",
+              width: "19%",
               aspectRatio: "100 / 92",
-              transform: `translate(-50%, -50%) scale(${opening ? 1.5 : 1}) rotate(${opening ? 12 : 0}deg)`,
+              transform: `translate(-50%, -50%) scale(${opening ? 0.9 : 1})`,
               containerType: "inline-size",
               ...fade,
               transition: "opacity 300ms ease, transform 400ms ease",
