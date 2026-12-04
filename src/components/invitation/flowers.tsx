@@ -3,7 +3,7 @@
 import { BlockImage, TextCta } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { blockKey, formatDateLong, mapsHref } from "@/lib/invitation/format";
+import { blockKey, formatDateLong, mapsHref, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -249,7 +249,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
             <p className={`mx-auto max-w-[12rem] text-[0.5rem] leading-relaxed ${CAPS}`} style={{ color: col("muted") }}>
               {block.eyebrow}
             </p>
-            <div className="mt-7 text-[2.1rem] leading-[1.15] tracking-[0.16em] uppercase" style={heading}>
+            <div className="mt-7 leading-[1.15] tracking-[0.16em] uppercase" style={{ ...heading, fontSize: `${2.1 * nameScale(9, config.partner1, config.partner2)}rem` }}>
               <p>{config.partner1}</p>
               <p className="my-0.5 text-[1.9rem] leading-none tracking-normal normal-case italic" style={{ ...script, color: col("accent") }}>
                 en

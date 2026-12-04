@@ -4,10 +4,10 @@ import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { formatDateDots, formatDateLong } from "@/lib/invitation/format";
+import { formatDateDots, formatDateLong, nameScale } from "@/lib/invitation/format";
 import { useCountdown } from "./use-countdown";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "nature": papieren textuur, gescheurde randen tussen de secties, botanische
@@ -412,13 +412,13 @@ export function NatureBlockSection({
             <div className="relative" style={{ textShadow: "0 1px 16px rgb(0 0 0 / .35)" }}>
               <p className="text-[0.58rem] tracking-[0.32em] uppercase opacity-90">{block.eyebrow}</p>
               <div className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2.5">
-                <span className="text-[2.9rem] leading-[1.15]" style={script}>
+                <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.9 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                   {config.partner1}
                 </span>
                 <span className="text-[1.4rem] italic opacity-90" style={heading}>
                   &amp;
                 </span>
-                <span className="text-[2.9rem] leading-[1.15]" style={script}>
+                <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.9 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                   {config.partner2}
                 </span>
               </div>

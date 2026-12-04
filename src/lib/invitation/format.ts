@@ -130,3 +130,12 @@ export function textCta(block: TextBlock): { href: string; label: string } | nul
 export function blockKey(b: Block): string {
   return b.type === "text" || b.type === "image" ? `${b.type}:${b.id}` : b.type;
 }
+
+/**
+ * Schaalfactor (0,4 tot 1) voor namen: tot `fits` tekens blijft de standaardgrootte staan, daarboven wordt het
+ * lettertype kleiner zodat een lange naam binnen het ontwerp blijft passen.
+ */
+export function nameScale(fits: number, ...names: string[]) {
+  const longest = Math.max(1, ...names.map((n) => n.trim().length));
+  return Math.max(0.4, Math.min(1, fits / longest));
+}

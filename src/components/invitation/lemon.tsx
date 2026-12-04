@@ -6,7 +6,7 @@ import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "lemon": blauw-geel gestreept behang, crèmekaarten met een gestreepte rand (boven en onder),
@@ -315,7 +315,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
             <Caps className="relative" color={col("muted")}>
               {block.eyebrow}
             </Caps>
-            <InvTitle className="relative mt-4 text-[2.5rem] leading-[1.05] tracking-[0.14em] uppercase" style={{ ...heading, color: col("text") }}>
+            <InvTitle className="relative mt-4 leading-[1.05] tracking-[0.14em] uppercase" style={{ ...heading, color: col("text"), fontSize: `${2.5 * nameScale(8, config.partner1, config.partner2)}rem` }}>
               {config.partner1}
               <span className="block text-[2.6rem] leading-[0.9] tracking-normal normal-case" style={{ ...script, color: col("accent") }}>
                 &amp;

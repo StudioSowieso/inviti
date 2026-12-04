@@ -11,6 +11,7 @@ import {
   mapsHref,
   monogram,
   targetTimestamp,
+  nameScale,
 } from "@/lib/invitation/format";
 import type {
   Block,
@@ -596,7 +597,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
 
           {/* Namen: groot, verspringend, met een ring om de ampersand */}
           <div className="mt-8" style={heading}>
-            <p className="text-left text-[3.4rem] leading-[0.95] font-normal tracking-tight break-words">{config.partner1}</p>
+            <p className="text-left leading-[0.95] font-normal tracking-tight break-words" style={{ fontSize: `${3.4 * nameScale(10, config.partner1, config.partner2)}rem` }}>{config.partner1}</p>
             <div className="my-3 flex items-center gap-3" style={{ color: col("accent") }}>
               <span className="h-px flex-1" style={{ background: "currentColor", opacity: 0.45 }} />
               <span
@@ -606,7 +607,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
                 &amp;
               </span>
             </div>
-            <p className="text-right text-[3.4rem] leading-[0.95] font-normal tracking-tight break-words">{config.partner2}</p>
+            <p className="text-right leading-[0.95] font-normal tracking-tight break-words" style={{ fontSize: `${3.4 * nameScale(10, config.partner1, config.partner2)}rem` }}>{config.partner2}</p>
           </div>
 
           {/* Datum als drie vakken */}

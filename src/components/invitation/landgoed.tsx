@@ -6,7 +6,7 @@ import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref, formatDateLong } from "@/lib/invitation/format";
+import { blockKey, mapsHref, formatDateLong, nameScale } from "@/lib/invitation/format";
 import { Flourish, OvalFrame, Vine } from "./landgoed-art";
 
 /**
@@ -165,13 +165,13 @@ function LandgoedHero({ block, config, names }: { block: Extract<Block, { type: 
         <div className="mx-auto" style={{ height: "0.3cqw", width: "16cqw", marginTop: "4cqw", background: col("accent"), opacity: 0.6 }} />
 
         <InvTitle aria-label={names} style={{ marginTop: "11cqw" }}>
-          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "15.5cqw", lineHeight: 1.05, fontWeight: 400 }}>
+          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${15.5 * nameScale(8, config.partner1, config.partner2)}cqw`, lineHeight: 1.05, fontWeight: 400 }}>
             {config.partner1}
           </span>
           <span className="block" style={{ ...script, color: col("accent"), fontSize: "12cqw", lineHeight: 1.1, margin: "2cqw 0" }}>
             en
           </span>
-          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "15.5cqw", lineHeight: 1.05, fontWeight: 400 }}>
+          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${15.5 * nameScale(8, config.partner1, config.partner2)}cqw`, lineHeight: 1.05, fontWeight: 400 }}>
             {config.partner2}
           </span>
         </InvTitle>

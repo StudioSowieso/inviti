@@ -6,7 +6,7 @@ import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 import { BourgCard, BourgStripes, Doodle, WOBBLE, type DoodleKind } from "./bourgondisch-art";
 
 /**
@@ -242,7 +242,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
               )}
               <InvTitle
                 className="mt-3 leading-[1.1] text-balance"
-                style={{ ...script, color: col("text"), fontSize: "min(12cqw, 3.4rem)" }}
+                style={{ ...script, color: col("text"), fontSize: `calc(min(12cqw, 3.4rem) * ${nameScale(9, config.partner1, config.partner2)})` }}
                 aria-label={names}
               >
                 {config.partner1} <span style={{ color: col("accent") }}>&amp;</span> {config.partner2}

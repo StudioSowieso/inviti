@@ -6,7 +6,7 @@ import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref, formatDateLong } from "@/lib/invitation/format";
+import { blockKey, mapsHref, formatDateLong, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "lago": modern en Italiaans: dunne, hoge hoofdletters voor de namen, sierlijk schrift voor de accenten,
@@ -130,13 +130,13 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
             <StoryImg src={block.photo || LAGO_HERO_PHOTO} />
             <div aria-hidden="true" className="absolute inset-0" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${col("footerBackground")} 58%, transparent), color-mix(in srgb, ${col("footerBackground")} 74%, transparent))` }} />
             <InvTitle className="relative" aria-label={names} style={{ color: col("background") }}>
-              <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
+              <span className="block uppercase" style={{ ...heading, fontSize: `${20 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 0.98, letterSpacing: "0.02em" }}>
                 {config.partner1}
               </span>
               <span className="relative block" style={{ ...script, fontSize: "15cqw", lineHeight: 1, margin: "-2cqw 0", zIndex: 1 }}>
                 en
               </span>
-              <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
+              <span className="block uppercase" style={{ ...heading, fontSize: `${20 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 0.98, letterSpacing: "0.02em" }}>
                 {config.partner2}
               </span>
             </InvTitle>

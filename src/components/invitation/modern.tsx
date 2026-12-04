@@ -4,10 +4,10 @@ import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { formatDateDots } from "@/lib/invitation/format";
+import { formatDateDots, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "modern": editorial zwart-wit. Witte kaarten met afgeronde hoeken op een greige achtergrond,
@@ -252,7 +252,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           className="relative mx-3 mt-3 overflow-hidden rounded-[1.4rem] px-6 pt-8 pb-12"
           style={{ background: col("surface") }}
         >
-          <p className="text-right text-[0.95rem] tracking-[0.18em]" style={{ ...sans, fontWeight: 400 }}>
+          <p className="text-right tracking-[0.18em]" style={{ ...sans, fontWeight: 400, fontSize: `${0.95 * nameScale(22, names)}rem` }}>
             {names}
           </p>
           <div className="relative mt-3 h-[27.5rem]">

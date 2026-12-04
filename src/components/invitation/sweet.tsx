@@ -6,7 +6,7 @@ import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "sweet": een gestreept behang in twee kleuren met witte boogkaarten, een dubbele rand, een
@@ -230,7 +230,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
                 <span className="block leading-[0.98]">{yy}</span>
               </InvTitle>
               <Bow size={46} className="mx-auto mt-4" />
-              <p className="mt-4 text-[0.82rem] tracking-[0.3em]" style={{ color: col("text") }}>
+              <p className="mt-4 tracking-[0.3em]" style={{ color: col("text"), fontSize: `${0.82 * nameScale(20, names)}rem` }}>
                 {names}
               </p>
               <p className="-mt-1 text-[2.3rem] leading-none" style={{ ...script, color: col("text") }}>

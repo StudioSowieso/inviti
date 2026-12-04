@@ -6,7 +6,7 @@ import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref, formatDateLong } from "@/lib/invitation/format";
+import { blockKey, mapsHref, formatDateLong, nameScale } from "@/lib/invitation/format";
 import { BurgStripes, WavyCard, WavyFrame } from "./burgundy-art";
 
 /**
@@ -142,13 +142,13 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
             </p>
 
             <InvTitle className="text-center break-words" aria-label={names}>
-              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "21cqw", lineHeight: 1.02 }}>
+              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${21 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 1.02 }}>
                 {config.partner1}
               </span>
               <span className="block" style={{ ...script, color: col("text"), fontSize: "11cqw", lineHeight: 1.2, margin: "1cqw 0" }}>
                 en
               </span>
-              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "21cqw", lineHeight: 1.02 }}>
+              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${21 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 1.02 }}>
                 {config.partner2}
               </span>
             </InvTitle>

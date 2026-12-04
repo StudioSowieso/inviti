@@ -3,7 +3,7 @@
 import { BlockImage, TextCta } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { blockKey, formatDateLong, mapsHref } from "@/lib/invitation/format";
+import { blockKey, formatDateLong, mapsHref, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -135,7 +135,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
             <p className="text-[0.52rem] tracking-[0.2em] uppercase" style={{ color: col("muted") }}>
               {block.eyebrow}
             </p>
-            <div className="mt-5 text-[2.9rem] leading-[0.92] tracking-tight uppercase" style={{ ...heading, color: col("accent") }}>
+            <div className="mt-5 leading-[0.92] tracking-tight uppercase" style={{ ...heading, color: col("accent"), fontSize: `${2.9 * nameScale(8, config.partner1, config.partner2)}rem` }}>
               <p className="break-words">{config.partner1}</p>
               <p className="my-1 text-[1.9rem] leading-none normal-case" style={{ ...script, color: col("text") }}>
                 &amp;

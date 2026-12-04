@@ -4,10 +4,10 @@ import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { formatDateDots, formatDateLong } from "@/lib/invitation/format";
+import { formatDateDots, formatDateLong, nameScale } from "@/lib/invitation/format";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { ChapelIcon, EnvelopeIcon, NatureCountdown, programIcon } from "./nature";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "leaf": rustig en elegant. Gladde vlakken zonder gescheurde randen, een boogvormige foto,
@@ -321,13 +321,13 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
           <HeroBranch className="-mx-2 mt-2" style={{ width: "calc(100% + 1rem)" }} />
           <div className="-mt-2">
             <div className="flex flex-wrap items-baseline justify-center gap-x-2.5">
-              <span className="text-[2.8rem] leading-[1.15]" style={script}>
+              <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                 {config.partner1}
               </span>
               <span className="text-[1.35rem] italic" style={{ ...heading, color: col("accent") }}>
                 &amp;
               </span>
-              <span className="text-[2.8rem] leading-[1.15]" style={script}>
+              <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                 {config.partner2}
               </span>
             </div>
