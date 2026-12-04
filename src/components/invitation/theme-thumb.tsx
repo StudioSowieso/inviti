@@ -505,7 +505,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           </p>
           <div className="relative mt-1 flex-1">
             <span
-              className="absolute top-1 left-0 whitespace-nowrap text-[1.3rem] leading-none"
+              className="absolute top-1 left-0 whitespace-nowrap text-[0.95rem] leading-none"
               style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontFamily: fontStack(scriptFontFor(theme)), fontWeight: 500 }}
             >
               Wij gaan trouwen
