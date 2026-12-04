@@ -732,6 +732,46 @@ const EXTRA_PALETTES: Record<string, PaletteDef[]> = {
       },
     },
   ],
+  cheers: [
+    {
+      slug: "groen-blauw",
+      title: "Groen & blauw",
+      colors: {
+        background: "#eeebe4",
+        surface: "#f7f4ee",
+        surfaceAlt: "#a9c8e8",
+        text: "#4a504a",
+        muted: "#767c76",
+        line: "#ddd8cc",
+        accent: "#2f9a4a",
+        buttonBackground: "#2f9a4a",
+        buttonText: "#f4f8f2",
+        footerBackground: "#2f9a4a",
+        footerText: "#eef6ec",
+        envelope: "#a9c8e8",
+        envelopeCard: "#eeebe4",
+      },
+    },
+    {
+      slug: "koraal",
+      title: "Koraal",
+      colors: {
+        background: "#f6efe3",
+        surface: "#fbf6ec",
+        surfaceAlt: "#ea7a5e",
+        text: "#d4573d",
+        muted: "#a9705e",
+        line: "#e8d9c6",
+        accent: "#ea6a4d",
+        buttonBackground: "#ea6a4d",
+        buttonText: "#fff7ee",
+        footerBackground: "#ea6a4d",
+        footerText: "#fff3e8",
+        envelope: "#f2c26b",
+        envelopeCard: "#f6efe3",
+      },
+    },
+  ],
 };
 
 // ---------- Automatische varianten voor thema's die geen handgekozen paletten hebben ----------

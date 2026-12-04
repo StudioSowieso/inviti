@@ -26,6 +26,8 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   Allura: { css2: "Allura", kind: "script" },
   "Mrs Saint Delafield": { css2: "Mrs+Saint+Delafield", kind: "script" },
   Yellowtail: { css2: "Yellowtail", kind: "script" },
+  "Covered By Your Grace": { css2: "Covered+By+Your+Grace", kind: "script" },
+  "Zilla Slab": { css2: "Zilla+Slab:wght@400;500;600", kind: "serif" },
   "Kaushan Script": { css2: "Kaushan+Script", kind: "script" },
 };
 

@@ -49,6 +49,7 @@ const SKINS: Record<ThemeStyle, Skin> = {
   klaproos: { backdrop: "background", card: { border: thin() }, name: caps(6, 0.04), button: "outline" },
   winter: { backdrop: "background", card: { border: thin(70) }, name: caps(5.2, 0.14), button: "outline" },
   reis: { backdrop: "footerBackground", card: {}, name: caps(6.4), button: "solid" },
+  cheers: { backdrop: "background", card: {}, name: { ...heading, fontSize: "9cqw" }, photo: { borderRadius: "1cqw" }, button: "solid" },
   terra: { backdrop: "surface", card: {}, name: caps(6.4, 0.04), photo: ARCH, button: "solid" },
 };
 

@@ -10,7 +10,7 @@ export type ThemeCategory = { id: string; title: string; slugs: string[] };
 export const THEME_CATEGORIES: ThemeCategory[] = [
   { id: "meest-gekozen", title: "Meest gekozen", slugs: ["leaf", "sweet", "creme-taupe"] },
   { id: "modern", title: "Modern", slugs: ["modern", "terra", "creme-taupe", "lago", "groots"] },
-  { id: "kleurrijk", title: "Kleurrijk", slugs: ["sweet", "sunset", "lemon", "burgundy"] },
+  { id: "kleurrijk", title: "Kleurrijk", slugs: ["sweet", "sunset", "cheers", "lemon", "burgundy"] },
   { id: "natuur", title: "Natuur", slugs: ["nature", "leaf", "flowers", "landgoed", "klaproos", "winter"] },
   { id: "feestelijk", title: "Feestelijk", slugs: ["bourgondisch", "illustrated", "jullie-reis"] },
 ];

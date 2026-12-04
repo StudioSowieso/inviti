@@ -11,6 +11,7 @@ import { Poppy, PoppyStem } from "./klaproos-art";
 import { FirBranch } from "./winter-art";
 import { Globe, Stamp } from "./reis-art";
 import { ArchStripes } from "./terra-art";
+import { Heart, WavyPhoto } from "./cheers-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch, LemonSprig } from "./lemon";
@@ -48,6 +49,28 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             <p className="uppercase" style={nm}>Finn</p>
             <Stamp waves top="Emma & Finn" bottom="12.09.2027" className="mx-auto" style={{ width: "36cqw", marginTop: "1cqw", rotate: "-5deg", opacity: 0.8 }} />
           </Ticket>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "cheers") {
+    // Zelfde opbouw als het beginscherm: stiftkop, golvend fotokader met de namen eroverheen en de datum rechtsonder
+    const mk = { fontFamily: fontStack(theme.headingFont), color: c.accent, lineHeight: 1 } as CSSProperties;
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative" style={{ aspectRatio: "100 / 112" }}>
+          <p className="absolute inset-x-0 text-center" style={{ ...mk, top: "5cqw", fontSize: "10cqw" }}>Jullie zijn uitgenodigd</p>
+          <WavyPhoto className="absolute" style={{ left: "21cqw", top: "17cqw", width: "58cqw" }} />
+          <p className="absolute" style={{ ...mk, left: "8cqw", top: "66cqw", fontSize: "12cqw", rotate: "-5deg", textShadow: "0 0 2cqw " + c.background }}>
+            Emma
+            <span className="block" style={{ paddingLeft: "8cqw" }}>&amp; Finn <Heart className="inline-block" style={{ width: "4cqw", color: c.surfaceAlt }} /></span>
+          </p>
+          <p className="absolute text-right" style={{ right: "8cqw", bottom: "5cqw", fontFamily: fontStack(theme.bodyFont), fontSize: "4cqw", letterSpacing: "0.14em", color: c.text, fontWeight: 600, lineHeight: 1.4 }}>
+            ZATERDAG<br />12.09.2027
+          </p>
         </div>
       </div>
     );

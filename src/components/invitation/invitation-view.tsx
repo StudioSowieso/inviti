@@ -33,6 +33,8 @@ import { GrootsBlockSection } from "./groots";
 import { GrootsEnvelope } from "./groots-envelope";
 import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
+import { CheersBlockSection } from "./cheers";
+import { CheersEnvelope } from "./cheers-envelope";
 import { TerraBlockSection } from "./terra";
 import { TerraEnvelope } from "./terra-envelope";
 import { ReisBlockSection } from "./reis";
@@ -363,6 +365,7 @@ export function InvitationView({
   const winter = theme.style === "winter";
   const reis = theme.style === "reis";
   const terra = theme.style === "terra";
+  const cheers = theme.style === "cheers";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -393,7 +396,9 @@ export function InvitationView({
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
           {visibleBlocks.map((b, i) => {
-            const section = terra ? (
+            const section = cheers ? (
+              <CheersBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : terra ? (
               <TerraBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : reis ? (
               <ReisBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -496,6 +501,8 @@ export function InvitationView({
         {stage !== "open" &&
           (config.animation === "reveal" ? (
             <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : cheers ? (
+            <CheersEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : terra ? (
             <TerraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : reis ? (

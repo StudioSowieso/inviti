@@ -476,6 +476,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "terra",
   },
+  {
+    slug: "cheers",
+    title: "Cheers",
+    description:
+      "Kleurrijk en speels: crèmepapier met stiftletters in felroze, een zwart-wit foto met een oranje golvend kader waar de namen overheen vallen en een datum in slab-kapitalen.",
+    colors: {
+      background: "#eeebe4",
+      surface: "#f7f4ee",
+      surfaceAlt: "#ee8a2e",
+      text: "#cf6a1c",
+      muted: "#a8693d",
+      line: "#e0d6c6",
+      accent: "#e42f8e",
+      buttonBackground: "#e42f8e",
+      buttonText: "#fff6ee",
+      footerBackground: "#e42f8e",
+      footerText: "#fff1e6",
+      envelope: "#b5603c",
+      envelopeCard: "#eeebe4",
+    },
+    headingFont: "Covered By Your Grace",
+    bodyFont: "Zilla Slab",
+    scriptFont: "Covered By Your Grace",
+    buttonShape: "square",
+    style: "cheers",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

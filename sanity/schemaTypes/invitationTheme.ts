@@ -17,10 +17,12 @@ const FONTS = [
   "Josefin Sans",
   "DM Sans",
   "Manrope",
+  "Zilla Slab",
+  "Covered By Your Grace",
 ];
 
 // Sierlettertypes voor namen en afsluiting (alleen zichtbaar bij de stijlen "Landschap", "Blad", "Strak", "Zoet" en "Limoen").
-const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock"];
+const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock", "Covered By Your Grace"];
 
 const colorField = (name: string, title: string, description: string) =>
   defineField({
@@ -124,6 +126,7 @@ export const invitationTheme = defineType({
           { title: "Winter (greige papier, dennentakken in de hoeken, dennenappel, gespatieerde hoofdletters)", value: "winter" },
           { title: "Reis (reisticket op donkerblauw, wereldbol, vluchtroutes, stempels, kalender met hartje)", value: "reis" },
           { title: "Terra (terracotta op wit papier, datum onder elkaar, dunne lijnen, hoofdletternamen met sierlijk 'en', gestreepte boog)", value: "terra" },
+          { title: "Cheers (crèmepapier, stiftletters in felle kleur, zwart-wit foto met golvend kader, datum in slab-kapitalen)", value: "cheers" },
           { title: "Groots (enorme handschriftnamen, kleine hoofdletters, dunne lijnen, één inktkleur)", value: "groots" },
           { title: "Proost (kobaltblauw op boterkleurig papier, getekende glazen en strikken, rivier van wijn)", value: "illustrated" },
         ],
