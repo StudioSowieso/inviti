@@ -39,7 +39,7 @@ function numericDate(date: string) {
 /** Lettergrootte (in cqw) van een handschriftnaam, zodat de langste naam net binnen het blad blijft. */
 export function scriptSize(...names: string[]) {
   const longest = Math.max(4, ...names.map((n) => n.length));
-  return Math.min(31, 98 / (longest * 0.44));
+  return Math.min(27, 78 / (longest * 0.44));
 }
 
 function Wrap({ type, tone, children, className = "", pad = "14cqw 9cqw" }: { type: string; tone: Tone; children: ReactNode; className?: string; pad?: string }) {
@@ -113,7 +113,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
     case "hero": {
       const size = scriptSize(config.partner1, config.partner2);
       // De tweede naam deelt zijn regel met "en" en houdt rechts ruimte over voor de uithalen van het handschrift.
-      const secondSize = Math.min(size, 68 / (Math.max(4, config.partner2.length) * 0.44));
+      const secondSize = Math.min(size, 56 / (Math.max(4, config.partner2.length) * 0.44));
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ background: col("background"), color: col("text"), ...CONTAINER }}>
           <div className="relative" style={{ aspectRatio: "100 / 128" }}>
@@ -123,12 +123,12 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
               </p>
             )}
             <InvTitle className="absolute inset-x-0" aria-label={names} style={{ top: "17cqw" }}>
-              <span className="block" style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, marginLeft: "-1.5cqw", paddingLeft: "3cqw", whiteSpace: "nowrap" }}>
+              <span className="block" style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, paddingLeft: "10cqw", whiteSpace: "nowrap" }}>
                 {config.partner1}
               </span>
-              <span className="flex items-end justify-between" style={{ marginTop: "-2cqw", padding: "0 3cqw 0 6cqw" }}>
+              <span className="flex items-end justify-between" style={{ marginTop: "-2cqw", padding: "0 11cqw 0 10cqw" }}>
                 <span style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1, textTransform: "uppercase", marginBottom: "6cqw", letterSpacing: "0.04em" }}>en</span>
-                <span style={{ ...script, fontSize: `${secondSize}cqw`, lineHeight: 0.95, whiteSpace: "nowrap", marginRight: "5cqw" }}>{config.partner2}</span>
+                <span style={{ ...script, fontSize: `${secondSize}cqw`, lineHeight: 0.95, whiteSpace: "nowrap" }}>{config.partner2}</span>
               </span>
             </InvTitle>
             <div className="absolute inset-x-0 text-center" style={{ top: "78cqw" }}>
