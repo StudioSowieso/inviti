@@ -116,22 +116,23 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
       const secondSize = Math.min(size, 56 / (Math.max(4, config.partner2.length) * 0.44));
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ background: col("background"), color: col("text"), ...CONTAINER }}>
-          <div className="relative" style={{ aspectRatio: "100 / 128" }}>
+          {/* Alles staat onder elkaar, zodat de ruimte meeschaalt met de grootte van de namen. */}
+          <div className="relative" style={{ padding: "10cqw 0 15cqw" }}>
             {block.eyebrow && (
-              <p className="absolute inset-x-0 text-center" style={{ ...caps(3.4, 0.24), top: "10cqw" }}>
+              <p className="text-center" style={caps(3.4, 0.24)}>
                 {block.eyebrow}
               </p>
             )}
-            <InvTitle className="absolute inset-x-0" aria-label={names} style={{ top: "17cqw" }}>
+            <InvTitle aria-label={names} style={{ marginTop: block.eyebrow ? "4cqw" : 0 }}>
               <span className="block" style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, paddingLeft: "10cqw", whiteSpace: "nowrap" }}>
                 {config.partner1}
               </span>
               <span className="flex items-end justify-between" style={{ marginTop: "-2cqw", padding: "0 11cqw 0 10cqw" }}>
-                <span style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1, textTransform: "uppercase", marginBottom: "6cqw", letterSpacing: "0.04em" }}>en</span>
+                <span style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1, textTransform: "uppercase", marginBottom: `${Math.max(2.5, size * 0.22)}cqw`, letterSpacing: "0.04em" }}>en</span>
                 <span style={{ ...script, fontSize: `${secondSize}cqw`, lineHeight: 0.95, whiteSpace: "nowrap" }}>{config.partner2}</span>
               </span>
             </InvTitle>
-            <div className="absolute inset-x-0 text-center" style={{ top: "78cqw" }}>
+            <div className="text-center" style={{ marginTop: "12cqw" }}>
               <Rule h={11} />
               {date && (
                 <p className="tabular-nums" style={{ ...heading, fontSize: "9cqw", lineHeight: 1, marginTop: "6cqw", letterSpacing: "0.06em" }}>

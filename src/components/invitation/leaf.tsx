@@ -194,7 +194,7 @@ export function BranchPair({ size = 190, className = "" }: { size?: number; clas
 export function HeroBranch({ className = "", style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg
-      viewBox="0 0 320 235"
+      viewBox="12 0 308 235"
       aria-hidden="true"
       className={`inv-sway-slow block w-full ${className}`}
       style={{ color: col("accent"), ...style }}
@@ -316,9 +316,10 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
   switch (block.type) {
     case "hero":
       return (
-        <section data-block="hero" className="relative px-6 pt-10 pb-14 text-center" style={{ background: col("surface") }}>
+        <section data-block="hero" className="relative overflow-hidden px-6 pt-10 pb-14 text-center" style={{ background: col("surface") }}>
           <Eyebrow>{block.eyebrow}</Eyebrow>
-          <HeroBranch className="-mx-2 mt-2" style={{ width: "calc(100% + 1rem)" }} />
+          {/* de takken lopen door tot aan de rand van het scherm */}
+          <HeroBranch className="-mx-6 mt-2" style={{ width: "calc(100% + 3rem)" }} />
           <div className="-mt-2">
             <div className="flex flex-wrap items-baseline justify-center gap-x-2.5">
               <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
