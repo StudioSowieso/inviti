@@ -107,6 +107,7 @@ export function Configurator({
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [replayKey, setReplayKey] = useState(0);
   const [playKey, setPlayKey] = useState(0);
+  const [openKey, setOpenKey] = useState(0);
   const [viewStage, setViewStage] = useState<"closed" | "opening" | "open">("open");
   const [fullPreview, setFullPreview] = useState(false);
   // Alleen om in het voorbeeld de persoonlijke variant te zien; wordt niet opgeslagen.
@@ -367,6 +368,15 @@ export function Configurator({
     setReplayKey((k) => k + 1);
     setMobileView("preview");
   }
+
+  // Bij de stap Animatie staat het voorbeeld klaar op het beginscherm, nog te openen. Bij het verlaten van
+  // die stap tonen we weer de inhoud. Werkt ook als de editor direct op deze stap laadt.
+  const previousTab = useRef(tab);
+  useEffect(() => {
+    if (tab === "animatie") setReplayKey((k) => k + 1);
+    else if (previousTab.current === "animatie") setOpenKey((k) => k + 1);
+    previousTab.current = tab;
+  }, [tab]);
 
   /** Staat het voorbeeld al op het beginscherm, dan speelt de animatie af; anders gaan we eerst daarheen. */
   function replay() {
@@ -892,6 +902,7 @@ export function Configurator({
                   startOpen
                   replayKey={replayKey}
                   playKey={playKey}
+                  openKey={openKey}
                   onStageChange={setViewStage}
                   focusBlock={tab === "blokken" ? openBlock : null}
                   showEmptyImages

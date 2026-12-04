@@ -133,6 +133,8 @@ export type InvitationViewProps = {
   replayKey?: number;
   /** Elke verhoging speelt de animatie af als de uitnodiging op het beginscherm staat. */
   playKey?: number;
+  /** Verhogen toont meteen de inhoud, zonder de animatie af te spelen. */
+  openKey?: number;
   /** Meldt of de uitnodiging op het beginscherm (closed), aan het openen of open is. */
   onStageChange?: (stage: Stage) => void;
   /** Scrollt naar dit blok (bijvoorbeeld het blok dat je net bewerkt). */
@@ -154,6 +156,7 @@ export function InvitationView({
   startOpen = false,
   replayKey = 0,
   playKey = 0,
+  openKey = 0,
   onStageChange,
   focusBlock = null,
   onRsvp,
@@ -168,6 +171,7 @@ export function InvitationView({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handledReplay = useRef(replayKey);
   const handledPlay = useRef(playKey);
+  const handledOpen = useRef(openKey);
 
   const cssVars = useMemo(() => {
     const vars: Record<string, string> = {
@@ -194,6 +198,14 @@ export function InvitationView({
       }
     }
   }, [replayKey, hasAnimation]);
+
+  useEffect(() => {
+    if (openKey !== handledOpen.current) {
+      handledOpen.current = openKey;
+      if (timer.current) clearTimeout(timer.current);
+      setStage("open");
+    }
+  }, [openKey]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
