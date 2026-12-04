@@ -14,7 +14,7 @@ import { ArchStripes } from "./terra-art";
 import { Heart, WavyPhoto } from "./cheers-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
-import { LemonBranch, LemonSprig } from "./lemon";
+import { LemonBranch } from "./lemon";
 import { NaturePhoto, SprigDivider, TornEdge } from "./nature";
 
 /** Kleine vooruitblik van een thema: kleuren, lettertypes, knopvorm en (bij "nature") decor. */
@@ -83,20 +83,20 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
       <div className="relative overflow-hidden rounded-xl" style={{ background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
         <div className="relative" style={{ aspectRatio: "100 / 112" }}>
-          <p className="absolute" style={{ ...hd, textTransform: "none", left: "9cqw", top: "8cqw", fontSize: "9cqw", lineHeight: 0.92 }}>
+          <p className="absolute text-center" style={{ ...hd, textTransform: "none", left: "6cqw", width: "22cqw", top: "10cqw", fontSize: "10cqw", lineHeight: 0.92 }}>
             <span className="block">12</span>
             <span className="block">09</span>
             <span className="block">27</span>
           </p>
-          <span aria-hidden="true" className="absolute" style={{ left: "28cqw", top: 0, height: "62cqw", width: "0.4cqw", background: c.accent }} />
-          <div className="absolute" style={{ left: "34cqw", top: "30cqw", width: "60cqw" }}>
+          <span aria-hidden="true" className="absolute" style={{ left: "31cqw", top: "10cqw", height: "70cqw", width: "0.4cqw", background: c.accent }} />
+          <div className="absolute" style={{ left: "37cqw", top: "10cqw", width: "58cqw" }}>
             <p style={{ ...hd, fontSize: "10cqw" }}>Emma</p>
             <p className="flex items-baseline" style={{ marginTop: "-0.5cqw" }}>
               <span style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent, fontSize: "8cqw", lineHeight: 1, marginRight: "0.35em" }}>en</span>
               <span style={{ ...hd, fontSize: "10cqw" }}>Finn</span>
             </p>
           </div>
-          <ArchStripes className="absolute" style={{ left: "34cqw", bottom: 0, width: "40cqw", ["--inv-accent" as string]: c.accent, ["--inv-background" as string]: c.background }} />
+          <ArchStripes className="absolute" style={{ left: "37cqw", bottom: 0, width: "40cqw", ["--inv-accent" as string]: c.accent, ["--inv-background" as string]: c.background }} />
         </div>
       </div>
     );
@@ -316,21 +316,22 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
   }
 
   if (theme.style === "sunset") {
+    // Zelfde opbouw als het beginscherm: een perzikkleurige boogkaart met de namen in serif en een roze halfrond kaartje met de datum
     const vars = { "--inv-accent": c.accent, "--inv-text": c.text, "--inv-surfaceAlt": c.surfaceAlt, "--inv-surface": c.surface } as CSSProperties;
     return (
-      <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl px-5" style={{ ...vars, background: c.background }}>
-        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
-        <div className="relative w-full rounded-2xl px-4 pt-4 pb-11 text-center" style={{ background: c.surface, transform: "rotate(-1.5deg)" }}>
-          <p className="text-[1.25rem] leading-[0.95] tracking-tight uppercase" style={{ fontFamily: fontStack(theme.headingFont), color: c.accent }}>
+      <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl px-6" style={{ ...vars, background: c.background }}>
+        <link rel="stylesheet" href={googleFontsHref("Allura", ...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative w-full px-4 pt-9 pb-12 text-center" style={{ background: c.surface, borderRadius: "50% 50% 0.7rem 0.7rem / 2.6rem 2.6rem 0.7rem 0.7rem" }}>
+          <p className="text-[1.3rem] leading-[1.02]" style={{ fontFamily: fontStack(theme.headingFont), color: c.accent }}>
             Emma
-            <span className="block text-[0.95rem] normal-case" style={{ fontFamily: fontStack(theme.scriptFont), color: c.text }}>
+            <span className="block text-[1.1rem] leading-[1]" style={{ fontFamily: fontStack("Allura"), color: c.text }}>
               &amp;
             </span>
             Finn
           </p>
         </div>
-        <div className="relative -mt-8 w-[62%] px-2 pt-6 pb-2 text-center" style={{ background: c.surfaceAlt, borderRadius: "999px 999px 0.3rem 0.3rem / 100% 100% 0.3rem 0.3rem" }}>
-          <p className="text-[0.9rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent }}>
+        <div className="relative -mt-9 w-[62%] px-2 pt-6 pb-2 text-center" style={{ background: c.surfaceAlt, borderRadius: "999px 999px 0.3rem 0.3rem / 100% 100% 0.3rem 0.3rem" }}>
+          <p className="text-[0.9rem] leading-none" style={{ fontFamily: fontStack(theme.headingFont), color: c.accent }}>
             12 september
           </p>
           <Paperclip className="absolute -bottom-1.5 left-[62%] scale-[0.55]" />
@@ -392,8 +393,8 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <div className="relative flex flex-1 flex-col justify-center overflow-hidden text-center" style={{ background: c.surface }}>
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-1"
-              style={{ backgroundImage: `repeating-linear-gradient(90deg, ${blue} 0 0.16rem, ${c.surface} 0.16rem 0.26rem)` }}
+              className="absolute inset-x-0 top-0 h-[0.3rem]"
+              style={{ background: blue }}
             />
             <LemonBranch className="absolute -top-1 -left-2 w-[36%]" />
             <div className="relative px-3 pt-8 pb-6">
@@ -406,12 +407,11 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
               <p className="text-[0.95rem] leading-none tracking-[0.14em]" style={{ fontFamily: fontStack(theme.headingFont) }}>
                 JUAN
               </p>
-              <LemonSprig width={34} className="mx-auto mt-1.5" />
             </div>
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-1"
-              style={{ backgroundImage: `repeating-linear-gradient(90deg, ${blue} 0 0.16rem, ${c.surface} 0.16rem 0.26rem)` }}
+              className="absolute inset-x-0 bottom-0 h-[0.3rem]"
+              style={{ background: blue }}
             />
           </div>
         </div>
@@ -550,7 +550,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             </p>
             <Branch size={22} />
           </div>
-          <HeroBranch className="mx-auto mt-1" style={{ width: "50%", color: c.accent }} />
+          <HeroBranch className="-mx-4 mt-1" style={{ width: "calc(100% + 2rem)", color: c.accent }} />
           <p className="-mt-1 text-[1.45rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont) }}>
             Emma &amp; Finn
           </p>
