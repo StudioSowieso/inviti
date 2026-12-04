@@ -5,6 +5,7 @@ import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { HalfCard, WavyCard } from "./sunset";
 import { PAPER_NOISE } from "./nature";
 import { OpenButton } from "./open-button";
+import { useAddress } from "./address";
 
 /**
  * Animaties voor het thema "sunset":
@@ -27,18 +28,31 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 }
 
 function NamesCard({ config, opening, label }: { config: InvitationConfig; opening: boolean; label: string }) {
+  const to = useAddress(config);
   return (
     <HalfCard className="w-full px-5 pt-14 pb-12 text-center">
+      {to.personal && (
+        <p className="mb-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("text") }}>
+          {to.eyebrow}
+        </p>
+      )}
       <p className="text-[2.1rem] leading-[1.05]" style={{ ...script, color: col("accent") }}>
-        {config.partner1}
-        <span className="mx-1.5 text-[1.5rem]" style={{ color: col("text") }}>
-          &amp;
-        </span>
-        {config.partner2}
+        {to.first}
+        {to.second && (
+          <>
+            {" "}
+            <span className="mr-1.5 text-[1.5rem]" style={{ color: col("text") }}>
+              &amp;
+            </span>
+            {to.second}
+          </>
+        )}
       </p>
-      <p className="mt-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("text") }}>
-        Wij gaan trouwen
-      </p>
+      {!to.personal && (
+        <p className="mt-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("text") }}>
+          {to.eyebrow}
+        </p>
+      )}
       <OpenButton opening={opening} label={label} className="mt-4" />
     </HalfCard>
   );
@@ -74,6 +88,7 @@ const TAG_PATH = scallopCircle(14, 41);
 const TAG_INNER = scallopCircle(14, 36);
 
 export function SunsetEnvelope({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
   const back = `color-mix(in srgb, ${col("envelope")} 84%, black)`;
   const flapOut = `color-mix(in srgb, ${col("surface")} 88%, white)`;
   const flapIn = `color-mix(in srgb, ${col("surface")} 80%, black)`;
@@ -144,14 +159,18 @@ export function SunsetEnvelope({ config, opening, onOpen }: Props) {
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
               <span className="text-[0.38rem] tracking-[0.12em] whitespace-nowrap uppercase" style={{ color: col("text") }}>
-                Wij gaan trouwen
+                {to.eyebrow}
               </span>
               <span className="mt-1 text-[1.35rem] leading-[0.95]" style={{ ...script, color: col("accent") }}>
-                {config.partner1}
-                <span className="block text-[1rem]" style={{ color: col("text") }}>
-                  &amp;
-                </span>
-                {config.partner2}
+                {to.first}
+                {to.second && (
+                  <>
+                    <span className="block text-[1rem]" style={{ color: col("text") }}>
+                      &amp;
+                    </span>
+                    {to.second}
+                  </>
+                )}
               </span>
             </div>
           </div>

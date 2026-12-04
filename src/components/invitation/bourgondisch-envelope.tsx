@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BourgCard, BourgStripes, Doodle } from "./bourgondisch-art";
 import { OpenButton } from "./open-button";
+import { useAddress } from "./address";
 
 /**
  * Animaties voor het thema "bourgondisch":
@@ -35,13 +36,20 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 
 /** Een kleine kaart met de namen en een knop. */
 function NameCard({ config, opening, label }: { config: InvitationConfig; opening: boolean; label: string }) {
+  const to = useAddress(config);
   return (
     <BourgCard className="px-5 py-6 text-center" curls={false} style={{ boxShadow: `0 0 0 0.36rem ${col("surface")}, 0 14px 26px -14px rgb(40 50 25 / .5)` }}>
       <p className="text-[0.6rem] tracking-[0.28em] uppercase" style={{ ...heading, color: col("text") }}>
-        Wij gaan trouwen
+        {to.eyebrow}
       </p>
       <p className="mt-2 text-[2.1rem] leading-[1.05] text-balance" style={{ ...script, color: col("text") }}>
-        {config.partner1} <span style={{ color: col("accent") }}>&amp;</span> {config.partner2}
+        {to.first}
+        {to.second && (
+          <>
+            {" "}
+            <span style={{ color: col("accent") }}>&amp;</span> {to.second}
+          </>
+        )}
       </p>
       <OpenButton opening={opening} label={label} className="mt-4" />
     </BourgCard>

@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Bow, SWEET_STRIPES } from "./sweet";
 import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Animaties voor het thema "sweet":
@@ -36,6 +37,7 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 
 /** Een kleine kaart met dubbele rand voor namen en knop. */
 function NameCard({ config, opening, label }: { config: InvitationConfig; opening: boolean; label: string }) {
+  const to = useAddress(config);
   return (
     <div style={{ background: col("surface"), padding: "0.45rem", borderRadius: "0.9rem", boxShadow: "0 12px 24px -14px rgb(30 50 40 / .5)" }}>
       <div
@@ -43,10 +45,10 @@ function NameCard({ config, opening, label }: { config: InvitationConfig; openin
         style={{ border: `0.28rem solid ${col("surfaceAlt")}`, borderRadius: "0.6rem", background: col("surface") }}
       >
         <p className="text-[0.78rem] tracking-[0.3em] uppercase" style={{ color: col("text") }}>
-          {config.partner1} &amp; {config.partner2}
+          {to.personal ? to.eyebrow : joinNames(to)}
         </p>
         <p className="mt-1 text-[1.9rem] leading-none" style={{ ...script, color: col("text") }}>
-          Wij gaan trouwen
+          {to.personal ? joinNames(to) : to.eyebrow}
         </p>
         <OpenButton opening={opening} label={label} className="mt-4" />
       </div>
@@ -165,6 +167,7 @@ export function SweetEnvelope({ config, opening, onOpen }: Props) {
 const COLUMNS = 9;
 
 export function SweetReveal({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
   const mid = (COLUMNS - 1) / 2;
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
@@ -225,18 +228,29 @@ export function SweetReveal({ config, opening, onOpen }: Props) {
             }}
           >
             <Bow size={34} className="mx-auto" />
+            {to.personal && (
+              <AddressEyebrow className="mt-4 !text-[0.55rem]" style={{ color: col("text") }}>
+                {to.eyebrow}
+              </AddressEyebrow>
+            )}
             <p className="mt-4 text-[0.8rem] tracking-[0.3em] uppercase" style={{ ...heading, color: col("text") }}>
-              {config.partner1}
+              {to.first}
             </p>
-            <p className="text-[0.8rem] tracking-[0.3em]" style={{ color: col("accent") }}>
-              &amp;
-            </p>
-            <p className="text-[0.8rem] tracking-[0.3em] uppercase" style={{ ...heading, color: col("text") }}>
-              {config.partner2}
-            </p>
-            <p className="mt-2 text-[1.9rem] leading-none" style={{ ...script, color: col("text") }}>
-              Wij gaan trouwen
-            </p>
+            {to.second && (
+              <>
+                <p className="text-[0.8rem] tracking-[0.3em]" style={{ color: col("accent") }}>
+                  &amp;
+                </p>
+                <p className="text-[0.8rem] tracking-[0.3em] uppercase" style={{ ...heading, color: col("text") }}>
+                  {to.second}
+                </p>
+              </>
+            )}
+            {!to.personal && (
+              <p className="mt-2 text-[1.9rem] leading-none" style={{ ...script, color: col("text") }}>
+                {to.eyebrow}
+              </p>
+            )}
             <OpenButton className="mt-5" />
           </div>
         </div>

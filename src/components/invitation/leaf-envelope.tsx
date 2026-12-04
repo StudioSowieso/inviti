@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BranchArt, makeBranch } from "./leaf";
 import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Envelop voor het thema "leaf": de vouwen van de envelop zijn olijftakken. Vier takken lopen vanaf de
@@ -67,6 +68,7 @@ function Hint({ opening, label }: { opening: boolean; label: string }) {
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
 export function LeafEnvelope({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
   const base = col("envelope");
   const hair = "color-mix(in srgb, var(--inv-accent) 35%, transparent)";
   const initials = `${config.partner1.trim()[0] ?? ""}${config.partner2.trim()[0] ?? ""}`.toUpperCase();
@@ -125,8 +127,11 @@ export function LeafEnvelope({ config, opening, onOpen }: Props) {
               boxShadow: `0 0 0 1px ${hair}, 0 10px 24px rgb(0 0 0 / .16)`,
             }}
           >
+            <AddressEyebrow className="mb-1 !text-[0.52rem]" style={{ color: col("muted") }}>
+              {to.eyebrow}
+            </AddressEyebrow>
             <p className="text-[1.9rem] leading-tight" style={{ ...script, color: col("text") }}>
-              {config.partner1} &amp; {config.partner2}
+              {joinNames(to)}
             </p>
             <div className="mt-4">
               <Hint opening={opening} label="Klik om te openen" />

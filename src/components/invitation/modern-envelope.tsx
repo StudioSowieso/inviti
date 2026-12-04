@@ -5,6 +5,7 @@ import { PAPER_NOISE } from "./nature";
 import { monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Envelop voor het thema "modern": één grote envelop over het hele scherm. De klep klapt omhoog open
@@ -28,7 +29,8 @@ export function ModernEnvelope({
   onOpen: () => void;
 }) {
   const short = monogram(config.partner1, config.partner2, "&");
-  const names = `${config.partner1} & ${config.partner2}`.toUpperCase();
+  const to = useAddress(config);
+  const names = joinNames(to).toUpperCase();
   const base = col("envelope");
   const ink = col("envelopeCard");
   const hair = `color-mix(in srgb, ${ink} 28%, transparent)`;
@@ -65,6 +67,7 @@ export function ModernEnvelope({
           className="pointer-events-none absolute inset-x-0 z-[2] flex flex-col items-center px-6 text-center"
           style={{ top: `${FLAP + 11}%`, opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
         >
+          {to.personal && <AddressEyebrow className="mb-2">{to.eyebrow}</AddressEyebrow>}
           <p className="text-[1.5rem] leading-tight tracking-[0.08em]" style={{ ...heading, color: ink }}>
             {names}
           </p>

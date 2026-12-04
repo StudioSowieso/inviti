@@ -5,6 +5,7 @@ import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { ArchStripes, VRule } from "./terra-art";
 import { nameSize } from "./terra";
 import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Animatie voor het thema "terra": een terracotta envelop met een boog van lichte banen en een rond zegel.
@@ -25,7 +26,8 @@ type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 const LIGHT = ["var(--inv-background)", "color-mix(in srgb, var(--inv-background) 70%, transparent)", "color-mix(in srgb, var(--inv-background) 45%, transparent)", "color-mix(in srgb, var(--inv-background) 25%, transparent)", "var(--inv-background)"];
 
 export function TerraEnvelope({ config, opening, onOpen }: Props) {
-  const size = nameSize(config.partner1, config.partner2) * 0.62;
+  const to = useAddress(config);
+  const size = Math.max(5.8, nameSize(to.first, to.second) * 0.62);
   const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 250ms ease" };
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
@@ -50,12 +52,17 @@ export function TerraEnvelope({ config, opening, onOpen }: Props) {
         <ArchStripes className="absolute z-[1]" colors={LIGHT} style={{ left: "30cqw", bottom: 0, width: "40cqw", ...fade }} />
 
         <div className="absolute inset-x-0 z-[2] text-center" style={{ top: `${FLAP + 7}%`, color: col("background"), ...fade }}>
-          <p aria-label={`${config.partner1} en ${config.partner2}`} style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.12, textTransform: "uppercase", fontWeight: 500 }}>
-            <span className="block">{config.partner1}</span>
-            <span className="block" style={{ ...script, textTransform: "none", fontSize: "1.1em", margin: "0.05em 0" }}>
-              en
-            </span>
-            <span className="block">{config.partner2}</span>
+          <AddressEyebrow style={{ marginBottom: "3cqw" }}>{to.eyebrow}</AddressEyebrow>
+          <p aria-label={joinNames(to, "en")} style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.12, textTransform: "uppercase", fontWeight: 500 }}>
+            <span className="block">{to.first}</span>
+            {to.second && (
+              <>
+                <span className="block" style={{ ...script, textTransform: "none", fontSize: "1.1em", margin: "0.05em 0" }}>
+                  en
+                </span>
+                <span className="block">{to.second}</span>
+              </>
+            )}
           </p>
           <VRule className="mx-auto" style={{ height: "7cqw", marginTop: "6cqw", background: col("background"), opacity: 0.8 }} />
           <OpenButton background={col("background")} color={`color-mix(in srgb, ${col("envelope")} 62%, black)`} style={{ marginTop: "4cqw" }} />

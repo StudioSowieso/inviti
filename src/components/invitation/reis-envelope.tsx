@@ -5,6 +5,7 @@ import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Barcode, FlightPath, Globe, Plane, Stamp } from "./reis-art";
 import { Perforation, caps, nameSize, numericDate, stampNames } from "./reis";
 import { OpenButton } from "./open-button";
+import { joinNames, useAddress } from "./address";
 
 /**
  * Animaties voor het thema "reis":
@@ -29,10 +30,11 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 }
 
 export function ReisEnvelope({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
   const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 250ms ease" };
   const paper = col("envelope");
   const edge = `color-mix(in srgb, ${col("footerText")} 28%, transparent)`;
-  const size = nameSize(config.partner1, config.partner2) * 0.72;
+  const size = nameSize(to.first, to.second) * 0.72;
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
       <div className="absolute inset-0" style={{ transform: opening ? "translateY(165%)" : "none", transition: `transform 700ms ${EASE} ${opening ? "520ms" : "0ms"}` }}>
@@ -44,9 +46,9 @@ export function ReisEnvelope({ config, opening, onOpen }: Props) {
 
         {/* Adreslabel op de voorkant */}
         <div className="absolute z-[2] text-center" style={{ left: "9cqw", right: "9cqw", top: `${FLAP + 10}%`, background: col("envelopeCard"), color: col("text"), borderRadius: "2cqw", padding: "5cqw 4cqw", boxShadow: "0 10px 22px -12px rgb(0 0 0 / .55)", ...fade }}>
-          <p style={{ ...caps(2.6, 0.3), opacity: 0.7 }}>Een ticket voor jou</p>
-          <p aria-label={`${config.partner1} & ${config.partner2}`} className="uppercase [overflow-wrap:anywhere]" style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.2, letterSpacing: "0.04em", marginTop: "2.5cqw" }}>
-            {config.partner1} &amp; {config.partner2}
+          <p style={{ ...caps(2.6, 0.3), opacity: 0.7 }}>{to.personal ? "Een ticket voor" : to.eyebrow}</p>
+          <p aria-label={joinNames(to)} className="uppercase [overflow-wrap:anywhere]" style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.2, letterSpacing: "0.04em", marginTop: "2.5cqw" }}>
+            {joinNames(to)}
           </p>
           <OpenButton background={col("text")} color={col("envelopeCard")} style={{ marginTop: "4.5cqw" }} />
         </div>
@@ -81,7 +83,8 @@ export function ReisEnvelope({ config, opening, onOpen }: Props) {
 const SPLIT = 70; // plek van de scheurlijn in % van het scherm
 
 export function ReisReveal({ config, opening, onOpen }: Props) {
-  const size = nameSize(config.partner1, config.partner2);
+  const to = useAddress(config);
+  const size = nameSize(to.first, to.second);
   const date = numericDate(config.date);
   const half = (up: boolean): CSSProperties => ({
     background: col("surface"),
@@ -96,19 +99,24 @@ export function ReisReveal({ config, opening, onOpen }: Props) {
       {/* Bovenste deel van de kaart */}
       <div className="absolute inset-x-0 top-0 flex flex-col items-center justify-center px-[9cqw] text-center" style={{ height: `${SPLIT}%`, ...half(true) }}>
         <p style={{ ...caps(3, 0.34) }}>{config.kind ? "Reisticket" : "Huwelijksticket"}</p>
-        <Globe style={{ width: "46cqw", marginTop: "5cqw" }} />
-        <p aria-label={`${config.partner1} & ${config.partner2}`} className="[overflow-wrap:anywhere]" style={{ marginTop: "5cqw" }}>
+        <Globe style={{ width: "40cqw", marginTop: "4cqw" }} />
+        <p style={{ ...caps(2.6, 0.3), opacity: 0.7, marginTop: "3cqw" }}>{to.eyebrow}</p>
+        <p aria-label={joinNames(to)} className="[overflow-wrap:anywhere]" style={{ marginTop: "2cqw" }}>
           <span className="block" style={nameStyle}>
-            {config.partner1}
+            {to.first}
           </span>
-          <span className="block" style={{ ...script, fontSize: "12cqw", lineHeight: 1.05 }}>
-            en
-          </span>
-          <span className="block" style={nameStyle}>
-            {config.partner2}
-          </span>
+          {to.second && (
+            <>
+              <span className="block" style={{ ...script, fontSize: "12cqw", lineHeight: 1.05 }}>
+                en
+              </span>
+              <span className="block" style={nameStyle}>
+                {to.second}
+              </span>
+            </>
+          )}
         </p>
-        <Stamp waves top={stampNames(config.partner1, config.partner2)} bottom={date} style={{ width: "48cqw", marginTop: "5cqw", rotate: "-5deg", opacity: 0.8 }} />
+        <Stamp waves top={stampNames(config.partner1, config.partner2)} bottom={date} style={{ width: "44cqw", marginTop: "3cqw", rotate: "-5deg", opacity: 0.8 }} />
       </div>
 
       {/* Onderste deel: het strookje dat je afscheurt */}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import type { InvitedGuest } from "@/components/invitation/address";
 import { InvitationView } from "@/components/invitation/invitation-view";
 import { normalizeConfig } from "@/lib/invitation/defaults";
 import { buildGuestExtraConfig, isExtraKind } from "@/lib/invitation/extras";
@@ -13,7 +14,7 @@ import { GuestInvitation } from "./guest-invitation";
 
 const TOKEN = /^[a-z0-9]{16,64}$/;
 
-type GuestPage = { themeSlug: string; kind: ExtraKind | null; config: InvitationConfig };
+type GuestPage = { themeSlug: string; kind: ExtraKind | null; config: InvitationConfig; guest: InvitedGuest | null };
 
 /**
  * Elke soort pagina heeft eigen tokens. Eerst kijken we of het token bij de trouwuitnodiging hoort, daarna of het
@@ -24,12 +25,22 @@ const loadGuestPage = cache(async (token: string): Promise<GuestPage | null> => 
   const supabase = await createClient();
   const { data } = await supabase.rpc("public_invitation", { p_token: token });
   const row = Array.isArray(data) ? data[0] : null;
-  if (row) return { themeSlug: row.theme_slug as string, kind: null, config: normalizeConfig(row.config) };
+  if (row) {
+    // Alleen een persoonlijke link heeft een voornaam; dan komt die (met eventuele introducé) op de envelop.
+    const firstName = (row.guest_first_name as string | null)?.trim();
+    let guest: InvitedGuest | null = null;
+    if (firstName) {
+      const { data: plusOne } = await supabase.rpc("public_invitation_plus_one", { p_token: token });
+      // Net als in het begeleidende bericht: van de introducé alleen de voornaam.
+      guest = { firstName, plusOne: typeof plusOne === "string" ? plusOne.trim().split(/\s+/)[0] : "" };
+    }
+    return { themeSlug: row.theme_slug as string, kind: null, config: normalizeConfig(row.config), guest };
+  }
 
   const { data: extraData } = await supabase.rpc("public_extra_invitation", { p_token: token });
   const extra = Array.isArray(extraData) ? extraData[0] : null;
   if (!extra || !isExtraKind(extra.kind)) return null;
-  return { themeSlug: extra.theme_slug as string, kind: extra.kind, config: buildGuestExtraConfig(extra.kind, extra.config) };
+  return { themeSlug: extra.theme_slug as string, kind: extra.kind, config: buildGuestExtraConfig(extra.kind, extra.config), guest: null };
 });
 
 // Neutrale teksten zonder namen: dit is wat WhatsApp en andere apps als voorbeeld bij de link tonen.
@@ -63,7 +74,7 @@ export default async function PublicInvitationPage({ params }: { params: Promise
           // Zonder RSVP: alleen de pagina.
           <InvitationView config={config} theme={theme} className="h-full" />
         ) : (
-          <GuestInvitation token={token} config={config} theme={theme} />
+          <GuestInvitation token={token} config={config} theme={theme} guest={page.guest} />
         )}
       </div>
     </div>

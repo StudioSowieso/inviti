@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BurgStripes } from "./burgundy-art";
 import { OpenButton } from "./open-button";
+import { joinNames, useAddress } from "./address";
 
 /**
  * Animatie voor het thema "burgundy": een bordeaux envelop met een gestreepte binnenkant. De klep klapt open
@@ -21,7 +22,8 @@ const EASE = "cubic-bezier(.6,0,.2,1)";
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
 export function BurgEnvelope({ config, opening, onOpen }: Props) {
-  const names = `${config.partner1} & ${config.partner2}`;
+  const to = useAddress(config);
+  const names = joinNames(to);
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
       <div
@@ -48,7 +50,7 @@ export function BurgEnvelope({ config, opening, onOpen }: Props) {
         >
           <div className="w-full max-w-[16rem] text-center" style={{ color: col("envelopeCard") }}>
             <p className="text-[1.5rem] leading-none" style={script}>
-              Wij gaan trouwen
+              {to.eyebrow}
             </p>
             <p className="mt-3 text-[1.7rem] leading-[1.1] uppercase" style={heading}>
               {names}

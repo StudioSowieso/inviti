@@ -5,6 +5,7 @@ import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Poppy, Sprig } from "./klaproos-art";
 import { nameSize } from "./klaproos";
 import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Animatie voor het thema "klaproos": een zachte papieren envelop met een getekende klaproos en een rond zegel met een takje.
@@ -21,7 +22,8 @@ const EASE = "cubic-bezier(.6,0,.2,1)";
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
 export function KlaproosEnvelope({ config, opening, onOpen }: Props) {
-  const size = nameSize(config.partner1, config.partner2) * 0.95;
+  const to = useAddress(config);
+  const size = Math.max(6.5, nameSize(to.first, to.second) * 0.95);
   const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 250ms ease" };
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto", "--inv-fill": col("envelope") } as CSSProperties}>
@@ -46,12 +48,17 @@ export function KlaproosEnvelope({ config, opening, onOpen }: Props) {
         <Poppy className="absolute z-[1]" style={{ right: "-6cqw", bottom: "-8cqw", width: "44cqw", color: col("accent"), ...fade }} />
 
         <div className="absolute z-[2]" style={{ left: "11cqw", top: `${FLAP + 9}%`, color: col("text"), ...fade }}>
-          <p aria-label={`${config.partner1} & ${config.partner2}`} className="uppercase" style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.1, letterSpacing: "0.05em" }}>
-            <span className="block">{config.partner1}</span>
-            <span className="block" style={{ fontSize: "0.55em", marginTop: "0.2em" }}>
-              &amp;
-            </span>
-            <span className="block">{config.partner2}</span>
+          <AddressEyebrow style={{ marginBottom: "3cqw" }}>{to.eyebrow}</AddressEyebrow>
+          <p aria-label={joinNames(to)} className="uppercase" style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.1, letterSpacing: "0.05em" }}>
+            <span className="block">{to.first}</span>
+            {to.second && (
+              <>
+                <span className="block" style={{ fontSize: "0.55em", marginTop: "0.2em" }}>
+                  &amp;
+                </span>
+                <span className="block">{to.second}</span>
+              </>
+            )}
           </p>
           <OpenButton style={{ marginTop: "9cqw" }} />
         </div>

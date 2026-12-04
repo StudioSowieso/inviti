@@ -5,6 +5,7 @@ import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Blossom, buildSprig, CornerSprigs, SprigArt, type SprigData } from "./flowers";
 import { PAPER_NOISE } from "./nature";
 import { OpenButton } from "./open-button";
+import { useAddress, fitScale } from "./address";
 
 /**
  * Animaties voor het thema "flowers":
@@ -52,6 +53,7 @@ function FlowerSeal({ size = 104 }: { size?: number }) {
 // ---------- Envelop met bloemenzegel ----------
 
 export function FlowersEnvelope({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
   const body = `color-mix(in srgb, ${col("envelope")} 26%, ${col("surface")})`;
   const bodyDark = `color-mix(in srgb, ${col("envelope")} 38%, ${col("surface")})`;
   const fold = `color-mix(in srgb, ${col("envelope")} 55%, ${col("surface")})`;
@@ -96,17 +98,21 @@ export function FlowersEnvelope({ config, opening, onOpen }: Props) {
           style={{ top: `${FLAP + 6}%`, opacity: opening ? 0 : 1, transition: "opacity 250ms ease", color: col("text") }}
         >
           <p className="text-[0.5rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
-            Wij gaan trouwen
+            {to.eyebrow}
           </p>
           <p className="mt-2.5 text-[1.5rem] leading-[1.2] tracking-[0.16em] uppercase" style={heading}>
-            {config.partner1}
+            {to.first}
           </p>
-          <p className="text-[1.5rem] leading-none italic" style={{ ...script, color: col("accent") }}>
-            en
-          </p>
-          <p className="text-[1.5rem] leading-[1.2] tracking-[0.16em] uppercase" style={heading}>
-            {config.partner2}
-          </p>
+          {to.second && (
+            <>
+              <p className="text-[1.5rem] leading-none italic" style={{ ...script, color: col("accent") }}>
+                en
+              </p>
+              <p className="text-[1.5rem] leading-[1.2] tracking-[0.16em] uppercase" style={heading}>
+                {to.second}
+              </p>
+            </>
+          )}
           <OpenButton className="mt-5" />
         </div>
 
@@ -197,6 +203,8 @@ function FlowerSide({ side, specs, depth, opening }: { side: "left" | "right"; s
 }
 
 export function FlowersReveal({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
+  const nameSize = `${(1.9 * fitScale(to, 10)).toFixed(2)}rem`;
   const specs = useMemo(
     () => ({
       nearLeft: makeSpecs(41, [50, 200, 350, 500], 1.7),
@@ -230,17 +238,21 @@ export function FlowersReveal({ config, opening, onOpen }: Props) {
           style={{ background: `radial-gradient(closest-side, ${col("background")} 64%, color-mix(in srgb, ${col("background")} 0%, transparent))` }}
         >
           <p className="text-[0.5rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
-            Wij gaan trouwen
+            {to.eyebrow}
           </p>
-          <p className="mt-3 text-[1.9rem] leading-[1.2] tracking-[0.16em] uppercase" style={{ ...heading, color: col("text") }}>
-            {config.partner1}
+          <p className="mt-3 leading-[1.2] tracking-[0.16em] uppercase" style={{ ...heading, color: col("text"), fontSize: nameSize }}>
+            {to.first}
           </p>
-          <p className="text-[1.7rem] leading-none italic" style={{ ...script, color: col("accent") }}>
-            en
-          </p>
-          <p className="text-[1.9rem] leading-[1.2] tracking-[0.16em] uppercase" style={{ ...heading, color: col("text") }}>
-            {config.partner2}
-          </p>
+          {to.second && (
+            <>
+              <p className="text-[1.7rem] leading-none italic" style={{ ...script, color: col("accent") }}>
+                en
+              </p>
+              <p className="leading-[1.2] tracking-[0.16em] uppercase" style={{ ...heading, color: col("text"), fontSize: nameSize }}>
+                {to.second}
+              </p>
+            </>
+          )}
           <OpenButton className="mt-6" />
         </div>
       </div>

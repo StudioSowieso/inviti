@@ -5,6 +5,7 @@ import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { FirBranch, PineCone } from "./winter-art";
 import { nameSize } from "./winter";
 import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Animatie voor het thema "winter": een kraftpapieren envelop met een dennentak en een rond zegel met een dennenappel.
@@ -21,7 +22,8 @@ const EASE = "cubic-bezier(.6,0,.2,1)";
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
 export function WinterEnvelope({ config, opening, onOpen }: Props) {
-  const size = nameSize(config.partner1, config.partner2) * 0.9;
+  const to = useAddress(config);
+  const size = nameSize(to.first, to.second) * 0.9;
   const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 250ms ease" };
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto", "--inv-fill": col("envelope") } as CSSProperties}>
@@ -46,12 +48,17 @@ export function WinterEnvelope({ config, opening, onOpen }: Props) {
         <FirBranch className="absolute z-[1]" style={{ right: "-12cqw", bottom: "-4cqw", width: "62cqw", color: col("accent"), transform: "rotate(-18deg)", ...fade }} />
 
         <div className="absolute inset-x-0 z-[2] text-center" style={{ top: `${FLAP + 10}%`, color: col("text"), ...fade }}>
-          <p aria-label={`${config.partner1} & ${config.partner2}`} className="uppercase" style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.2, letterSpacing: "0.2em" }}>
-            <span className="block">{config.partner1}</span>
-            <span className="block" style={{ fontSize: "0.6em", margin: "0.3em 0", letterSpacing: 0 }}>
-              &amp;
-            </span>
-            <span className="block">{config.partner2}</span>
+          <AddressEyebrow style={{ marginBottom: "4cqw" }}>{to.eyebrow}</AddressEyebrow>
+          <p aria-label={joinNames(to)} className="uppercase" style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 1.2, letterSpacing: "0.2em" }}>
+            <span className="block">{to.first}</span>
+            {to.second && (
+              <>
+                <span className="block" style={{ fontSize: "0.6em", margin: "0.3em 0", letterSpacing: 0 }}>
+                  &amp;
+                </span>
+                <span className="block">{to.second}</span>
+              </>
+            )}
           </p>
           <OpenButton style={{ marginTop: "10cqw" }} />
         </div>

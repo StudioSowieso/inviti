@@ -58,6 +58,7 @@ import { FlowersEnvelope } from "./flowers-envelope";
 import { NatureBlockSection, PAPER_NOISE } from "./nature";
 import { NatureEnvelope } from "./nature-envelope";
 import { REVEAL_MS, RevealOverlay } from "./reveal";
+import { GuestProvider, type InvitedGuest } from "./address";
 
 const RADIUS = { pill: "999px", rounded: "0.9rem", square: "0.15rem" } as const;
 
@@ -140,6 +141,8 @@ export type InvitationViewProps = {
   showEmptyImages?: boolean;
   /** Extra inhoud in de stijl van het thema, vlak voor de afsluiting (de cadeaus van de wensenlijst). */
   extra?: ReactNode;
+  /** Alleen bij een persoonlijke link: de genodigde die op de envelop of doorkijk staat. */
+  guest?: InvitedGuest | null;
   className?: string;
 };
 
@@ -154,6 +157,7 @@ export function InvitationView({
   onRsvp,
   showEmptyImages = false,
   extra,
+  guest = null,
   className = "",
 }: InvitationViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -488,46 +492,48 @@ export function InvitationView({
         </div>
       )}
 
-      {stage !== "open" &&
-        (config.animation === "reveal" ? (
-          <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : terra ? (
-          <TerraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : reis ? (
-          <ReisEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : winter ? (
-          <WinterEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : klaproos ? (
-          <KlaproosEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : groots ? (
-          <GrootsEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : illustrated ? (
-          <IllustratedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : lago ? (
-          <LagoEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : landgoed ? (
-          <LandgoedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : burg ? (
-          <BurgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : bourg ? (
-          <BourgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : sweet ? (
-          <SweetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : lemon ? (
-          <LemonEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : sunset ? (
-          <SunsetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : flowers ? (
-          <FlowersEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : leaf ? (
-          <LeafEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : modern ? (
-          <ModernEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : textured ? (
-          <NatureEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : (
-          <ClassicEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ))}
+      <GuestProvider value={guest}>
+        {stage !== "open" &&
+          (config.animation === "reveal" ? (
+            <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : terra ? (
+            <TerraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : reis ? (
+            <ReisEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : winter ? (
+            <WinterEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : klaproos ? (
+            <KlaproosEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : groots ? (
+            <GrootsEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : illustrated ? (
+            <IllustratedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : lago ? (
+            <LagoEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : landgoed ? (
+            <LandgoedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : burg ? (
+            <BurgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : bourg ? (
+            <BourgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : sweet ? (
+            <SweetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : lemon ? (
+            <LemonEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : sunset ? (
+            <SunsetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : flowers ? (
+            <FlowersEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : leaf ? (
+            <LeafEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : modern ? (
+            <ModernEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : textured ? (
+            <NatureEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : (
+            <ClassicEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ))}
+      </GuestProvider>
     </div>
   );
 }

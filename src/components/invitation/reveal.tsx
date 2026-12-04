@@ -12,6 +12,7 @@ import { SweetReveal } from "./sweet-envelope";
 import { PAPER_NOISE, tearPaths } from "./nature";
 import { ReisReveal } from "./reis-envelope";
 import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * "Doorkijk": de animatie waarmee de uitnodiging opent. Elk thema heeft zijn eigen doorkijk:
@@ -164,6 +165,7 @@ function FoliageSide({
 }
 
 function LeafReveal({ config, opening, onOpen }: RevealProps) {
+  const to = useAddress(config);
   return (
     <Root opening={opening} onOpen={onOpen}>
       <div
@@ -193,17 +195,21 @@ function LeafReveal({ config, opening, onOpen }: RevealProps) {
           }}
         >
           <p className="text-[0.55rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
-            Wij gaan trouwen
+            {to.eyebrow}
           </p>
           <p className="mt-3 text-[2.5rem] leading-[1.15]" style={script}>
-            {config.partner1}
+            {to.first}
           </p>
-          <p className="text-[1.2rem] italic" style={{ ...heading, color: col("accent") }}>
-            &amp;
-          </p>
-          <p className="text-[2.5rem] leading-[1.15]" style={script}>
-            {config.partner2}
-          </p>
+          {to.second && (
+            <>
+              <p className="text-[1.2rem] italic" style={{ ...heading, color: col("accent") }}>
+                &amp;
+              </p>
+              <p className="text-[2.5rem] leading-[1.15]" style={script}>
+                {to.second}
+              </p>
+            </>
+          )}
           <div className="mt-6">
             <OpenHint opening={opening} label="Klik om te openen" />
           </div>
@@ -281,6 +287,7 @@ function Page({
 }
 
 function PagesReveal({ config, opening, onOpen }: RevealProps) {
+  const to = useAddress(config);
   const label = (side: "left" | "right") => ({ fill: col(side === "left" ? "surface" : "surface") });
   return (
     <Root opening={opening} onOpen={onOpen}>
@@ -297,18 +304,22 @@ function PagesReveal({ config, opening, onOpen }: RevealProps) {
           style={{ opacity: opening ? 0 : 1, transition: "opacity 380ms ease" }}
         >
           <p className="text-[0.55rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
-            Wij gaan trouwen
+            {to.eyebrow}
           </p>
           <div className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2">
             <span className="text-[2.8rem] leading-[1.15]" style={script}>
-              {config.partner1}
+              {to.first}
             </span>
-            <span className="text-[1.3rem] italic" style={{ ...heading, color: col("accent") }}>
-              &amp;
-            </span>
-            <span className="text-[2.8rem] leading-[1.15]" style={script}>
-              {config.partner2}
-            </span>
+            {to.second && (
+              <>
+                <span className="text-[1.3rem] italic" style={{ ...heading, color: col("accent") }}>
+                  &amp;
+                </span>
+                <span className="text-[2.8rem] leading-[1.15]" style={script}>
+                  {to.second}
+                </span>
+              </>
+            )}
           </div>
           <div className="mt-7">
             <OpenHint opening={opening} />
@@ -372,6 +383,7 @@ function Door({ side, opening }: { side: "left" | "right"; opening: boolean }) {
 }
 
 function DoorsReveal({ config, opening, onOpen }: RevealProps) {
+  const to = useAddress(config);
   const short = monogram(config.partner1, config.partner2);
   return (
     <Root opening={opening} onOpen={onOpen}>
@@ -399,12 +411,15 @@ function DoorsReveal({ config, opening, onOpen }: RevealProps) {
         >
           {short}
         </span>
-        <p
-          className="mt-4 px-4 py-1.5 text-[0.55rem] tracking-[0.28em] uppercase"
-          style={{ background: col("envelopeCard"), color: col("text"), borderRadius: "var(--inv-radius)" }}
+        <div
+          className="mt-4 max-w-[82%] px-5 py-3 text-center"
+          style={{ background: col("envelopeCard"), color: col("text"), borderRadius: "min(var(--inv-radius), 1.4rem)", boxShadow: "0 10px 22px -12px rgb(0 0 0 / .45)" }}
         >
-          Wij gaan trouwen
-        </p>
+          <p className="text-[0.55rem] tracking-[0.28em] uppercase">{to.eyebrow}</p>
+          <p className="mt-1 text-[1.35rem] leading-tight text-balance [overflow-wrap:anywhere]" style={heading}>
+            {joinNames(to)}
+          </p>
+        </div>
       </div>
       <div
         className="pointer-events-none absolute inset-x-0 z-[4] flex justify-center"
@@ -424,7 +439,8 @@ const HEART = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c
 /** Dezelfde hartvorm, 1,1 keer vergroot en rond (0, 0) gecentreerd, voor het gat in het witte vlak. */
 const HEART_CENTERED = "M0.00 10.29L-1.59 8.83C-7.26 3.70 -11.00 0.31 -11.00 -3.85C-11.00 -7.24 -8.34 -9.90 -4.95 -9.90C-3.04 -9.90 -1.20 -9.01 0.00 -7.60C1.20 -9.01 3.04 -9.90 4.95 -9.90C8.34 -9.90 11.00 -7.24 11.00 -3.85C11.00 0.31 7.26 3.70 1.59 8.84L0.00 10.29Z";
 
-function HeartReveal({ opening, onOpen }: RevealProps) {
+function HeartReveal({ config, opening, onOpen }: RevealProps) {
+  const to = useAddress(config);
   // Het witte scherm heeft een hartvormig gat; het gat en het gekleurde hartje zoomen exact gelijk,
   // zodat je in het hartje inzoomt en de uitnodiging erachter te voorschijn komt.
   const zoom: CSSProperties = {
@@ -445,6 +461,15 @@ function HeartReveal({ opening, onOpen }: RevealProps) {
           </g>
         </g>
       </svg>
+      <div
+        className="pointer-events-none absolute inset-x-0 z-[4] px-8 text-center"
+        style={{ bottom: "calc(54% + 4.5rem)", color: "#1f1d1b", opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
+      >
+        <AddressEyebrow>{to.eyebrow}</AddressEyebrow>
+        <p className="mt-2 text-[1.6rem] leading-tight text-balance uppercase [overflow-wrap:anywhere]" style={heading}>
+          {joinNames(to)}
+        </p>
+      </div>
       <div className="pointer-events-none absolute inset-x-0 z-[4] flex justify-center" style={{ top: "calc(46% + 4.5rem)" }}>
         <OpenHint opening={opening} label="Klik om te openen" />
       </div>
