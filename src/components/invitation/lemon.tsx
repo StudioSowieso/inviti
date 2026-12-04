@@ -53,9 +53,7 @@ export const LEMON_STRIPES: CSSProperties = {
 };
 
 /** Smalle strepen voor de boven- en onderrand van een kaart. */
-const BAND: CSSProperties = {
-  backgroundImage: `repeating-linear-gradient(90deg, ${BLUE} 0 0.32rem, ${col("surface")} 0.32rem 0.52rem)`,
-};
+const BAND: CSSProperties = { background: BLUE };
 
 // ---------- Illustraties ----------
 
@@ -170,13 +168,13 @@ export function LemonSprig({ className = "", width = 76 }: { className?: string;
 
 // ---------- Opbouw ----------
 
-const SECTION = "relative mx-5 mt-10";
+const SECTION = "relative mx-5 mt-8";
 
 /** Crèmekaart met gestreepte boven- en onderrand, dunne zijlijnen en een fijn binnenkader. */
 export function Frame({
   children,
   className = "",
-  padding = "px-9 pt-14 pb-14",
+  padding = "px-9 pt-[4.2rem] pb-[4.2rem]",
   background,
   textColor,
   clip = false,
@@ -194,17 +192,11 @@ export function Frame({
       style={{
         background: background ?? col("surface"),
         color: textColor,
-        boxShadow: "0 0.7rem 1.4rem -0.9rem rgb(45 60 90 / 0.45)",
+        boxShadow: "0 0.6rem 1.2rem -0.9rem rgb(45 60 90 / 0.35)",
       }}
     >
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[0.7rem]" style={BAND} />
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[0.7rem]" style={BAND} />
-      <span aria-hidden="true" className="absolute inset-y-[0.7rem] inset-x-0" style={{ borderInline: `1px solid ${BLUE}` }} />
-      <span
-        aria-hidden="true"
-        className="absolute"
-        style={{ inset: "1.25rem 0.85rem", border: `1px solid ${textColor ? "rgb(255 255 255 / .35)" : col("line")}` }}
-      />
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[0.55rem]" style={BAND} />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[0.55rem]" style={BAND} />
       <div className={`relative ${padding} text-center ${className}`}>{children}</div>
     </div>
   );
@@ -220,7 +212,7 @@ function Card({ type, children, className = "" }: { type: string; children: Reac
 
 function Caps({ children, className = "", color }: { children: ReactNode; className?: string; color?: string }) {
   return (
-    <p className={`text-[0.62rem] tracking-[0.3em] uppercase ${className}`} style={{ color: color ?? col("accent") }}>
+    <p className={`text-[0.6rem] tracking-[0.24em] uppercase ${className}`} style={{ color: color ?? col("accent") }}>
       {children}
     </p>
   );
@@ -229,11 +221,11 @@ function Caps({ children, className = "", color }: { children: ReactNode; classN
 function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
   return (
     <header>
-      <LemonSprig className="mx-auto" />
-      {eyebrow && <Caps className="mt-3">{eyebrow}</Caps>}
-      <InvHeading className="mt-2 text-[1.9rem] leading-[1.15] tracking-[0.04em]" style={{ ...heading, color: col("text") }}>
+      {eyebrow && <Caps>{eyebrow}</Caps>}
+      <InvHeading className="mt-2 text-[2rem] leading-[1.15] tracking-[0.02em]" style={{ ...heading, color: col("text") }}>
         {title}
       </InvHeading>
+      <span aria-hidden="true" className="mx-auto mt-4 block h-px w-10" style={{ background: BLUE }} />
     </header>
   );
 }
@@ -267,7 +259,7 @@ function LemonPhoto({ src }: { src?: string }) {
       className="relative mx-auto mt-7 aspect-[4/5] w-[72%] overflow-hidden"
       style={{
         background: `radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, ${col("background")} 70%, white), ${col("background")})`,
-        boxShadow: `0 0 0 0.3rem ${col("surface")}, 0 0 0 0.4rem ${BLUE}`,
+        boxShadow: `0 0 0 0.25rem ${col("surface")}, 0 0 0 0.32rem ${BLUE}`,
       }}
       aria-hidden={src ? undefined : true}
     >
@@ -309,7 +301,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
     case "hero":
       return (
         <section data-block="hero" className={SECTION}>
-          <Frame clip padding="px-9 pt-[11.5rem] pb-[10.5rem]">
+          <Frame clip padding="px-9 pt-[11rem] pb-[10rem]">
             <LemonBranch className="absolute -top-4 -left-9 w-[60%]" />
             <LemonBranch className="absolute -right-9 -bottom-4 w-[56%]" flip />
             <Caps className="relative" color={col("muted")}>
@@ -323,12 +315,12 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
               {config.partner2}
             </InvTitle>
             {dateLine && (
-              <p className="relative mt-6 text-[0.72rem] tracking-[0.3em] uppercase" style={{ color: col("accent") }}>
+              <p className="relative mt-7 text-[0.72rem] tracking-[0.26em] uppercase" style={{ color: col("accent") }}>
                 {dateLine}
               </p>
             )}
             {config.city && (
-              <p className="relative mt-2 text-[0.58rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
+              <p className="relative mt-2 text-[0.58rem] tracking-[0.26em] uppercase" style={{ color: col("muted") }}>
                 {config.city}
               </p>
             )}
@@ -383,8 +375,8 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
             {block.items.map((item, i) => (
               <li
                 key={i}
-                className="grid grid-cols-[4.2rem_1fr] items-baseline gap-x-3 py-3.5"
-                style={{ borderTop: i === 0 ? undefined : `1px dashed ${col("line")}` }}
+                className="grid grid-cols-[4.2rem_1fr] items-center gap-x-3 py-3.5"
+                style={{ borderTop: i === 0 ? undefined : `1px solid ${col("line")}` }}
               >
                 <span className="text-[1.5rem] leading-none tabular-nums" style={{ ...heading, color: col("accent") }}>
                   {item.time}
@@ -451,7 +443,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
             <p className="mt-3 text-[2.4rem] leading-[1.1]" style={script}>
               {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
-            <p className="mt-3 text-[0.78rem] tracking-[0.3em] uppercase">
+            <p className="mt-3 text-[0.78rem] tracking-[0.26em] uppercase">
               {config.partner1} &amp; {config.partner2}
             </p>
             {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-80">Vragen? mail naar {block.contactEmail}</p>}
