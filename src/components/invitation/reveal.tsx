@@ -65,7 +65,7 @@ function Root({ opening, onOpen, children }: { opening: boolean; onOpen: () => v
 
 function OpenHint({
   opening,
-  label = "Tik om te openen",
+  label = "Klik om te openen",
   light = false,
 }: {
   opening: boolean;
@@ -216,7 +216,7 @@ function LeafReveal({ config, opening, onOpen }: RevealProps) {
             {config.partner2}
           </p>
           <div className="mt-6">
-            <OpenHint opening={opening} label="Ga naar binnen" />
+            <OpenHint opening={opening} label="Klik om te openen" />
           </div>
         </div>
       </div>
@@ -457,7 +457,7 @@ function HeartReveal({ opening, onOpen }: RevealProps) {
         </g>
       </svg>
       <div className="pointer-events-none absolute inset-x-0 z-[4] flex justify-center" style={{ top: "calc(46% + 4.5rem)" }}>
-        <OpenHint opening={opening} label="Tik om te openen" />
+        <OpenHint opening={opening} label="Klik om te openen" />
       </div>
     </Root>
   );

@@ -102,7 +102,7 @@ export function BourgEnvelope({ config, opening, onOpen }: Props) {
           style={{ top: `${FLAP + 7}%`, opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
           <div className="w-full max-w-[17rem]">
-            <NameCard config={config} opening={opening} label="Tik om te openen" />
+            <NameCard config={config} opening={opening} label="Klik om te openen" />
           </div>
         </div>
 
@@ -194,7 +194,7 @@ export function BourgReveal({ config, opening, onOpen }: Props) {
         }}
       >
         <div className="w-full max-w-[19rem]">
-          <NameCard config={config} opening={opening} label="Ga naar binnen" />
+          <NameCard config={config} opening={opening} label="Klik om te openen" />
         </div>
       </div>
       <TapArea opening={opening} onOpen={onOpen} />

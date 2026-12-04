@@ -173,7 +173,7 @@ export function SunsetEnvelope({ config, opening, onOpen }: Props) {
           className="inline-flex items-center px-6 py-3 text-[0.6rem] font-medium tracking-[0.18em] whitespace-nowrap uppercase"
           style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
         >
-          Tik om te openen
+          Klik om te openen
         </span>
       </div>
       <TapArea opening={opening} onOpen={onOpen} />
@@ -230,7 +230,7 @@ export function SunsetReveal({ config, opening, onOpen }: Props) {
         </div>
         {/* halfrond kaartje met namen, voorop */}
         <div className="absolute inset-x-[6%] bottom-0" style={layer(1, 1, 0, 4)}>
-          <NamesCard config={config} opening={opening} label="Ga naar binnen" />
+          <NamesCard config={config} opening={opening} label="Klik om te openen" />
         </div>
       </div>
       <TapArea opening={opening} onOpen={onOpen} />

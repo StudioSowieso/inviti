@@ -312,7 +312,7 @@ export function NatureEnvelope({
           className="text-[0.56rem] tracking-[0.32em] uppercase"
           style={{ color: col("muted") }}
         >
-          Open de uitnodiging
+          Klik om te openen
         </button>
       </div>
     </div>

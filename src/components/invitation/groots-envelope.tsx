@@ -51,7 +51,7 @@ export function GrootsEnvelope({ config, opening, onOpen }: Props) {
               {config.partner2}
             </span>
           </p>
-          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.26em", textTransform: "uppercase", marginTop: "8cqw", opacity: 0.8 }}>Tik om te openen</p>
+          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.26em", textTransform: "uppercase", marginTop: "8cqw", opacity: 0.8 }}>Klik om te openen</p>
         </div>
 
         <div

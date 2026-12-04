@@ -100,7 +100,7 @@ export function LemonEnvelope({ config, opening, onOpen }: Props) {
             {config.partner1} &amp; {config.partner2}
           </p>
           <p className="mt-3 text-[0.58rem] tracking-[0.3em] uppercase" style={{ color: col("text") }}>
-            Tik op de citroen
+            Klik om te openen
           </p>
         </div>
 
@@ -248,7 +248,7 @@ export function LemonReveal({ config, opening, onOpen }: Props): ReactNode {
               {config.partner2}
             </p>
             <div className="mt-6">
-              <Hint opening={opening} label="Ga naar binnen" />
+              <Hint opening={opening} label="Klik om te openen" />
             </div>
           </Frame>
         </div>

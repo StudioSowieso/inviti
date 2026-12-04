@@ -52,7 +52,7 @@ export function IllustratedEnvelope({ config, opening, onOpen }: Props) {
             <span className="block">{second}</span>
           </p>
           <p className="lowercase" style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.8 }}>
-            tik om te openen
+            Klik om te openen
           </p>
         </div>
         <Sparkle className="absolute z-[2]" style={{ left: "12cqw", top: `${FLAP + 10}%`, width: "4.5cqw", color: col("accent"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }} />

@@ -52,7 +52,7 @@ export function KlaproosEnvelope({ config, opening, onOpen }: Props) {
             </span>
             <span className="block">{config.partner2}</span>
           </p>
-          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.24em", textTransform: "uppercase", marginTop: "9cqw", color: col("muted") }}>Tik om te openen</p>
+          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.24em", textTransform: "uppercase", marginTop: "9cqw", color: col("muted") }}>Klik om te openen</p>
         </div>
 
         <div

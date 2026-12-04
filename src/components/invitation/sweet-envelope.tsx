@@ -108,7 +108,7 @@ export function SweetEnvelope({ config, opening, onOpen }: Props) {
           style={{ top: `${FLAP + 7}%`, opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
           <div className="w-full max-w-[17rem]">
-            <NameCard config={config} opening={opening} label="Tik om te openen" />
+            <NameCard config={config} opening={opening} label="Klik om te openen" />
           </div>
         </div>
 
@@ -251,7 +251,7 @@ export function SweetReveal({ config, opening, onOpen }: Props) {
               className="mt-5 inline-flex items-center px-6 py-2.5 text-[0.58rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
               style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
             >
-              Ga naar binnen
+              Klik om te openen
             </span>
           </div>
         </div>

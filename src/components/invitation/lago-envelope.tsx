@@ -36,7 +36,7 @@ export function LagoEnvelope({ config, opening, onOpen }: Props) {
           {config.partner2}
         </p>
         <p className="uppercase" style={{ ...heading, fontSize: "3.6cqw", letterSpacing: "0.3em", marginTop: "12cqw", opacity: 0.8 }}>
-          Tik om te openen
+          Klik om te openen
         </p>
       </div>
       <button type="button" onClick={onOpen} aria-label="Open de uitnodiging" className="absolute inset-0 z-[6] cursor-pointer" tabIndex={opening ? -1 : 0} />

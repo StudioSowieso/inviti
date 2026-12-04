@@ -57,7 +57,7 @@ export function TerraEnvelope({ config, opening, onOpen }: Props) {
             <span className="block">{config.partner2}</span>
           </p>
           <VRule className="mx-auto" style={{ height: "7cqw", marginTop: "6cqw", background: col("background"), opacity: 0.8 }} />
-          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.22em", textTransform: "uppercase", marginTop: "4cqw", opacity: 0.9 }}>Tik om te openen</p>
+          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.22em", textTransform: "uppercase", marginTop: "4cqw", opacity: 0.9 }}>Klik om te openen</p>
         </div>
 
         <div

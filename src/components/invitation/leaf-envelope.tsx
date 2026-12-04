@@ -139,7 +139,7 @@ export function LeafEnvelope({ config, opening, onOpen }: Props) {
               {config.partner1} &amp; {config.partner2}
             </p>
             <div className="mt-4">
-              <Hint opening={opening} label="Tik om te openen" />
+              <Hint opening={opening} label="Klik om te openen" />
             </div>
           </div>
         </div>

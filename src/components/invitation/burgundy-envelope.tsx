@@ -53,7 +53,7 @@ export function BurgEnvelope({ config, opening, onOpen }: Props) {
               {names}
             </p>
             <p className="mt-5 text-[0.56rem] font-bold tracking-[0.18em] uppercase opacity-80" style={mono}>
-              Tik om te openen
+              Klik om te openen
             </p>
           </div>
         </div>

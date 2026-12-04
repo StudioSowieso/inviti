@@ -127,7 +127,7 @@ export function ClassicEnvelope({
             className="mt-7 inline-flex items-center gap-2 px-7 py-3 text-[0.6rem] font-medium tracking-[0.16em] uppercase"
             style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
           >
-            Tik om te openen
+            Klik om te openen
           </span>
         </div>
 

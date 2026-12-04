@@ -79,7 +79,7 @@ export function ModernEnvelope({
             className="mt-6 inline-flex items-center px-7 py-2.5 text-[0.68rem] tracking-[0.1em]"
             style={{ background: ink, color: base, borderRadius: "var(--inv-radius)" }}
           >
-            Tik om te openen
+            Klik om te openen
           </span>
         </div>
 

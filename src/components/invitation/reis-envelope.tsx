@@ -48,7 +48,7 @@ export function ReisEnvelope({ config, opening, onOpen }: Props) {
             {config.partner1} &amp; {config.partner2}
           </p>
           <span className="inline-flex" style={{ ...caps(2.7, 0.22), marginTop: "4.5cqw", padding: "2.8cqw 6cqw", background: col("text"), color: col("envelopeCard"), borderRadius: "var(--inv-radius)" }}>
-            Tik om te openen
+            Klik om te openen
           </span>
         </div>
         <FlightPath className="absolute z-[1]" style={{ left: "4cqw", right: "4cqw", bottom: "5cqw", width: "92cqw", color: edge.replace("28%", "70%"), ...fade }} />
@@ -115,7 +115,7 @@ export function ReisReveal({ config, opening, onOpen }: Props) {
       {/* Onderste deel: het strookje dat je afscheurt */}
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center justify-center px-[9cqw] text-center" style={{ height: `${100 - SPLIT}%`, ...half(false) }}>
         <span className="inline-flex" style={{ ...caps(3, 0.22), padding: "3.4cqw 8cqw", background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}>
-          Tik om in te stappen
+          Klik om te openen
         </span>
         <Barcode seed={`${config.partner1}${config.partner2}`} style={{ width: "100%", height: "12cqw", marginTop: "7cqw" }} />
         <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.2em", marginTop: "3cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ").toUpperCase()}</p>

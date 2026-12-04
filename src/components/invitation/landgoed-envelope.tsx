@@ -48,7 +48,7 @@ export function LandgoedEnvelope({ config, opening, onOpen }: Props) {
         >
           <p style={{ ...script, fontSize: "15cqw", lineHeight: 1.1 }}>{names}</p>
           <p className="uppercase" style={{ ...heading, fontSize: "3.6cqw", letterSpacing: "0.24em", marginTop: "6cqw", opacity: 0.7 }}>
-            Tik om te openen
+            Klik om te openen
           </p>
         </div>
 

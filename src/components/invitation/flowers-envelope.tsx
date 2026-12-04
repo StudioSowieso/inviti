@@ -110,7 +110,7 @@ export function FlowersEnvelope({ config, opening, onOpen }: Props) {
             className="mt-5 inline-flex items-center px-6 py-2.5 text-[0.55rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
             style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
           >
-            Tik om te openen
+            Klik om te openen
           </span>
         </div>
 
@@ -249,7 +249,7 @@ export function FlowersReveal({ config, opening, onOpen }: Props) {
             className="mt-6 inline-flex items-center px-6 py-2.5 text-[0.55rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
             style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
           >
-            Ga naar binnen
+            Klik om te openen
           </span>
         </div>
       </div>
