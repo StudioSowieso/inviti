@@ -359,6 +359,8 @@ export function Configurator({
         ? "De openingsfoto staat achter matglas; na een tik wordt hij helder en verschijnt de uitnodiging."
       : theme.style === "cheers"
         ? "Beige hartjes schuiven aan de kant en je gaat door een groot hart naar de uitnodiging."
+      : theme.style === "landgoed"
+        ? "Een tuinpoort in een bloeiende haag zwaait open en je loopt zo de uitnodiging in."
       : theme.style === "reis"
         ? "Een instapkaart scheurt open en onthult de uitnodiging."
       : theme.style === "nature"

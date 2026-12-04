@@ -5,6 +5,7 @@ import { monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, InvitationTheme, ThemeColors } from "@/lib/invitation/types";
 import { BranchArt, makeBranch } from "./leaf";
 import { LAGO_HERO_PHOTO } from "./lago";
+import { LandgoedReveal } from "./landgoed-reveal";
 import { BourgReveal } from "./bourgondisch-envelope";
 import { FlowersReveal } from "./flowers-envelope";
 import { LemonReveal } from "./lemon-envelope";
@@ -53,6 +54,7 @@ export function RevealOverlay({ theme, ...props }: RevealProps & { theme: Invita
   if (theme.style === "lago") return <GlassReveal {...props} />;
   if (theme.style === "terra") return <TerraReveal {...props} />;
   if (theme.style === "cheers") return <HeartsReveal {...props} />;
+  if (theme.style === "landgoed") return <LandgoedReveal {...props} />;
   return <DoorsReveal {...props} />;
 }
 
