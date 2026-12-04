@@ -218,7 +218,7 @@ export function SweetReveal({ config, opening, onOpen }: Props) {
           }}
         >
           <div
-            className="px-5 pt-[16cqw] pb-9 text-center"
+            className="px-1 pt-[16cqw] pb-9 text-center"
             style={{
               border: `0.4rem solid ${col("surfaceAlt")}`,
               borderRadius: "50% 50% 0.3rem 0.3rem / calc(37cqw - 0.7rem) calc(37cqw - 0.7rem) 0.3rem 0.3rem",
