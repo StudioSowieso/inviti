@@ -111,7 +111,7 @@ function SealFace({ initials }: { initials: string }) {
       </svg>
       <span
         className="absolute inset-0 grid place-items-center whitespace-nowrap"
-        style={{ ...script, color: col("envelope"), fontSize: u(8.6), lineHeight: 1, textShadow: "0 1px 0 rgb(255 255 255 / .9)", paddingBottom: u(0.6) }}
+        style={{ ...script, color: col("envelope"), fontSize: u(/[HJMNW]/.test(initials) ? 4.2 : 5.2), lineHeight: 1, textShadow: "0 1px 0 rgb(255 255 255 / .9)", paddingTop: u(0.8), paddingRight: u(0.6) }}
       >
         {initials}
       </span>
