@@ -37,7 +37,7 @@ export const SWEET_STRIPES: CSSProperties = {
   backgroundRepeat: "round no-repeat",
 };
 
-/** Tekstvulling met een verloop van donker naar licht accent, zoals het gesatineerde cijferwerk in het ontwerp. */
+/** Tekstvulling met een verloop van donker naar licht accent. Alleen voor de datum bovenaan en de afteller; alle andere koppen zijn effen accentkleur. */
 const GRADIENT: CSSProperties = {
   backgroundImage: `linear-gradient(175deg, color-mix(in srgb, ${col("accent")} 78%, black) 0%, ${col("accent")} 42%, color-mix(in srgb, ${col("accent")} 52%, white) 66%, color-mix(in srgb, ${col("accent")} 84%, black) 100%)`,
   WebkitBackgroundClip: "text",
@@ -131,7 +131,7 @@ function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
     <header>
       <Bow size={30} className="mx-auto" />
       {eyebrow && <Caps className="mt-4">{eyebrow}</Caps>}
-      <InvHeading className="mt-2 text-[2.15rem] leading-[1.1]" style={{ ...heading, ...GRADIENT }}>
+      <InvHeading className="mt-2 text-[2.15rem] leading-[1.1]" style={{ ...heading, color: col("accent") }}>
         {title}
       </InvHeading>
     </header>
@@ -296,7 +296,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
                 className="grid grid-cols-[4.4rem_1fr] items-baseline gap-x-3 py-3.5"
                 style={{ borderTop: i === 0 ? undefined : `1px dashed ${col("line")}` }}
               >
-                <span className="text-[1.6rem] leading-none tabular-nums" style={{ ...heading, ...GRADIENT }}>
+                <span className="text-[1.6rem] leading-none tabular-nums" style={{ ...heading, color: col("accent") }}>
                   {item.time}
                 </span>
                 <span>
