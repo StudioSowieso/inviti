@@ -363,6 +363,8 @@ export function Configurator({
         ? "Gescheurde pagina's gaan open en onthullen de uitnodiging."
       : theme.style === "terra"
         ? "Gasten gaan onder de grote boog door en zien dan de uitnodiging."
+      : theme.style === "sunset"
+        ? "Twee bogen schuiven opzij en onthullen de uitnodiging."
         : "Deuren in de kleuren van het thema slaan open.";
 
   /** Terug naar het beginscherm van de uitnodiging, zonder af te spelen. */
