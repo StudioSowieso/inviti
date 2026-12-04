@@ -52,6 +52,7 @@ export function RevealOverlay({ theme, ...props }: RevealProps & { theme: Invita
   if (theme.style === "reis") return <ReisReveal {...props} />;
   if (theme.style === "lago") return <GlassReveal {...props} />;
   if (theme.style === "terra") return <TerraReveal {...props} />;
+  if (theme.style === "cheers") return <HeartsReveal {...props} />;
   return <DoorsReveal {...props} />;
 }
 
@@ -530,6 +531,91 @@ function GlassReveal({ config, opening, onOpen }: RevealProps) {
             </div>
           </div>
         </div>
+      </div>
+    </Root>
+  );
+}
+
+// ---------- Lang leve: een zee van beige hartjes ----------
+
+const beige = (pct: number) => `color-mix(in srgb, #b8946a ${pct}%, var(--inv-background))`;
+
+/** Hartjes in een verspringend raster over het hele scherm (viewBox 100 x 180), met een vaste variatie in maat, stand en tint. */
+const SEA = Array.from({ length: 13 }, (_, row) =>
+  Array.from({ length: 8 }, (_, c) => {
+    const n = row * 8 + c;
+    const x = c * 15 - 4 + (row % 2) * 7.5 + (((n * 7) % 5) - 2) * 0.8;
+    const y = row * 15 - 1 + (((n * 11) % 5) - 2) * 0.9;
+    const dx = x - 50;
+    const dy = y - 92;
+    const dist = Math.hypot(dx, dy) || 1;
+    return {
+      x,
+      y,
+      // elk hartje schuift vanuit het midden naar buiten, tot voorbij de rand
+      tx: Math.round((dx / dist) * 120),
+      ty: Math.round((dy / dist) * 150),
+      delay: Math.round(Math.min(260, dist * 2.4)),
+      size: 0.68 + ((n * 13) % 7) * 0.055,
+      turn: ((n * 37) % 47) - 23,
+      shade: [34, 48, 62, 41, 55][(n * 3) % 5],
+    };
+  }),
+).flat();
+
+/**
+ * Het scherm ligt vol beige hartjes rond één groot hart. Na een tik schuiven de hartjes aan de kant en zoom je
+ * door het grote hart heen de uitnodiging in.
+ */
+function HeartsReveal({ config, opening, onOpen }: RevealProps) {
+  const to = useAddress(config);
+  const zoom: CSSProperties = {
+    transform: opening ? "scale(24)" : "scale(1)",
+    transition: `transform 1400ms cubic-bezier(.75,0,.3,1) ${opening ? "350ms" : "0ms"}`,
+  };
+  const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 300ms ease" };
+  return (
+    <Root opening={opening} onOpen={onOpen}>
+      <svg aria-hidden="true" viewBox="0 0 100 180" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+        {/* Papier met een hartvormige opening in het midden */}
+        <g transform="translate(50 92)">
+          <g style={zoom}>
+            <path d={`M-400 -400H400V400H-400Z ${HEART_CENTERED}`} transform="scale(1.7)" fillRule="evenodd" style={{ fill: beige(14) }} />
+          </g>
+        </g>
+        {SEA.map((h, i) => (
+          <g
+            key={i}
+            style={{
+              transform: opening ? `translate(${h.tx}px, ${h.ty}px)` : "translate(0px, 0px)",
+              transition: `transform 950ms cubic-bezier(.55,0,.3,1) ${opening ? h.delay : 0}ms`,
+            }}
+          >
+            <path d={HEART} transform={`translate(${h.x} ${h.y}) rotate(${h.turn}) scale(${h.size}) translate(-12 -12)`} style={{ fill: beige(h.shade) }} />
+          </g>
+        ))}
+        {/* Het grote hart: vult eerst de opening en vervaagt zodra je erdoorheen gaat */}
+        <g transform="translate(50 92)">
+          <g style={zoom}>
+            <g style={{ opacity: opening ? 0 : 1, transition: `opacity 450ms ease ${opening ? "350ms" : "0ms"}` }}>
+              <path d={HEART_CENTERED} transform="scale(1.7)" style={{ fill: "var(--inv-accent)", stroke: "var(--inv-background)", strokeWidth: 0.9 }} />
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div className="pointer-events-none absolute inset-x-0 top-[11%] z-[4] flex justify-center px-7" style={fade}>
+        <div
+          className="max-w-[18rem] px-6 py-4 text-center"
+          style={{ background: "var(--inv-background)", borderRadius: "1.25rem", boxShadow: "0 12px 26px -14px rgb(70 45 20 / .45)" }}
+        >
+          <AddressEyebrow style={{ color: "var(--inv-text)" }}>{to.eyebrow}</AddressEyebrow>
+          <p className="mt-1.5 text-[2rem] leading-[1.05] text-balance [overflow-wrap:anywhere]" style={{ ...heading, color: "var(--inv-accent)" }}>
+            {joinNames(to)}
+          </p>
+        </div>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-[13%] z-[4] flex justify-center">
+        <OpenHint opening={opening} label="Klik om te openen" />
       </div>
     </Root>
   );
