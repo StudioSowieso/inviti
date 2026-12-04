@@ -59,9 +59,15 @@ export function googleFontsHref(...names: string[]) {
   return `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`;
 }
 
+/** Het lettertype achter `--inv-script`. */
+export function scriptFontFor(theme: InvitationTheme) {
+  // Strak: de titels in een goed leesbare schreefletter in plaats van handschrift, ongeacht Sanity.
+  return theme.style === "modern" ? "Cormorant Garamond" : theme.scriptFont;
+}
+
 /** De lettertypes die een thema echt gebruikt (het scriptlettertype alleen bij de stijlen "nature", "leaf", "modern", "sweet", "lemon", "flowers", "sunset", "bourgondisch", "burgundy", "landgoed", "lago", "illustrated", "groots", "klaproos", "winter" en "reis"). */
 export function themeFonts(theme: InvitationTheme) {
   // Zonsondergang gebruikt een fijn, lopend handschrift als accent, ongeacht het scriptlettertype uit Sanity.
   if (theme.style === "sunset") return [theme.headingFont, theme.bodyFont, "Allura"];
-  return [theme.headingFont, theme.bodyFont, ...(theme.style !== "classic" ? [theme.scriptFont] : [])];
+  return [theme.headingFont, theme.bodyFont, ...(theme.style !== "classic" ? [scriptFontFor(theme)] : [])];
 }

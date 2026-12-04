@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
+import { fontStack, googleFontsHref, themeFonts, scriptFontFor } from "@/lib/invitation/fonts";
 import type { InvitationTheme } from "@/lib/invitation/types";
 import { Branch, BranchPair, HeroBranch } from "./leaf";
 import { CornerSprigs } from "./flowers";
@@ -506,7 +506,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <div className="relative mt-1 flex-1">
             <span
               className="absolute top-1 left-0 whitespace-nowrap text-[1.3rem] leading-none"
-              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontFamily: fontStack(theme.scriptFont) }}
+              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontFamily: fontStack(scriptFontFor(theme)), fontWeight: 500 }}
             >
               Wij gaan trouwen
             </span>

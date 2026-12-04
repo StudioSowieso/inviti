@@ -11,7 +11,7 @@ import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 /**
  * Stijl "modern": editorial zwart-wit. Witte kaarten met afgeronde hoeken op een greige achtergrond,
- * zeer dun schreefletterlettertype in grote maten, een handschrift voor koppen en strakke rechthoekige
+ * zeer dun schreefletterlettertype in grote maten, een leesbare schreefletter voor titels en strakke rechthoekige
  * knoppen. Alle kleuren komen uit het thema.
  */
 
@@ -19,7 +19,7 @@ const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)", fontWeight: 400 } satisfies CSSProperties;
 /** Alle lopende tekst, cijfers en namen: het schreefloze lettertype van het thema. Het schreefletterlettertype is alleen voor de grote datum. */
 const sans = { fontFamily: "var(--inv-body)", fontWeight: 300 } satisfies CSSProperties;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+const script = { fontFamily: "var(--inv-script)", fontWeight: 500 } satisfies CSSProperties;
 
 // ---------- Fotovervangers (zwart-wit) ----------
 
@@ -170,7 +170,7 @@ function Card({
 
 function Script({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <InvHeading className={`text-[2.6rem] leading-[0.9] ${className}`} style={script}>
+    <InvHeading className={`text-[2.3rem] leading-[1.05] ${className}`} style={script}>
       {children}
     </InvHeading>
   );

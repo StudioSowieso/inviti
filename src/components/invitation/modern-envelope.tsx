@@ -14,7 +14,7 @@ import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)", fontWeight: 400 } satisfies CSSProperties;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+const script = { fontFamily: "var(--inv-script)", fontWeight: 500 } satisfies CSSProperties;
 
 const FLAP = 56; // hoogte van de klep in % van het scherm
 const EASE = "cubic-bezier(.6,0,.2,1)";

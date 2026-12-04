@@ -3,7 +3,7 @@
 import { BlockImage, TextCta } from "./block-extras";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
+import { fontStack, googleFontsHref, themeFonts, scriptFontFor } from "@/lib/invitation/fonts";
 import {
   formatDateLong,
   blockKey,
@@ -177,7 +177,7 @@ export function InvitationView({
     const vars: Record<string, string> = {
       "--inv-heading": fontStack(theme.headingFont),
       "--inv-body": fontStack(theme.bodyFont),
-      "--inv-script": fontStack(theme.scriptFont),
+      "--inv-script": fontStack(scriptFontFor(theme)),
       "--inv-radius": RADIUS[theme.buttonShape],
     };
     for (const [k, v] of Object.entries(theme.colors)) vars[`--inv-${k}`] = v;

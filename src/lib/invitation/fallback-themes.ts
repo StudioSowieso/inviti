@@ -90,7 +90,7 @@ const THEMES: ThemeInput[] = [
     slug: "modern",
     title: "Strak",
     description:
-      "Strak en editorial: zwart-wit op greige, extra grote letters, sierlijk handschrift en veel witruimte.",
+      "Strak en editorial: zwart-wit op greige, extra grote letters, heldere titels en veel witruimte.",
     colors: {
       background: "#d5cfc4",
       surface: "#ffffff",
