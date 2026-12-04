@@ -316,7 +316,7 @@ function ItemForm({ userId, item, onClose }: { userId: string; item?: WishItem; 
     if (file.size > 30 * 1024 * 1024) return setError("Deze foto is te groot (maximaal 30 MB).");
     setBusy("upload");
     try {
-      const blob = await preparePhoto(file);
+      const blob = await preparePhoto(file, "wish");
       const supabase = createClient();
       const path = `${userId}/wens-${Date.now()}.jpg`;
       const { error: uploadError } = await supabase.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });

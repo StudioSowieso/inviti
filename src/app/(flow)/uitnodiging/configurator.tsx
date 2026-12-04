@@ -959,7 +959,7 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
     }
     setBusy(true);
     try {
-      const blob = await preparePhoto(file);
+      const blob = await preparePhoto(file, "invitation");
       const supabase = createClient();
       const {
         data: { user },

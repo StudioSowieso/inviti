@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { compressImage } from "@/lib/compress-image";
 import { PHOTO_BUCKET, photoUrl } from "@/lib/invitation/defaults";
 import { logError } from "@/lib/log-error";
 import { decodeHtml, extractProductInfo, imageType, looksBlocked } from "@/lib/product-info";
@@ -204,11 +205,11 @@ export async function fetchProduct(rawUrl: string): Promise<ProductResult> {
   let imageUrl = "";
   if (info.imageUrl) {
     try {
-      const image = await safeFetch(info.imageUrl, { accept: "image/webp,image/jpeg,image/png", maxBytes: 5_000_000 });
-      const type = image.status === 200 ? imageType(image.body) : null;
-      if (type) {
-        const path = `${user.id}/wens-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${type.ext}`;
-        const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, image.body, { contentType: type.mime, cacheControl: "31536000", upsert: false });
+      const image = await safeFetch(info.imageUrl, { accept: "image/webp,image/jpeg,image/png", maxBytes: 10_000_000 });
+      if (image.status === 200 && imageType(image.body)) {
+        const body = await compressImage(image.body, "wish");
+        const path = `${user.id}/wens-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, body, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
         if (error) await logError("fetchProduct", error.message);
         else imageUrl = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
       }

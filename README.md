@@ -33,7 +33,7 @@ Tabellen in Supabase (`public`), allemaal met Row Level Security per gebruiker:
 - `guests`: gasten met `rsvp_status` (`pending` | `attending` | `declined`)
 - `invitations`: één uitnodiging per gebruiker (`theme_slug` + `config` als JSON)
 - `wishlist_claims`: door gasten afgevinkte cadeaus met hun e-mailadres; niet rechtstreeks leesbaar, ook niet voor het bruidspaar
-- `wishlists` en `wishlist_items`: de wensenlijst en de cadeaus erop; foto's staan in de bucket `invitation-photos`
+- `wishlists` en `wishlist_items`: de wensenlijst en de cadeaus erop; foto's staan in de bucket `invitation-photos`. Alle foto's worden vóór opslag gecomprimeerd (zie `src/lib/photo-limits.ts`): uploads in de browser, opgehaalde webshopfoto's op de server met sharp
 - `todos`: bij registratie gevuld met "Gastenlijst aanmaken" en "Uitnodigingen versturen". De eerste wordt automatisch afgevinkt zodra je je eerste gast toevoegt.
 
 ## Lokaal draaien
