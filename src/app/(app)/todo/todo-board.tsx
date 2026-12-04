@@ -16,6 +16,8 @@ export type Todo = {
   createdAt: string;
 };
 
+const DEADLINE_QUESTION = "Wat is de deadline van deze taak?";
+
 const ROW_BUTTON =
   "grid size-8 shrink-0 place-items-center rounded-full text-muted/60 transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100";
 
@@ -166,7 +168,7 @@ function TodoEditor({ todo, onClose }: { todo: Todo; onClose: () => void }) {
           </label>
           <div>
             <span className="mb-1 flex justify-between gap-2 text-xs text-muted">
-              <label htmlFor={`deadline-${todo.id}`}>Deadline</label>
+              <label htmlFor={`deadline-${todo.id}`}>{DEADLINE_QUESTION}</label>
               {form.dueDate && (
                 <button type="button" onClick={() => set({ dueDate: "" })} className="underline underline-offset-4 hover:text-ink">
                   Wissen
@@ -240,6 +242,8 @@ export function TodoBoard({ todos }: { todos: Todo[] }) {
             required
             maxLength={160}
             aria-label="Nieuwe to-do"
+            onFocus={() => setMore(true)}
+            onChange={() => setMore(true)}
             placeholder="Nieuwe to-do toevoegen, bijvoorbeeld: Fotograaf boeken"
             className="min-w-0 flex-1 bg-transparent py-1.5 outline-none placeholder:text-muted/70"
           />
@@ -268,8 +272,14 @@ export function TodoBoard({ todos }: { todos: Todo[] }) {
         </button>
 
         <div className={`${more ? "mt-3 grid" : "hidden"} gap-3 sm:ml-9 sm:grid-cols-2`}>
-          <input name="assignee" maxLength={80} aria-label="Wie pakt het op?" placeholder="Wie pakt het op? (optioneel)" className="field" />
-          <input name="due_date" type="date" aria-label="Deadline" className="field" />
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted">Wie pakt het op?</span>
+            <input name="assignee" maxLength={80} placeholder="Optioneel" className="field" />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted">{DEADLINE_QUESTION}</span>
+            <input name="due_date" type="date" className="field" />
+          </label>
         </div>
 
         {state.error && (
