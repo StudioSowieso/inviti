@@ -59,3 +59,15 @@ export const RSVP_LABEL: Record<RsvpStatus, string> = {
   pending: "Geen reactie",
   declined: "Afgemeld",
 };
+
+/** Moment van een reactie, in Nederlandse tijd. Maak dit op de server op, zodat server en browser hetzelfde tonen. */
+export function formatResponded(iso: string) {
+  return new Intl.DateTimeFormat("nl-NL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: TZ,
+  }).format(new Date(iso));
+}

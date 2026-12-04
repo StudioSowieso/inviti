@@ -1,6 +1,8 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -150,9 +152,9 @@ function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
         <Doodle kind="heart" w="1.1rem" className="inv-pulse" />
       </div>
       {eyebrow && <Caps className="mt-3">{eyebrow}</Caps>}
-      <h2 className="mt-2 text-[2.3rem] leading-[1.1]" style={{ ...script, color: col("text") }}>
+      <InvHeading className="mt-2 text-[2.3rem] leading-[1.1]" style={{ ...script, color: col("text") }}>
         {title}
-      </h2>
+      </InvHeading>
     </header>
   );
 }
@@ -238,13 +240,13 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
                   {dateDots}
                 </p>
               )}
-              <h1
+              <InvTitle
                 className="mt-3 leading-[1.1] text-balance"
                 style={{ ...script, color: col("text"), fontSize: "min(12cqw, 3.4rem)" }}
                 aria-label={names}
               >
                 {config.partner1} <span style={{ color: col("accent") }}>&amp;</span> {config.partner2}
-              </h1>
+              </InvTitle>
               <p className="mt-5 text-[0.62rem] tracking-[0.28em] uppercase" style={{ ...heading, color: col("text") }}>
                 {block.eyebrow}
               </p>
@@ -275,11 +277,25 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
         </Section>
       );
 
+    case "image":
+      return (
+        <Section type={blockKey(block)} index={index}>
+          <BlockImage block={block} />
+        </Section>
+      );
+
     case "text":
       return (
         <Section type={blockKey(block)} index={index}>
           {block.title && <Head title={block.title} />}
           {block.text && <Body className="mt-5">{block.text}</Body>}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
         </Section>
       );
 
@@ -368,7 +384,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
               <Doodle kind="grapes" w="2.4rem" color="currentColor" />
             </div>
             <p className="mt-4 text-[2.5rem] leading-[1.1]" style={script}>
-              {block.closing || "Tot dan"}
+              {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.82rem] tracking-[0.26em] uppercase" style={heading}>
               {names}

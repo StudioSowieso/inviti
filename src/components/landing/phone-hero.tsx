@@ -1,290 +1,293 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronRightIcon, SendIcon, Sparkle, UsersIcon } from "@/components/icons";
-import { gsap, ScrollTrigger, useGSAP } from "./gsap";
-import { PhoneFrame } from "./phone";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { ChevronRightIcon, Sparkle } from "@/components/icons";
+import { PhoneFrame, ScreenCard, type Tone } from "./phone";
 
-type Step = {
-  slug: string;
-  glow: string;
-  n: string;
-  eyebrow: string;
-  title: string;
-  text: string;
-  chip: { icon: ReactNode; title: string; sub: string };
-};
+type Card = { slug: string; label: string };
 
-const ICON = { width: 18, height: 18 } as const;
-
-const STEPS: Step[] = [
-  {
-    slug: "leaf",
-    glow: "#8c9b78",
-    n: "01",
-    eyebrow: "Digitale bruiloftsuitnodigingen",
-    title: "Jullie dag, mooi geregeld.",
-    text: "Ontwerp een persoonlijke digitale uitnodiging, beheer jullie gastenlijst en houd alle RSVP's bij op één rustige plek. Zodat jullie aandacht naar elkaar kan gaan.",
-    chip: { icon: <Sparkle {...ICON} />, title: "Opent met een animatie", sub: "Per thema een eigen envelop" },
-  },
-  {
-    slug: "sweet",
-    glow: "#e6a7b4",
-    n: "02",
-    eyebrow: "Website",
-    title: "Eigen bruiloftswebsite",
-    text: "Elke uitnodiging is meteen een website met jullie verhaal, programma, locatie en dresscode. Eén link, alles erop.",
-    chip: { icon: <CheckIcon {...ICON} />, title: "Programma & locatie", sub: "Alles voor je gasten op één plek" },
-  },
-  {
-    slug: "gastenlijst",
-    glow: "#e8c764",
-    n: "03",
-    eyebrow: "Gastenlijst",
-    title: "Makkelijk gasten beheren",
-    text: "Voeg gasten toe of importeer ze, deel ze in groepen in en zie wie komt. Plus-één en dieetwensen staan bij de juiste persoon.",
-    chip: { icon: <UsersIcon {...ICON} />, title: "Familie · 8 gasten", sub: "Vrienden · 11 gasten" },
-  },
-  {
-    slug: "modern",
-    glow: "#b9ae9d",
-    n: "04",
-    eyebrow: "Versturen",
-    title: "Uitnodigingen versturen",
-    text: "Stuur elke gast een persoonlijke link via WhatsApp of mail, of maak één link per groep die je zelf deelt.",
-    chip: { icon: <SendIcon {...ICON} />, title: "Via WhatsApp, mail of link", sub: "Persoonlijk per gast" },
-  },
+/** Voorbeelden in de rij: uitnodigingsontwerpen en schermen uit de backoffice, om en om. */
+const CARDS: Card[] = [
+  { slug: "leaf", label: "Blad" },
+  { slug: "dashboard", label: "Dashboard" },
+  { slug: "flowers", label: "Bloemen" },
+  { slug: "versturen", label: "Versturen" },
+  { slug: "nature", label: "Landschap" },
+  { slug: "todo", label: "To-do's" },
+  { slug: "modern", label: "Strak" },
+  { slug: "gastenlijst", label: "Gastenlijst" },
+  { slug: "sweet", label: "Zoet" },
 ];
+const N = CARDS.length;
+/** Afstand tussen twee items, in stage-eenheden (u). */
+const STEP = 17.5;
 
-const H = "mt-3 font-serif text-[1.9rem] leading-[1.04] font-medium sm:text-4xl md:mt-5 md:text-5xl";
-/** Stap 2 t/m 4 zijn al verborgen in de server-HTML, zodat ze niet even over de eerste tekst heen flitsen. */
-const HIDDEN = { opacity: 0, visibility: "hidden" } as const;
-const T = 3; // tijdseenheden per stap
+const Phone = memo(function Phone({ slug, tone }: { slug: string; tone?: Tone }) {
+  return <PhoneFrame slugs={[slug]} className="w-full shadow-[0_26px_38px_-30px_rgb(0_0_0/0.4),0_0_0_1.5px_rgb(255_255_255/0.08)_inset]!" tone={tone} />;
+});
 
-const CTA_PRIMARY =
-  "inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3 font-medium text-forest transition hover:bg-blush";
-
-export function PhoneHero() {
-  const root = useRef<HTMLElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    setMounted(true);
-  }, []);
-
-  useGSAP(
-    () => {
-      if (!mounted || reduced || !root.current) return;
-      const el = root.current;
-      const q = gsap.utils.selector(el);
-      const stage = q("[data-stage]")[0];
-      const phone = q("[data-phone]")[0];
-      const wrap = q("[data-phone-wrap]")[0];
-      const arch = q("[data-arch-line]")[0];
-      const hint = q("[data-hint]")[0];
-      const screens = q("[data-screen]");
-      const texts = q("[data-text]");
-      const chips = q("[data-chip]");
-      const glows = q("[data-glow]");
-      const fills = q("[data-fill]");
-
-      gsap.set([...texts.slice(1), ...chips.slice(1)], { autoAlpha: 0 });
-      gsap.set(glows.slice(1), { autoAlpha: 0 });
-
-      // Intro bij het laden
-      gsap.from(wrap, { y: 70, autoAlpha: 0, duration: 1.4, ease: "power3.out", delay: 0.1 });
-      gsap.from([texts[0], chips[0]], { y: 26, autoAlpha: 0, duration: 1.2, ease: "power3.out", stagger: 0.12, delay: 0.3 });
-
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: stage,
-          start: "top top",
-          end: () => `+=${window.innerHeight * 2.8}`,
-          pin: true,
-          scrub: 0.8,
-          anticipatePin: 1,
-          refreshPriority: 10,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      STEPS.forEach((_, s) => {
-        tl.fromTo(fills[s], { scaleX: 0 }, { scaleX: 1, duration: s === STEPS.length - 1 ? 2.5 : T }, s * T);
-        if (s === STEPS.length - 1) return;
-        const t0 = s * T + 2;
-        const out = { autoAlpha: 0, y: -30, duration: 0.4, ease: "power2.in" };
-        tl.to(texts[s], out, t0);
-        tl.to(chips[s], out, t0);
-        tl.to(glows[s], { autoAlpha: 0, duration: 1 }, t0);
-        tl.to(glows[s + 1], { autoAlpha: 1, duration: 1 }, t0);
-
-        // de telefoon draait via de zijkant naar de volgende uitnodiging
-        tl.fromTo(phone, { rotationY: 0, scale: 1 }, { rotationY: -90, scale: 0.94, duration: 0.5, ease: "power2.in" }, t0);
-        tl.set(screens[s], { autoAlpha: 0 }, t0 + 0.5);
-        tl.set(screens[s + 1], { autoAlpha: 1 }, t0 + 0.5);
-        tl.fromTo(
-          phone,
-          { rotationY: 90, scale: 0.94 },
-          { rotationY: 0, scale: 1, duration: 0.5, ease: "power2.out", immediateRender: false },
-          t0 + 0.5,
-        );
-
-        const into = { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", immediateRender: false };
-        tl.fromTo(texts[s + 1], { autoAlpha: 0, y: 40 }, into, t0 + 0.55);
-        tl.fromTo(chips[s + 1], { autoAlpha: 0, y: 30 }, into, t0 + 0.65);
-      });
-
-      tl.to(hint, { autoAlpha: 0, duration: 0.5 }, 0.2);
-      tl.fromTo(arch, { scale: 1 }, { scale: 1.12, duration: (STEPS.length - 1) * T + 2.5 }, 0);
-      tl.to({}, { duration: 0.3 });
-
-      ScrollTrigger.sort();
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    },
-    { scope: root, dependencies: [mounted, reduced], revertOnUpdate: true },
-  );
-
-  if (mounted && reduced) return <StaticHero />;
-
+const Shot = memo(function Shot({ slug, label, tone }: { slug: string; label: string; tone?: Tone }) {
   return (
-    <section id="hero" ref={root} aria-label="Proost Mee in vier stappen">
-      <div data-stage className="relative h-svh overflow-hidden bg-forest-deep text-paper">
-        {STEPS.map((s, i) => (
-          <div
-            key={s.slug}
-            data-glow
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{ background: `radial-gradient(55% 50% at 50% 52%, ${s.glow}59, transparent 72%)`, opacity: i === 0 ? 1 : 0 }}
-          />
-        ))}
+    <div className="relative">
+      <ScreenCard slug={slug} tone={tone} className="shot w-full border border-line/70 shadow-[0_24px_40px_-20px_rgb(31_36_32/0.4)]" />
+      <span className="absolute bottom-3 left-3 rounded-full bg-paper px-3 py-1 text-[11px] font-medium whitespace-nowrap text-forest shadow">
+        {label}
+      </span>
+    </div>
+  );
+});
 
-        <div
-          data-arch-line
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-1/2 hidden h-[92svh] w-[min(44vw,34rem)] -translate-x-1/2 rounded-t-full border border-b-0 border-paper/15 md:block"
-        />
-
-        {/* Telefoon */}
-        <div
-          className="absolute inset-x-0 top-[10svh] flex justify-center md:inset-0 md:top-0 md:items-center"
-          style={{ perspective: "1600px" }}
-          aria-hidden
-        >
-          <div data-phone-wrap>
-            <div data-phone className="will-change-transform" style={{ transformStyle: "preserve-3d" }}>
-              <PhoneFrame slugs={STEPS.map((s) => s.slug)} className="h-[47svh] md:h-[min(74svh,44rem)]" />
-            </div>
-          </div>
-        </div>
-
-        {/* Teksten */}
-        <div className="absolute inset-x-0 bottom-14 h-[33svh] px-6 md:inset-0 md:h-auto md:px-0">
-          {STEPS.map((s, i) => (
-            <div
-              key={s.slug}
-              className={`absolute inset-x-6 top-0 md:inset-x-auto md:top-1/2 md:w-[min(25rem,30vw)] md:-translate-y-1/2 ${
-                i % 2 === 0 ? "md:left-[7vw]" : "md:right-[7vw]"
-              }`}
-            >
-              <div data-text className="text-center md:text-left" style={i === 0 ? undefined : HIDDEN}>
-                <p className="eyebrow flex items-center justify-center gap-2 text-blush/80 md:justify-start">
-                  {i === 0 ? s.eyebrow : `${s.n} · ${s.eyebrow}`} <Sparkle width={9} height={9} />
-                </p>
-                {i === 0 ? <h1 className={H}>{s.title}</h1> : <h2 className={H}>{s.title}</h2>}
-                <p className="mx-auto mt-3 max-w-md text-[0.95rem] leading-relaxed text-paper/75 md:mx-0 md:mt-5">{s.text}</p>
-                {i === 0 && (
-                  <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 md:mt-8 md:justify-start">
-                    <Link href="/account-aanmaken" className={CTA_PRIMARY}>
-                      Begin met jullie uitnodiging <ChevronRightIcon width={16} height={16} />
-                    </Link>
-                    <Link href="/zo-werkt-het" className="hidden text-sm font-medium text-paper/80 underline-offset-4 hover:text-paper hover:underline sm:inline">
-                      Zo werkt het
-                    </Link>
-                  </div>
-                )}
-                {i === 0 && (
-                  <p className="mt-4 text-xs text-paper/60 md:mt-5">
-                    Gratis uitproberen. Je betaalt pas als je gaat versturen.
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Zwevende details naast de telefoon */}
-        {STEPS.map((s, i) => (
-          <div
-            key={s.slug}
-            aria-hidden
-            className={`pointer-events-none absolute top-[27%] hidden md:block ${
-              i % 2 === 0 ? "left-[calc(50%+9rem)]" : "right-[calc(50%+9rem)]"
-            }`}
-          >
-            <div data-chip style={i === 0 ? undefined : HIDDEN} className="flex items-center gap-3 rounded-2xl bg-paper px-4 py-3 text-ink shadow-[0_24px_50px_-20px_rgb(0_0_0/0.5)]">
-              <span className="grid size-9 place-items-center rounded-full bg-blush text-clay">{s.chip.icon}</span>
-              <span className="text-sm leading-tight">
-                <span className="block font-medium">{s.chip.title}</span>
-                <span className="block text-ink/65">{s.chip.sub}</span>
-              </span>
-            </div>
-          </div>
-        ))}
-
-        {/* Voortgang */}
-        <div aria-hidden className="absolute inset-x-0 bottom-5 flex flex-col items-center gap-3">
-          <p data-hint className="eyebrow text-paper/60">
-            Scroll
-          </p>
-          <div className="flex w-[min(20rem,70vw)] gap-2">
-            {STEPS.map((s) => (
-              <span key={s.slug} className="h-px flex-1 bg-paper/20">
-                <span data-fill className="block h-full origin-left scale-x-0 bg-paper" />
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+/** Handgetekende pijl, voor de notities. */
+function Arrow({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 44"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <path d="M3 30C16 10 36 8 54 26" />
+      <path d="M44 24l11 3 1-12" />
+    </svg>
   );
 }
 
-/** Zonder beweging: dezelfde boodschap, gewoon onder elkaar. */
-function StaticHero() {
+/** Kortste afstand van item i tot positie pos, in een lus van N items. */
+function wrap(i: number, pos: number) {
+  let d = (((i - pos) % N) + N) % N;
+  if (d > N / 2) d -= N;
+  return d;
+}
+
+/**
+ * Hero zonder scroll-effecten: een lus met voorbeelden die je kunt slepen of met pijltjes bedient.
+ * Het item in het midden wordt de telefoon; de rest staat als kaart naar het midden gedraaid.
+ */
+export function PhoneHero({ tone, priceLabel }: { tone?: Tone; priceLabel: string }) {
+  const [pos, setPos] = useState(0);
+  const posRef = useRef(0);
+  const raf = useRef(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
+  const wheelTimer = useRef(0);
+  const drag = useRef<{ x: number; start: number; moved: boolean; lastX: number; lastT: number; v: number } | null>(null);
+
+  const set = useCallback((v: number) => {
+    posRef.current = v;
+    setPos(v);
+  }, []);
+
+  const animateTo = useCallback(
+    (target: number, dur = 750) => {
+      cancelAnimationFrame(raf.current);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return set(target);
+      const from = posRef.current;
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur);
+        set(from + (target - from) * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) raf.current = requestAnimationFrame(tick);
+      };
+      raf.current = requestAnimationFrame(tick);
+    },
+    [set],
+  );
+
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  // De eerste 20 seconden loopt de rij rustig vanzelf door, elke 3 seconden een stap, tot iemand hem aanraakt.
+  const auto = useRef<number[]>([]);
+  const stopAuto = useCallback(() => {
+    auto.current.forEach(clearTimeout);
+    auto.current = [];
+  }, []);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    auto.current = [1500, 4500, 7500, 10500, 13500, 16500, 19500].map((ms) =>
+      window.setTimeout(() => animateTo(Math.round(posRef.current) + 1, 1300), ms),
+    );
+    return stopAuto;
+  }, [animateTo, stopAuto]);
+
+  const stepPx = () => {
+    const u = parseFloat(getComputedStyle(stage.current!).fontSize);
+    return u * STEP;
+  };
+
+  const go = (dir: number) => stopAuto() ?? animateTo(Math.round(posRef.current) + dir);
+
+  // Zijwaarts scrollen (trackpad) schuift de rij mee en rondt af op het dichtstbijzijnde item.
+  const onWheel = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    stopAuto();
+    cancelAnimationFrame(raf.current);
+    set(posRef.current + e.deltaX / stepPx());
+    window.clearTimeout(wheelTimer.current);
+    wheelTimer.current = window.setTimeout(() => animateTo(Math.round(posRef.current)), 140);
+  };
+
+  const onDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    stopAuto();
+    cancelAnimationFrame(raf.current);
+    drag.current = { x: e.clientX, start: posRef.current, moved: false, lastX: e.clientX, lastT: performance.now(), v: 0 };
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const g = drag.current;
+    if (!g) return;
+    const dx = e.clientX - g.x;
+    if (!g.moved && Math.abs(dx) > 5) {
+      g.moved = true;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    if (!g.moved) return;
+    const sp = stepPx();
+    const now = performance.now();
+    const dt = Math.max(1, now - g.lastT);
+    g.v = (-(e.clientX - g.lastX) / sp / dt) * 0.4 + g.v * 0.6;
+    g.lastX = e.clientX;
+    g.lastT = now;
+    set(g.start - dx / sp);
+  };
+  const onUp = () => {
+    const g = drag.current;
+    drag.current = null;
+    if (!g || !g.moved) return;
+    dragged.current = true;
+    window.setTimeout(() => (dragged.current = false), 60);
+    animateTo(Math.round(posRef.current + g.v * 220));
+  };
+
+  const active = ((Math.round(pos) % N) + N) % N;
+
   return (
-    <section id="hero" aria-label="Proost Mee in vier stappen" className="bg-forest-deep text-paper">
-      <div className="mx-auto max-w-6xl px-6 pt-32 pb-10 lg:px-10">
-        <h1 className="max-w-2xl font-serif text-5xl leading-[1.02] font-medium sm:text-7xl">Jullie dag, mooi geregeld.</h1>
-        <div className="mt-8 flex flex-wrap items-center gap-5">
-          <Link href="/account-aanmaken" className={CTA_PRIMARY}>
+    <section
+      id="hero"
+      aria-label="Proost Mee"
+      className="overflow-hidden bg-gradient-to-b from-blush/70 to-cream px-4 pt-24 pb-12 text-center max-[360px]:pt-28 md:pt-28"
+    >
+      <p className="hero-pill mx-auto inline-flex items-center gap-2 rounded-full bg-blush px-4 py-1.5 text-sm text-forest">
+        <Sparkle width={11} height={11} className="text-clay" />
+        Proost op ja.
+      </p>
+
+      <div className="relative mx-auto max-w-5xl">
+        <h1 className="mx-auto mt-4 max-w-5xl font-serif text-[clamp(2.25rem,5.6vw,4.25rem)] leading-[1.05] font-medium tracking-tight text-balance text-forest">
+          Digitale uitnodiging voor jullie <span className="italic">bruiloft</span>, met RSVP
+        </h1>
+
+        <p className="mx-auto mt-3 max-w-xl text-[0.95rem] leading-normal text-ink/70 md:mt-4 md:max-w-2xl md:text-base md:leading-relaxed">
+          Maak jullie online trouwuitnodiging en verstuur hem via WhatsApp, e-mail of een link per groep. Gasten reageren
+          op de uitnodiging zelf; jullie zien wie er komt, met +1, dieetwensen en antwoorden op eigen vragen.
+        </p>
+
+        {/* Notitie rechts van de kop (alleen in de klassieke uitvoering) */}
+        {!tone && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-[2.5rem] right-0 hidden -rotate-6 text-clay lg:block"
+          >
+            <p className="font-hand text-3xl leading-none">Sleep door de voorbeelden</p>
+            <Arrow className="mt-1 ml-16 h-12 w-16 rotate-[20deg]" />
+          </div>
+        )}
+      </div>
+
+      {/* Sleepbare rij met voorbeelden */}
+      <div
+        ref={stage}
+        role="group"
+        aria-roledescription="carrousel"
+        aria-label="Voorbeelden van uitnodigingen en schermen"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(1);
+          if (e.key === "ArrowLeft") go(-1);
+        }}
+        onWheel={onWheel}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        className="relative mt-5 h-[37em] cursor-grab touch-pan-y text-[clamp(0.6rem,1.05vw,0.9rem)] select-none active:cursor-grabbing md:mt-8"
+      >
+        {/* Telefoon: staat vast in het midden en toont het item dat daar op dit moment staat */}
+        <div className="pointer-events-none absolute top-1/2 left-1/2 z-30 w-[17em] -translate-x-1/2 -translate-y-1/2">
+          <div className="relative aspect-[340/720]">
+            {CARDS.map((c, i) => (
+              <div key={c.slug} className="absolute inset-0" style={{ opacity: i === active ? 1 : 0 }}>
+                <Phone slug={c.slug} tone={tone} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Kaarten schuiven langs de telefoon; bij het midden gaan ze op in de telefoon */}
+        {CARDS.map((c, i) => {
+          const d = wrap(i, pos);
+          const ad = Math.abs(d);
+          const tilt = Math.max(-27, Math.min(27, -d * 9));
+          return (
+            <div
+              key={c.slug}
+              onClick={() => {
+                if (dragged.current) return;
+                stopAuto();
+                animateTo(Math.round(posRef.current + wrap(i, posRef.current)));
+              }}
+              className="absolute top-1/2 left-1/2 w-[15em]"
+              style={{
+                transform: `translate(calc(-50% + ${d * STEP}em), -50%) perspective(1100px) rotateY(${tilt}deg)`,
+                zIndex: 20 - Math.round(ad * 2),
+                opacity: Math.min(1, Math.max(0, ad * 2.4 - 0.3), Math.max(0, 4.4 - ad)),
+              }}
+            >
+              <Shot slug={c.slug} label={c.label} tone={tone} />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Pijltjes */}
+      <div className="mt-6 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Vorige"
+          className="glass-btn grid h-11 w-11 place-items-center rounded-full border border-forest/25 bg-paper text-forest transition hover:bg-forest hover:text-paper"
+        >
+          <ChevronRightIcon width={18} height={18} className="rotate-180" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Volgende"
+          className="glass-btn grid h-11 w-11 place-items-center rounded-full border border-forest/25 bg-paper text-forest transition hover:bg-forest hover:text-paper"
+        >
+          <ChevronRightIcon width={18} height={18} />
+        </button>
+      </div>
+
+      {/* Knoppen */}
+      <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
+        <span className="cta-ring inline-block rounded-full border-2 border-dashed border-forest/35 p-1.5">
+          <Link
+            href="/account-aanmaken"
+            className="cta inline-flex items-center gap-2 rounded-full bg-forest px-7 py-3.5 font-medium text-paper transition hover:bg-forest-deep"
+          >
             Begin met jullie uitnodiging <ChevronRightIcon width={16} height={16} />
           </Link>
-          <Link href="/zo-werkt-het" className="text-sm font-medium text-paper/80 underline-offset-4 hover:underline">
-            Zo werkt het
-          </Link>
-        </div>
+        </span>
+        <Link href="/zo-werkt-het" className="font-medium text-forest hover:underline">
+          Zo werkt het
+        </Link>
       </div>
-      <div className="mx-auto max-w-6xl space-y-20 px-6 py-16 lg:px-10">
-        {STEPS.map((s, i) => (
-          <article key={s.slug} className={`grid items-center gap-10 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
-            <div aria-hidden className="mx-auto">
-              <PhoneFrame slugs={[s.slug]} className="h-[32rem]" />
-            </div>
-            <div>
-              <p className="eyebrow flex items-center gap-2 text-blush/80">
-                {s.n} · {s.eyebrow} <Sparkle width={9} height={9} />
-              </p>
-              <h2 className="mt-4 font-serif text-4xl leading-tight font-medium">{s.title}</h2>
-              <p className="mt-4 max-w-md leading-relaxed text-paper/75">{s.text}</p>
-            </div>
-          </article>
-        ))}
-      </div>
+      <p className="mt-4 text-sm text-ink/60">Gratis uitproberen. Versturen kan voor eenmalig {priceLabel}, zonder abonnement.</p>
     </section>
   );
 }

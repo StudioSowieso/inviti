@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { DownloadIcon } from "@/components/icons";
-import { importGuests, type ImportRow } from "../../actions";
+import { classifyRows, type MatchGuest } from "@/lib/guest-match";
+import { importGuests, type ImportMode, type ImportRow } from "../../actions";
 
 const COLUMNS = [
   { name: "Voornaam", required: true, text: "Verplicht. De voornaam van de gast." },
@@ -119,17 +120,27 @@ function downloadTemplate() {
   URL.revokeObjectURL(url);
 }
 
-export function ImportView() {
+export function ImportView({ existing }: { existing: MatchGuest[] }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState("");
   const [parsed, setParsed] = useState<Parsed | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<ImportMode>("skip");
   const [pending, startTransition] = useTransition();
+
+  const classified = useMemo(() => (parsed ? classifyRows(parsed.rows, existing) : []), [parsed, existing]);
+  const counts = {
+    fresh: classified.filter((c) => c.kind === "new").length,
+    existing: classified.filter((c) => c.kind === "existing").length,
+    duplicate: classified.filter((c) => c.kind === "duplicate").length,
+  };
+  const toProcess = counts.fresh + (mode === "update" ? counts.existing : 0);
 
   async function onFile(file: File | undefined) {
     setParsed(null);
     setError(null);
+    setMode("skip");
     if (!file) return;
     setFileName(file.name);
     if (!/\.(csv|txt)$/i.test(file.name)) {
@@ -142,12 +153,12 @@ export function ImportView() {
   }
 
   function submit() {
-    if (!parsed?.rows.length) return;
+    if (!parsed?.rows.length || toProcess === 0) return;
     setError(null);
     startTransition(async () => {
-      const res = await importGuests(parsed.rows);
+      const res = await importGuests(parsed.rows, mode);
       if ("error" in res) setError(res.error);
-      else router.push(`/gasten?geimporteerd=${res.count}`);
+      else router.push(`/gasten?geimporteerd=${res.added}&bijgewerkt=${res.updated}&overgeslagen=${res.skipped}`);
     });
   }
 
@@ -156,7 +167,7 @@ export function ImportView() {
       <section className="card p-5 sm:p-6">
         <h2 className="font-serif text-2xl font-medium">Zo werkt importeren</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">
-          Heb je je gasten al in een spreadsheet staan? Dan zet je ze in één keer in je gastenlijst.
+          Staan jullie gasten al in een spreadsheet? Dan zetten jullie ze in één keer in jullie gastenlijst.
         </p>
 
         <ol className="mt-5 space-y-5 text-sm leading-relaxed">
@@ -240,9 +251,44 @@ export function ImportView() {
         {parsed && (
           <div className="mt-5 space-y-4">
             <p className="text-sm">
-              <strong>{parsed.rows.length}</strong> {parsed.rows.length === 1 ? "gast" : "gasten"} klaar om te importeren
-              {parsed.problems.length > 0 && <span className="text-clay">, {parsed.problems.length} rij(en) worden overgeslagen</span>}.
+              <strong>{counts.fresh}</strong> {counts.fresh === 1 ? "nieuwe gast" : "nieuwe gasten"} klaar om te importeren
+              {parsed.problems.length > 0 && <span className="text-clay">, {parsed.problems.length} rij(en) met een fout worden overgeslagen</span>}.
             </p>
+
+            {(counts.existing > 0 || counts.duplicate > 0) && (
+              <div className="space-y-3 rounded-xl bg-cream px-4 py-3 text-sm">
+                {counts.existing > 0 && (
+                  <>
+                    <p>
+                      <strong>{counts.existing}</strong> {counts.existing === 1 ? "gast staat" : "gasten staan"} al in jullie gastenlijst
+                      (zelfde e-mailadres, telefoonnummer of naam). Wat moet er met {counts.existing === 1 ? "die gast" : "hen"} gebeuren?
+                    </p>
+                    <fieldset className="space-y-2">
+                      <legend className="sr-only">Bestaande gasten</legend>
+                      {(
+                        [
+                          ["skip", "Overslaan", "Bestaande gasten blijven zoals ze zijn."],
+                          ["update", "Bijwerken", "Ingevulde velden uit je bestand vervangen de oude. Lege velden wissen niets."],
+                        ] as const
+                      ).map(([v, label, hint]) => (
+                        <label key={v} className="flex cursor-pointer items-start gap-3 rounded-lg p-1.5 has-focus-visible:outline-2">
+                          <input type="radio" name="import-mode" checked={mode === v} onChange={() => setMode(v)} className="mt-1 accent-[var(--color-forest)]" />
+                          <span>
+                            <span className="block font-medium">{label}</span>
+                            <span className="block text-xs text-muted">{hint}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  </>
+                )}
+                {counts.duplicate > 0 && (
+                  <p className="text-xs text-muted">
+                    {counts.duplicate} {counts.duplicate === 1 ? "rij komt" : "rijen komen"} meer dan eens voor in je bestand. Alleen de eerste wordt gebruikt.
+                  </p>
+                )}
+              </div>
+            )}
 
             {parsed.problems.length > 0 && (
               <ul className="space-y-1 rounded-xl bg-blush px-4 py-3 text-xs text-[#7a3f2c]">
@@ -258,10 +304,10 @@ export function ImportView() {
 
             {parsed.rows.length > 0 && (
               <div className="overflow-x-auto rounded-xl border border-line">
-                <table className="w-full min-w-[34rem] text-left text-xs">
+                <table className="w-full min-w-[40rem] text-left text-xs">
                   <thead className="bg-cream text-muted">
                     <tr>
-                      {["Naam", "Email", "Telefoon", "Invitee", "Dieetwensen"].map((h) => (
+                      {["Naam", "Email", "Telefoon", "Invitee", "Dieetwensen", "Status"].map((h) => (
                         <th key={h} className="px-3 py-2 font-medium">
                           {h}
                         </th>
@@ -269,19 +315,28 @@ export function ImportView() {
                     </tr>
                   </thead>
                   <tbody>
-                    {parsed.rows.slice(0, 6).map((r, i) => (
+                    {classified.slice(0, 8).map(({ row: r, kind }, i) => (
                       <tr key={i} className="border-t border-line">
                         <td className="px-3 py-2 font-medium">{`${r.first_name} ${r.last_name}`.trim()}</td>
                         <td className="px-3 py-2">{r.email || "—"}</td>
                         <td className="px-3 py-2">{r.phone || "—"}</td>
                         <td className="px-3 py-2">{r.plus_one_name || "—"}</td>
                         <td className="px-3 py-2">{r.dietary || "—"}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">
+                          {kind === "new" ? (
+                            <span className="rounded-full bg-sage px-2 py-0.5 text-forest">Nieuw</span>
+                          ) : kind === "existing" ? (
+                            <span className="rounded-full bg-blush px-2 py-0.5 text-clay">{mode === "update" ? "Bijwerken" : "Staat er al"}</span>
+                          ) : (
+                            <span className="rounded-full bg-cream px-2 py-0.5 text-muted">Dubbel in bestand</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {parsed.rows.length > 6 && (
-                  <p className="border-t border-line bg-cream px-3 py-2 text-xs text-muted">… en nog {parsed.rows.length - 6} gasten.</p>
+                {classified.length > 8 && (
+                  <p className="border-t border-line bg-cream px-3 py-2 text-xs text-muted">… en nog {classified.length - 8} gasten.</p>
                 )}
               </div>
             )}
@@ -293,8 +348,14 @@ export function ImportView() {
               >
                 Annuleren
               </Link>
-              <button type="button" onClick={submit} disabled={pending || parsed.rows.length === 0} className="btn-primary flex-1">
-                {pending ? "Importeren…" : `${parsed.rows.length} ${parsed.rows.length === 1 ? "gast" : "gasten"} importeren`}
+              <button type="button" onClick={submit} disabled={pending || toProcess === 0} className="btn-primary flex-1">
+                {pending
+                  ? "Importeren…"
+                  : mode === "update" && counts.existing > 0
+                    ? `${counts.fresh} toevoegen, ${counts.existing} bijwerken`
+                    : toProcess === 0
+                      ? "Niets nieuws om te importeren"
+                      : `${toProcess} ${toProcess === 1 ? "gast" : "gasten"} importeren`}
               </button>
             </div>
           </div>

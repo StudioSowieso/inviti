@@ -1,6 +1,8 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { blockKey, formatDateLong, mapsHref } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
@@ -195,9 +197,9 @@ function SectionHead({ eyebrow, title }: { eyebrow?: string; title: string }) {
           {eyebrow}
         </p>
       )}
-      <h2 className="mt-3 text-[1.45rem] leading-tight tracking-[0.14em] uppercase" style={heading}>
+      <InvHeading className="mt-3 text-[1.45rem] leading-tight tracking-[0.14em] uppercase" style={heading}>
         {title}
-      </h2>
+      </InvHeading>
     </div>
   );
 }
@@ -210,9 +212,9 @@ function PillButton({ children, href }: { children: ReactNode; href?: string }) 
       {children}
     </a>
   ) : (
-    <span className={cls} style={style}>
+    <button type="button" className={cls} style={style}>
       {children}
-    </span>
+    </button>
   );
 }
 
@@ -254,9 +256,11 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
               </p>
               <p>{config.partner2}</p>
             </div>
-            <p className={`mx-auto mt-7 max-w-[13rem] text-[0.5rem] leading-relaxed ${CAPS}`}>
-              Nodigen je uit om hun bruiloft te vieren
-            </p>
+            {!config.kind && (
+              <p className={`mx-auto mt-7 max-w-[13rem] text-[0.5rem] leading-relaxed ${CAPS}`}>
+                Nodigen je uit om hun bruiloft te vieren
+              </p>
+            )}
             {p && (
               <div className="mt-6">
                 <p className={`text-[0.5rem] ${CAPS}`} style={{ color: col("muted") }}>
@@ -311,6 +315,14 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
         </FSection>
       );
 
+    case "image":
+      return (
+        <FSection type={blockKey(block)} bg="surface" corners={corners} seed={index * 5 + 2}>
+          <BlockImage block={block} />
+          <SprigDivider className="mt-8" />
+        </FSection>
+      );
+
     case "text":
       return (
         <FSection type={blockKey(block)} bg="surface" corners={corners} seed={index * 5 + 2}>
@@ -320,6 +332,13 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
               {block.text}
             </p>
           )}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
           <SprigDivider className="mt-8" />
         </FSection>
       );

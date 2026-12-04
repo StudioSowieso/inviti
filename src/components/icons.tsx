@@ -152,6 +152,12 @@ export const TrashIcon = (p: P) => (
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
   </Base>
 );
+export const GiftIcon = (p: P) => (
+  <Base {...p}>
+    <path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8ZM3 7.5h18V11H3V7.5ZM12 7.5V20" />
+    <path d="M12 7.5C10.5 3.5 6.5 3.5 7 6c.3 1.5 3 1.5 5 1.5Zm0 0c1.5-4 5.5-4 5-1.5-.3 1.5-3 1.5-5 1.5Z" />
+  </Base>
+);
 export const LogOutIcon = (p: P) => (
   <Base {...p}>
     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />
@@ -214,6 +220,13 @@ export const ExternalIcon = (p: P) => (
   <Base {...p}>
     <path d="M14 4h6v6M20 4l-9 9" />
     <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+  </Base>
+);
+export const ImageIcon = (p: P) => (
+  <Base {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="m21 16-5-5-9 9" />
   </Base>
 );
 export const GripIcon = (p: P) => (

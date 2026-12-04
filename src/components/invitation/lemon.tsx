@@ -1,6 +1,8 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -229,9 +231,9 @@ function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
     <header>
       <LemonSprig className="mx-auto" />
       {eyebrow && <Caps className="mt-3">{eyebrow}</Caps>}
-      <h2 className="mt-2 text-[1.9rem] leading-[1.15] tracking-[0.04em]" style={{ ...heading, color: col("text") }}>
+      <InvHeading className="mt-2 text-[1.9rem] leading-[1.15] tracking-[0.04em]" style={{ ...heading, color: col("text") }}>
         {title}
-      </h2>
+      </InvHeading>
     </header>
   );
 }
@@ -313,13 +315,13 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
             <Caps className="relative" color={col("muted")}>
               {block.eyebrow}
             </Caps>
-            <h1 className="relative mt-4 text-[2.5rem] leading-[1.05] tracking-[0.14em] uppercase" style={{ ...heading, color: col("text") }}>
+            <InvTitle className="relative mt-4 text-[2.5rem] leading-[1.05] tracking-[0.14em] uppercase" style={{ ...heading, color: col("text") }}>
               {config.partner1}
               <span className="block text-[2.6rem] leading-[0.9] tracking-normal normal-case" style={{ ...script, color: col("accent") }}>
                 &amp;
               </span>
               {config.partner2}
-            </h1>
+            </InvTitle>
             {dateLine && (
               <p className="relative mt-6 text-[0.72rem] tracking-[0.3em] uppercase" style={{ color: col("accent") }}>
                 {dateLine}
@@ -351,11 +353,25 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
         </Card>
       );
 
+    case "image":
+      return (
+        <Card type={blockKey(block)}>
+          <BlockImage block={block} />
+        </Card>
+      );
+
     case "text":
       return (
         <Card type={blockKey(block)}>
           {block.title ? <Head title={block.title} /> : <LemonSprig className="mx-auto" />}
           {block.text && <Body className="mt-5">{block.text}</Body>}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
         </Card>
       );
 
@@ -433,7 +449,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
           <Frame background={col("footerBackground")} textColor={col("footerText")}>
             <LemonSprig className="mx-auto" />
             <p className="mt-3 text-[2.4rem] leading-[1.1]" style={script}>
-              {block.closing || "Tot dan"}
+              {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.78rem] tracking-[0.3em] uppercase">
               {config.partner1} &amp; {config.partner2}

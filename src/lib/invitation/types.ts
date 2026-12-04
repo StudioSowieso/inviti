@@ -1,3 +1,5 @@
+import type { RsvpQuestion } from "@/lib/rsvp-questions";
+
 export type ButtonShape = "pill" | "rounded" | "square";
 
 /**
@@ -10,9 +12,18 @@ export type ButtonShape = "pill" | "rounded" | "square";
  * - flowers: crèmepapier met aquarel-wildbloemtakken in de hoeken en gespatieerde hoofdletters
  * - sunset: oranje tafel met gestapelde kaartjes in perzik, rood en roze, golvende randen en halfronde kaartjes met paperclip
  * - bourgondisch: gestreept papier met een wiebelige kaartrand en olijfgroene lijntekeningen (kreeft, oesters, druiven, glazen)
+ * - burgundy: poederblauw papier met bordeaux typemachinetekst, hoge hoofdletters, bordeaux strepen en golvende kaartjes
+ * - landgoed: diep olijfgroen met crème boogpanelen, rankenkransen, sierlijk schrift en een hart met kanten rand
+ * - lago: bosgroen en crème, dunne hoge hoofdletters, sierlijk schrift, dubbel fotokader en een RSVP-blok met strepen
+ * - groots: enorme sierlijke handschriftnamen, kleine hoofdletters met veel letterruimte en dunne lijnen in één inktkleur
+ * - klaproos: gedrukt papier met klaprozen en takjes in één dunne lijn, fijne hoofdletters voor de namen en veel witruimte
+ * - winter: greige papier met donkergroene dennentakken in de hoeken, een dennenappel, gecentreerde namen in wijd gespatieerde hoofdletters en schuine kleine regels
+ * - reis: reisticket: crème tickets met gekartelde randen en een scheurlijn op donkerblauw, een wereldbol, gestippelde vluchtroutes, poststempels, een kalender met een hartje en een tijdlijn
+ * - illustrated: kobaltblauw op boterkleurig papier, dikke retro-letters in kleine letters, getekende glazen, strikken en een rivier van wijn
+ * - terra: terracotta op wit papier, datum onder elkaar met dunne verticale lijnen, grote hoofdletternamen met sierlijk "en" en een boog van gestreepte banen
  * - modern: editorial zwart-wit met greige, extra grote letters, handschrift en witte kaarten
  */
-export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch";
+export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis" | "terra";
 
 export type ThemeColors = {
   background: string;
@@ -56,7 +67,8 @@ export type InvitationTheme = {
 
 export type ProgramItem = { time: string; title: string; subtitle: string };
 
-export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string };
+/** `photo` (optioneel) is de achtergrondfoto van het beginscherm in thema's die dat ondersteunen (zoals "lago"). */
+export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; photo?: string };
 export type CountdownBlock = { type: "countdown"; enabled: boolean; eyebrow: string; title: string };
 /** `photo` is de openbare URL van een geüploade foto in de bucket "invitation-photos" (leeg = geen foto). */
 export type StoryBlock = { type: "story"; enabled: boolean; eyebrow: string; title: string; text: string; photo?: string };
@@ -92,8 +104,13 @@ export type RsvpBlock = {
   text: string;
   buttonLabel: string;
 };
-/** Een extra tekstblok met alleen een titel en een beschrijving. Er kunnen er meerdere zijn; `id` onderscheidt ze. */
-export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string };
+/**
+ * Een extra tekstblok met een titel en een beschrijving. Er kunnen er meerdere zijn; `id` onderscheidt ze.
+ * `buttonUrl` (optioneel) geeft een knop naar een andere pagina; `buttonLabel` is de tekst erop.
+ */
+export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string };
+/** Een extra afbeelding (foto uit de eigen bucket) met een optioneel bijschrift. Er kunnen er meerdere zijn. */
+export type ImageBlock = { type: "image"; id: string; enabled: boolean; photo: string; caption: string };
 export type FooterBlock = { type: "footer"; enabled: boolean; closing: string; contactEmail: string };
 
 export type Block =
@@ -105,6 +122,7 @@ export type Block =
   | DresscodeBlock
   | RsvpBlock
   | TextBlock
+  | ImageBlock
   | FooterBlock;
 
 export type BlockType = Block["type"];
@@ -115,7 +133,12 @@ export type BlockType = Block["type"];
  */
 export type InvitationAnimation = "envelope" | "reveal" | "none";
 
+/** De twee extra pagina's naast de trouwuitnodiging. */
+export type ExtraKind = "save_the_date" | "after_wedding";
+
 export type InvitationConfig = {
+  /** Alleen gezet bij een Save the Date of After Wedding; zonder dit veld is het de trouwuitnodiging. */
+  kind?: ExtraKind;
   version: 1;
   partner1: string;
   partner2: string;
@@ -129,4 +152,6 @@ export type InvitationConfig = {
   palette: string;
   /** Volgorde van de blokken; hero staat altijd eerst en footer altijd laatst. */
   blocks: Block[];
+  /** Eigen vragen in het RSVP-formulier; ontbreekt het veld (oudere uitnodiging), dan geldt de standaardvraag. */
+  rsvpQuestions?: RsvpQuestion[];
 };

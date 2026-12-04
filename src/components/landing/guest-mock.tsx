@@ -17,7 +17,7 @@ export function GuestMock() {
     <div className="flex h-full flex-col bg-cream px-4 pt-12 pb-4 text-ink">
       <p className="eyebrow text-clay">Gastenlijst</p>
       <div className="mt-1 flex items-end justify-between">
-        <h3 className="font-serif text-3xl leading-none font-medium">24 gasten</h3>
+        <p className="font-serif text-3xl leading-none font-medium">24 gasten</p>
         <span className="rounded-full bg-forest px-3 py-1.5 text-[11px] font-medium text-paper">+ Gast</span>
       </div>
 

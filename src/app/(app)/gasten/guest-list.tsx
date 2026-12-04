@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { ChevronDownIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon } from "@/components/icons";
 import { RSVP_LABEL, type RsvpStatus } from "@/lib/format";
+import type { RsvpQuestionType } from "@/lib/rsvp-questions";
 import { useRouter } from "next/navigation";
 import { createGroup, deleteGroup, deleteGuest, renameGroup, setGuestStatus } from "../actions";
 
@@ -19,8 +20,15 @@ export type Guest = {
   /** Wat de gast zelf via het RSVP-formulier heeft ingevuld (null = nog niet gereageerd). */
   response: "attending" | "declined" | null;
   respondedAt: string | null;
+  /** Komt de genodigde (+1) mee volgens het formulier? null = onbekend. */
+  plusOneComing: boolean | null;
   group: string | null;
+  /** Antwoorden op de eigen RSVP-vragen: { vraag-id: { q: de vraag zoals gesteld, a: het antwoord } }. */
+  answers: Record<string, { q: string; a: string }>;
 };
+
+/** Een eigen RSVP-vraag als kolom in de lijst, het filter en de export. */
+export type AnswerColumn = { id: string; label: string; type: RsvpQuestionType; options: string[] };
 
 export type GroupInfo = { id: string; name: string; count: number; hasInvitation: boolean };
 
@@ -217,19 +225,54 @@ const BADGE: Record<RsvpStatus, string> = {
 
 const STATUSES: RsvpStatus[] = ["attending", "pending", "declined"];
 
+function plusOneNote(g: Guest) {
+  if (!g.plusOne || g.plusOneComing === null) return "";
+  return g.plusOneComing ? "komt mee" : "komt niet mee";
+}
+
 function fullName(g: Guest) {
   return `${g.firstName} ${g.lastName}`.trim();
 }
 
-function exportCsv(guests: Guest[]) {
-  const header = ["Voornaam", "Achternaam", "E-mailadres", "Telefoonnummer", "Introducée", "Groep", "Dieetwensen", "Status"];
-  const esc = (v: string | null) => `"${(v ?? "").replace(/"/g, '""')}"`;
+/** Zet een cel veilig in de CSV: tegen formules in Excel (=, +, -, @) en met aanhalingstekens. */
+function csvCell(v: string | null) {
+  let t = (v ?? "").replace(/\r?\n/g, " ");
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  return `"${t.replace(/"/g, '""')}"`;
+}
+
+function exportCsv(guests: Guest[], columns: AnswerColumn[]) {
+  const header = [
+    "Voornaam",
+    "Achternaam",
+    "E-mailadres",
+    "Telefoonnummer",
+    "Introducée",
+    "Groep",
+    "Status",
+    "Introducée volgens RSVP",
+    "Gereageerd op",
+    "Dieetwensen",
+    ...columns.map((c) => c.label),
+  ];
   const lines = guests.map((g) =>
-    [g.firstName, g.lastName, g.email, g.phone, g.plusOne, g.group, g.dietary, RSVP_LABEL[g.status]]
-      .map(esc)
+    [
+      g.firstName,
+      g.lastName,
+      g.email,
+      g.phone,
+      g.plusOne,
+      g.group,
+      RSVP_LABEL[g.status],
+      plusOneNote(g),
+      g.respondedAt,
+      g.dietary,
+      ...columns.map((c) => g.answers[c.id]?.a ?? ""),
+    ]
+      .map(csvCell)
       .join(";"),
   );
-  const blob = new Blob(["﻿" + [header.join(";"), ...lines].join("\n")], {
+  const blob = new Blob(["\uFEFF" + [header.map(csvCell).join(";"), ...lines].join("\n")], {
     type: "text/csv;charset=utf-8",
   });
   const url = URL.createObjectURL(blob);
@@ -240,13 +283,39 @@ function exportCsv(guests: Guest[]) {
   URL.revokeObjectURL(url);
 }
 
-export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; groups: GroupInfo[] }) {
+const FILLED = "__filled";
+const EMPTY = "__empty";
+
+/** Schermbreedtes (gelijk aan Tailwind xl en 2xl) waarop de lijst twee of drie kolommen heeft. */
+const WIDE = ["(min-width: 80rem)", "(min-width: 96rem)"];
+
+function watchColumns(onChange: () => void) {
+  const queries = WIDE.map((q) => window.matchMedia(q));
+  queries.forEach((q) => q.addEventListener("change", onChange));
+  return () => queries.forEach((q) => q.removeEventListener("change", onChange));
+}
+
+/** Het aantal kolommen in de lijst; 0 zolang dat nog niet bekend is (op de server). */
+function useColumnCount() {
+  return useSyncExternalStore(
+    watchColumns,
+    () => 1 + WIDE.filter((q) => window.matchMedia(q).matches).length,
+    () => 0,
+  );
+}
+
+const COLUMN_GRID = ["xl:grid-cols-2 2xl:grid-cols-3", "grid-cols-1", "grid-cols-2", "grid-cols-3"];
+
+export function GuestList({ guests, groups: allGroups, columns }: { guests: Guest[]; groups: GroupInfo[]; columns: AnswerColumn[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [status, setStatus] = useState<RsvpStatus | "all">("all");
   const [group, setGroup] = useState<string>("all");
   const [query, setQuery] = useState("");
+  // Filters op dieetwensen en eigen vragen: "dietary" of een vraag-id → "all", ingevuld, niet ingevuld of een gekozen optie.
+  const [answerFilters, setAnswerFilters] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
+  const columnCount = useColumnCount();
 
   const groups = useMemo(
     () => Array.from(new Set(guests.map((g) => g.group).filter((g): g is string => !!g))).sort(),
@@ -256,6 +325,11 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
   const filtered = guests.filter((g) => {
     if (status !== "all" && g.status !== status) return false;
     if (group !== "all" && g.group !== group) return false;
+    for (const [key, want] of Object.entries(answerFilters)) {
+      if (want === "all") continue;
+      const value = key === "dietary" ? (g.dietary ?? "") : (g.answers[key]?.a ?? "");
+      if (want === FILLED ? !value.trim() : want === EMPTY ? !!value.trim() : value !== want) return false;
+    }
     if (query) {
       const q = query.toLowerCase();
       const hay = [fullName(g), g.plusOne, g.email].join(" ").toLowerCase();
@@ -264,7 +338,105 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
     return true;
   });
 
-  const activeFilters = (status !== "all" ? 1 : 0) + (group !== "all" ? 1 : 0);
+  const activeFilters =
+    (status !== "all" ? 1 : 0) + (group !== "all" ? 1 : 0) + Object.values(answerFilters).filter((v) => v !== "all").length;
+  const filterColumns: AnswerColumn[] = [{ id: "dietary", label: "Dieetwensen", type: "longtext", options: [] }, ...columns];
+
+  function renderGuest(g: Guest) {
+    const open = openId === g.id;
+    return (
+      <li key={g.id} className="card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setOpenId(open ? null : g.id)}
+          aria-expanded={open}
+          className="flex h-[4.75rem] w-full items-center gap-3 px-4 text-left"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{fullName(g)}</span>
+            <span className="block truncate text-sm text-muted">
+              {g.plusOne ? `+ ${g.plusOne}${plusOneNote(g) ? ` (${plusOneNote(g)})` : ""}` : "Zonder introducée"}
+            </span>
+          </span>
+          <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${BADGE[g.status]}`}>
+            {RSVP_LABEL[g.status]}
+          </span>
+          <ChevronDownIcon
+            width={16}
+            height={16}
+            className={`shrink-0 text-muted transition ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {open && (
+          <div className="px-4 pb-4">
+            <dl className="space-y-2.5 rounded-2xl bg-cream p-4 text-sm">
+              {[
+                ["Telefoonnummer", g.phone],
+                ["E-mailadres", g.email],
+                ["Groep", g.group],
+                ["Dieetwensen", g.dietary],
+                ...columns.map((c): [string, string | null] => [c.label, g.answers[c.id]?.a ?? null]),
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4">
+                  <dt className="shrink-0 text-muted">{label}</dt>
+                  <dd className="min-w-0 text-right font-medium break-words">{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {g.response && (
+              <p className="mt-3 rounded-xl bg-cream px-3.5 py-2.5 text-xs leading-relaxed text-muted">
+                <span className="font-medium text-ink">
+                  Via RSVP-formulier: {g.response === "attending" ? "aangemeld" : "afgemeld"}
+                </span>
+                {g.respondedAt ? ` op ${g.respondedAt}` : ""}
+                {plusOneNote(g) ? ` · ${g.plusOne} ${plusOneNote(g)}` : ""}
+                {g.status !== g.response && (
+                  <span className="text-clay"> · status is handmatig aangepast naar {RSVP_LABEL[g.status].toLowerCase()}</span>
+                )}
+              </p>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs text-muted">RSVP:</span>
+              {STATUSES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  disabled={pending}
+                  onClick={() => startTransition(() => setGuestStatus(g.id, s))}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                    g.status === s ? BADGE[s] + " ring-1 ring-current/20" : "text-muted hover:bg-cream"
+                  }`}
+                >
+                  {RSVP_LABEL[s]}
+                </button>
+              ))}
+              <Link
+                href={`/gasten/${g.id}/bewerken`}
+                className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-ink hover:bg-sage/60"
+              >
+                <PenIcon width={14} height={14} /> Bewerken
+              </Link>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  if (window.confirm(`${fullName(g)} verwijderen van de gastenlijst?`)) {
+                    startTransition(() => deleteGuest(g.id));
+                  }
+                }}
+                className="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs text-clay hover:bg-blush/60"
+              >
+                <TrashIcon width={14} height={14} /> Verwijderen
+              </button>
+            </div>
+          </div>
+        )}
+      </li>
+    );
+  }
 
   return (
     <section>
@@ -297,7 +469,7 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
         </Link>
         <button
           type="button"
-          onClick={() => exportCsv(filtered)}
+          onClick={() => exportCsv(filtered, columns)}
           disabled={filtered.length === 0}
           className="flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium transition hover:bg-cream disabled:opacity-50"
         >
@@ -333,6 +505,35 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
               ))}
             </div>
           </div>
+          {filterColumns.map((col) => {
+            const options =
+              col.type === "yesno"
+                ? [{ v: "Ja", l: "Ja" }, { v: "Nee", l: "Nee" }]
+                : col.type === "choice"
+                  ? col.options.map((o) => ({ v: o, l: o }))
+                  : [];
+            const choices = [{ v: "all", l: "Alle" }, ...options, { v: FILLED, l: "Ingevuld" }, { v: EMPTY, l: "Niet ingevuld" }];
+            const current = answerFilters[col.id] ?? "all";
+            return (
+              <div key={col.id}>
+                <p className="eyebrow mb-2 text-muted">{col.label}</p>
+                <div className="flex flex-wrap gap-2">
+                  {choices.map((o) => (
+                    <button
+                      key={o.v}
+                      type="button"
+                      onClick={() => setAnswerFilters((f) => ({ ...f, [col.id]: o.v }))}
+                      className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                        current === o.v ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                      }`}
+                    >
+                      {o.l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
           {groups.length > 0 && (
             <div>
               <p className="eyebrow mb-2 text-muted">Groep</p>
@@ -360,7 +561,7 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
           <Sparkle className="text-clay" />
           <p className="mt-3 font-serif text-2xl">Nog geen gasten</p>
           <p className="mt-1 max-w-xs text-sm text-muted">
-            Begin met de mensen die je zeker wilt uitnodigen. Groepen maak je onderweg aan.
+            Begin met de mensen die jullie zeker willen uitnodigen. Groepen maken jullie onderweg aan.
           </p>
           <Link href="/gasten/nieuw" className="btn-primary mt-6 w-auto px-6">
             Eerste gast toevoegen
@@ -369,99 +570,15 @@ export function GuestList({ guests, groups: allGroups }: { guests: Guest[]; grou
       ) : filtered.length === 0 ? (
         <p className="card mt-4 p-6 text-center text-sm text-muted">Geen gasten gevonden met deze filters.</p>
       ) : (
-        <ul className={`mt-4 grid items-start gap-3 xl:grid-cols-2 2xl:grid-cols-3 ${pending ? "opacity-70" : ""}`}>
-          {filtered.map((g) => {
-            const open = openId === g.id;
-            return (
-              <li key={g.id} className="card overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpenId(open ? null : g.id)}
-                  aria-expanded={open}
-                  className="flex h-[4.75rem] w-full items-center gap-3 px-4 text-left"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{fullName(g)}</span>
-                    <span className="block truncate text-sm text-muted">{g.plusOne ? `+ ${g.plusOne}` : "Zonder introducée"}</span>
-                  </span>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${BADGE[g.status]}`}>
-                    {RSVP_LABEL[g.status]}
-                  </span>
-                  <ChevronDownIcon
-                    width={16}
-                    height={16}
-                    className={`shrink-0 text-muted transition ${open ? "rotate-180" : ""}`}
-                  />
-                </button>
-
-                {open && (
-                  <div className="px-4 pb-4">
-                    <dl className="space-y-2.5 rounded-2xl bg-cream p-4 text-sm">
-                      {[
-                        ["Telefoonnummer", g.phone],
-                        ["E-mailadres", g.email],
-                        ["Groep", g.group],
-                        ["Dieetwensen", g.dietary],
-                      ].map(([label, value]) => (
-                        <div key={label} className="flex justify-between gap-4">
-                          <dt className="text-muted">{label}</dt>
-                          <dd className="truncate text-right font-medium">{value || "—"}</dd>
-                        </div>
-                      ))}
-                    </dl>
-
-                    {g.response && (
-                      <p className="mt-3 rounded-xl bg-cream px-3.5 py-2.5 text-xs leading-relaxed text-muted">
-                        <span className="font-medium text-ink">
-                          Via RSVP-formulier: {g.response === "attending" ? "aangemeld" : "afgemeld"}
-                        </span>
-                        {g.respondedAt ? ` op ${g.respondedAt}` : ""}
-                        {g.status !== g.response && (
-                          <span className="text-clay"> · status is handmatig aangepast naar {RSVP_LABEL[g.status].toLowerCase()}</span>
-                        )}
-                      </p>
-                    )}
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="mr-1 text-xs text-muted">RSVP:</span>
-                      {STATUSES.map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          disabled={pending}
-                          onClick={() => startTransition(() => setGuestStatus(g.id, s))}
-                          className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                            g.status === s ? BADGE[s] + " ring-1 ring-current/20" : "text-muted hover:bg-cream"
-                          }`}
-                        >
-                          {RSVP_LABEL[s]}
-                        </button>
-                      ))}
-                      <Link
-                        href={`/gasten/${g.id}/bewerken`}
-                        className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-ink hover:bg-sage/60"
-                      >
-                        <PenIcon width={14} height={14} /> Bewerken
-                      </Link>
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() => {
-                          if (window.confirm(`${fullName(g)} verwijderen van de gastenlijst?`)) {
-                            startTransition(() => deleteGuest(g.id));
-                          }
-                        }}
-                        className="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs text-clay hover:bg-blush/60"
-                      >
-                        <TrashIcon width={14} height={14} /> Verwijderen
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        // Elke kolom is een eigen lijst, zodat uitklappen alleen de gasten eronder in die kolom verschuift.
+        // De gasten staan om en om verdeeld, dus de volgorde leest nog steeds van links naar rechts.
+        <div className={`mt-4 grid items-start gap-3 ${COLUMN_GRID[columnCount]} ${pending ? "opacity-70" : ""}`}>
+          {Array.from({ length: columnCount || 1 }, (_, column) => (
+            <ul key={column} className={columnCount ? "grid min-w-0 grid-cols-1 content-start gap-3" : "contents"}>
+              {filtered.filter((_, i) => i % (columnCount || 1) === column).map(renderGuest)}
+            </ul>
+          ))}
+        </div>
       )}
     </section>
   );

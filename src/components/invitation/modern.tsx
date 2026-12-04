@@ -1,7 +1,9 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { formatDateDots } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { useCountdown } from "./use-countdown";
@@ -166,9 +168,9 @@ function Card({
 
 function Script({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <h2 className={`text-[2.6rem] leading-[1.05] ${className}`} style={script}>
+    <InvHeading className={`text-[2.6rem] leading-[1.05] ${className}`} style={script}>
       {children}
-    </h2>
+    </InvHeading>
   );
 }
 
@@ -331,11 +333,25 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
         </Card>
       );
 
+    case "image":
+      return (
+        <Card type={blockKey(block)}>
+          <BlockImage block={block} />
+        </Card>
+      );
+
     case "text":
       return (
         <Card type={blockKey(block)}>
           {block.title && <Script className="text-center">{block.title}</Script>}
           {block.text && <Muted className="mx-auto mt-5 max-w-[17rem] text-center">{block.text}</Muted>}
+          <TextCta block={block}>
+            {(cta) => (
+              <SquareButton href={cta.href}>
+                {cta.label}
+              </SquareButton>
+            )}
+          </TextCta>
         </Card>
       );
 
@@ -421,7 +437,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           style={{ background: col("footerBackground"), color: col("footerText") }}
         >
           <p className="text-[2.4rem] leading-[1.2]" style={script}>
-            {block.closing || "Tot dan"}
+            {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
           </p>
           <p className="mt-3 text-[1.35rem] tracking-[0.06em]" style={heading}>
             {names}

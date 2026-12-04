@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Caveat, Cormorant_Garamond, Figtree, Jost, Outfit } from "next/font/google";
+import { CookieConsent } from "@/components/analytics/cookie-consent";
+import { SHARE_IMAGE, sharing } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -8,14 +11,33 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
 });
 
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-caveat",
+});
+
+const figtree = Figtree({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-figtree",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+});
+
 const jost = Jost({
   subsets: ["latin"],
   variable: "--font-jost",
 });
 
 export const metadata: Metadata = {
-  title: "Proost Mee — Jullie bruiloft, mooi geregeld",
+  metadataBase: new URL(SITE_URL),
+  title: "Proost Mee — Digitale trouwkaart met RSVP",
   description: "Verstuur online bruiloftsuitnodigingen en houd RSVP's bij.",
+  ...sharing(SHARE_IMAGE),
 };
 
 export const viewport: Viewport = {
@@ -24,8 +46,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" className={`${cormorant.variable} ${jost.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+    <html lang="nl" className={`${cormorant.variable} ${jost.variable} ${caveat.variable} ${outfit.variable} ${figtree.variable}`}>
+      <body className="min-h-dvh">
+        {children}
+        <CookieConsent />
+      </body>
     </html>
   );
 }

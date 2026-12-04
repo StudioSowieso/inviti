@@ -1,0 +1,93 @@
+import { mergeBlocks, normalizeConfig } from "./defaults";
+import type { Block, ExtraKind, InvitationConfig } from "./types";
+
+/**
+ * Save the Date en After Wedding. Beide zijn alleen een pagina met blokken: thema, kleuren en gegevens
+ * (namen, datum, tijd, plaats) komen altijd uit de trouwuitnodiging en worden hier niet opgeslagen.
+ * Er is geen openingsanimatie en geen RSVP.
+ */
+export const EXTRA_PAGES: Record<ExtraKind, { path: string; title: string }> = {
+  save_the_date: { path: "/uitnodiging/save-the-date", title: "Save the Date" },
+  after_wedding: { path: "/uitnodiging/after-wedding", title: "After Wedding" },
+};
+
+export function isExtraKind(value: unknown): value is ExtraKind {
+  return value === "save_the_date" || value === "after_wedding";
+}
+
+/**
+ * De blokken waarmee een nieuwe pagina begint. De lijst bepaalt ook welke blokken er mogelijk zijn.
+ * Teksten die in de trouwuitnodiging al zijn ingevuld (zoals de locatie) staan alvast klaar.
+ */
+export function defaultExtraBlocks(kind: ExtraKind, main: InvitationConfig): Block[] {
+  const fromMain = <T extends Block["type"]>(type: T) => main.blocks.find((b) => b.type === type) as Extract<Block, { type: T }>;
+  const hero = fromMain("hero");
+  const story = fromMain("story");
+  const footer = fromMain("footer");
+
+  if (kind === "save_the_date") {
+    return [
+      { ...hero, enabled: true, eyebrow: "Save the date" },
+      { ...fromMain("countdown"), enabled: true, eyebrow: "Nog even", title: "Zet de datum in je agenda" },
+      {
+        type: "text",
+        id: "volgt",
+        enabled: true,
+        title: "Uitnodiging volgt",
+        text: "We gaan trouwen en vieren dat graag met jou. Houd deze dag alvast vrij; de uitnodiging volgt later.",
+      },
+      { ...story, enabled: false },
+      { ...fromMain("location"), enabled: false },
+      { ...fromMain("program"), enabled: false },
+      { ...fromMain("dresscode"), enabled: false },
+      { ...footer, enabled: true },
+    ];
+  }
+
+  return [
+    { ...hero, enabled: true, eyebrow: "Wij zijn getrouwd" },
+    {
+      type: "text",
+      id: "bedankt",
+      enabled: true,
+      title: "Bedankt",
+      text: "Wat fijn dat je er was. Dankzij jullie werd het een dag om nooit te vergeten.",
+    },
+    {
+      ...story,
+      enabled: true,
+      eyebrow: "Terugblik",
+      title: "Wat een prachtige dag",
+      text: "We genieten nog na van alle mooie woorden, de lieve cadeaus en het feest tot in de late uurtjes.",
+      photo: "",
+    },
+    { ...footer, enabled: true, closing: "Liefs," },
+  ];
+}
+
+/** Opgeslagen (of ingestuurde) blokken, gecontroleerd. Zonder opgeslagen blokken: de begininhoud. */
+export function normalizeExtraBlocks(kind: ExtraKind, raw: unknown, main: InvitationConfig): Block[] {
+  const base = defaultExtraBlocks(kind, main);
+  return Array.isArray(raw) && raw.length > 0 ? mergeBlocks(raw, base) : base;
+}
+
+/** De volledige configuratie voor de weergave: gegevens uit de trouwuitnodiging, eigen blokken, geen animatie. */
+export function buildExtraConfig(kind: ExtraKind, mainRaw: unknown, savedConfig: unknown): InvitationConfig {
+  const main = normalizeConfig(mainRaw);
+  const blocks = normalizeExtraBlocks(kind, (savedConfig as { blocks?: unknown } | null)?.blocks, main);
+  return { ...main, kind, animation: "none", blocks };
+}
+
+/**
+ * Wat een gast ziet. `raw` komt uit `public_extra_invitation`: alleen de gegevens van de trouwuitnodiging en de
+ * blokken die aan staan. Het aanvullen van ontbrekende blokken (nodig in de editor) mag hier niets toevoegen:
+ * een blok dat het bruidspaar uit heeft gezet, zou dan weer verschijnen.
+ */
+export function buildGuestExtraConfig(kind: ExtraKind, raw: unknown): InvitationConfig {
+  const saved = (raw as { blocks?: unknown } | null)?.blocks;
+  const list = Array.isArray(saved) ? saved : [];
+  const config = buildExtraConfig(kind, { ...(raw as object), blocks: undefined }, { blocks: list });
+  const key = (b: { type?: unknown; id?: unknown }) => (b.type === "text" || b.type === "image" ? `${b.type}:${b.id}` : String(b.type));
+  const wanted = new Set(list.map((b) => key((b ?? {}) as { type?: unknown; id?: unknown })));
+  return { ...config, blocks: config.blocks.filter((b) => b.enabled && wanted.has(key(b))) };
+}

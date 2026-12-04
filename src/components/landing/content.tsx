@@ -1,10 +1,10 @@
-import { CheckIcon, ListIcon, PenIcon, SendIcon, Sparkle, UsersIcon } from "@/components/icons";
+import { CheckIcon, GiftIcon, ListIcon, PenIcon, SendIcon, Sparkle, UsersIcon } from "@/components/icons";
 
 export const STEPS = [
   {
     n: "01",
     title: "Ontwerp jullie uitnodiging",
-    text: "Kies een thema, een openingsanimatie en voeg jullie namen, datum en lettertype toe. Met contentblokken vertel je alles over de dag.",
+    text: "Kies een thema, kleuren en een openingsanimatie en vul jullie namen en datum in. Met contentblokken vertellen jullie alles over de dag en bij RSVP stellen jullie in wat gasten invullen.",
   },
   {
     n: "02",
@@ -14,15 +14,15 @@ export const STEPS = [
   {
     n: "03",
     title: "Verstuur en volg",
-    text: "Stuur de uitnodiging per e-mail en zie per persoon wie komt, wie niet en wie nog moet reageren.",
+    text: "Verstuur de uitnodiging zelf via WhatsApp, e-mail of een link per groep. Daarna zien jullie per persoon wie komt, wie niet en wie nog moet reageren.",
   },
 ];
 
-export const FEATURES = [
+export const FEATURES: { icon: typeof GiftIcon; title: string; text: string; link?: { href: string; label: string } }[] = [
   {
     icon: PenIcon,
     title: "Uitnodiging naar jullie smaak",
-    text: "Thema's, lettertypes en contentblokken. Jullie uitnodiging voelt als jullie, niet als een template.",
+    text: "Thema's, kleuren en contentblokken. Jullie uitnodiging voelt als jullie, niet als een template.",
   },
   {
     icon: Sparkle,
@@ -37,7 +37,7 @@ export const FEATURES = [
   {
     icon: CheckIcon,
     title: "RSVP's in één overzicht",
-    text: "Geen losse appjes meer. Gasten reageren online en jullie zien direct wie ja, nee of nog niets heeft gezegd.",
+    text: "Geen losse appjes meer. Gasten reageren online en jullie zien direct wie ja, nee of nog niets heeft gezegd. Stel zelf vragen in, zoals over vervoer of overnachting.",
   },
   {
     icon: SendIcon,
@@ -49,15 +49,10 @@ export const FEATURES = [
     title: "To-do lijst met deadlines",
     text: "Plan alles wat nog moet gebeuren en koppel het aan een persoon. Proost Mee vinkt zelf af wanneer de gastenlijst klaar is of de uitnodigingen zijn verstuurd.",
   },
-];
-
-export const USPS = [
-  "Gepersonaliseerde uitnodiging",
-  "Eigen bruiloftswebsite",
-  "Gastenlijst met groepen",
-  "Persoonlijk versturen",
-  "Import uit spreadsheet",
-  "RSVP-overzicht",
-  "To-do met deadlines",
-  "Negen thema's",
+  {
+    icon: GiftIcon,
+    title: "Wensenlijst voor cadeaus",
+    text: "Zet jullie cadeauwensen in dezelfde stijl als de uitnodiging en deel ze met een eigen link. Gasten vinken af wat ze geven, zonder dat jullie zien wie.",
+    link: { href: "/wensenlijst-bruiloft", label: "Meer over de wensenlijst" },
+  },
 ];

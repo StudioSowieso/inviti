@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 const TABS = [
   { href: "/admin", label: "Overzicht" },
   { href: "/admin/gebruikers", label: "Gebruikers" },
+  { href: "/admin/berichten", label: "Berichten" },
   { href: "/admin/fouten", label: "Fouten" },
 ];
 

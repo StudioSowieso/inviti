@@ -1,20 +1,24 @@
-import type { Metadata } from "next";
 import { CtaBand, PageIntro } from "@/components/landing/bits";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PhoneFrame } from "@/components/landing/phone";
 import { FALLBACK_THEMES } from "@/lib/invitation/fallback-themes";
+import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "Thema's — Proost Mee",
+export const metadata = publicPageMetadata({
+  path: "/themas",
+  title: "Thema's voor jullie digitale trouwkaart | Proost Mee",
   description:
-    "Negen sfeervolle thema's voor jullie bruiloftsuitnodiging, elk met een eigen openingsanimatie. Maak ze van jullie met eigen kleuren en lettertypes.",
-};
+    "Bekijk de thema's voor jullie digitale trouwkaart, elk met een eigen openingsanimatie. Kies het thema en de kleuren die bij jullie passen.",
+});
 
 export default function ThemasPage() {
   return (
     <MarketingShell>
-      <PageIntro eyebrow="Thema's" title="Negen sfeervolle thema's, elk met een eigen openingsanimatie">
-        Dit zijn echte voorbeelden. Kies je favoriet en maak hem helemaal van jullie met eigen kleuren en lettertypes.
+      <JsonLd data={breadcrumb("Thema's", "/themas")} />
+      <PageIntro eyebrow="Thema's" title="Thema's voor jullie digitale trouwkaart">
+        Dit zijn echte voorbeelden, elk met een eigen openingsanimatie. Kies je favoriet en maak hem van jullie met een kleur die past en jullie eigen teksten.
       </PageIntro>
 
       <section id="themas" className="pb-16 lg:pb-24">
@@ -33,14 +37,14 @@ export default function ThemasPage() {
               <figure
                 key={t.slug}
                 data-card
-                className={`w-[min(17rem,calc((100svh-15rem)*0.47))] shrink-0 ${i % 2 ? "mt-8" : ""}`}
+                className={`w-[min(17rem,calc((86svh-11rem)*0.47))] shrink-0 ${i % 2 ? "mt-8" : ""}`}
               >
                 <div aria-hidden>
                   <PhoneFrame slugs={[t.slug]} className="w-full" />
                 </div>
                 <figcaption className="mt-4">
                   <span className="block font-serif text-2xl font-medium">{t.title}</span>
-                  <span className="mt-1 block text-sm leading-snug text-ink/65">{t.description}</span>
+                  <span className="mt-1 line-clamp-3 text-sm leading-snug text-ink/65">{t.description}</span>
                 </figcaption>
               </figure>
             ))}

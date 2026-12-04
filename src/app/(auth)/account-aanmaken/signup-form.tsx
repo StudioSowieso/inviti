@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { CodeEntry } from "@/components/auth/code-entry";
 import { MailIcon, Sparkle, UserIcon } from "@/components/icons";
 
 export function SignupForm() {
@@ -13,13 +14,8 @@ export function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "confirm">("idle");
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-
-    setStatus("saving");
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
+  function requestAccount() {
+    return createClient().auth.signInWithOtp({
       email: email.trim(),
       options: {
         shouldCreateUser: true,
@@ -28,6 +24,14 @@ export function SignupForm() {
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${plan === "buy" ? "/afrekenen" : "/dashboard"}`,
       },
     });
+  }
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    setStatus("saving");
+    const { error } = await requestAccount();
 
     if (error) {
       setStatus("idle");
@@ -44,27 +48,32 @@ export function SignupForm() {
     setStatus("confirm");
   }
 
+  const next = plan === "buy" ? "/afrekenen" : "/dashboard";
+
   if (status === "confirm") {
     return (
-      <div>
-        <p className="eyebrow flex items-center gap-2 text-clay">
-          Nog één stap <Sparkle width={9} height={9} />
-        </p>
-        <h1 className="mt-4 font-serif text-5xl leading-none font-medium">Check je inbox</h1>
-        <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
-          We hebben een inloglink gestuurd naar{" "}
-          <strong className="text-ink">{email}</strong>.{" "}
-          {plan === "buy"
-            ? "Klik erop, dan log je in en ga je direct door naar de veilige betaalpagina van Stripe."
-            : "Klik erop en je komt direct in je dashboard terecht."}
-        </p>
-        <Link
-          href="/inloggen"
-          className="mt-8 inline-block text-sm font-medium text-forest underline-offset-4 hover:underline"
-        >
-          Terug naar inloggen
-        </Link>
-      </div>
+      <CodeEntry
+        email={email.trim()}
+        heading="Check je inbox"
+        intro={
+          <>
+            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail in, of
+            klik op de link.{" "}
+            {plan === "buy"
+              ? "Daarna ga je direct door naar de veilige betaalpagina van Stripe."
+              : "Daarna kom je direct in je dashboard terecht."}
+          </>
+        }
+        next={next}
+        onResend={async () => {
+          const { error } = await requestAccount();
+          if (!error) return null;
+          return /rate limit|security purposes/i.test(error.message)
+            ? "Je hebt net al een e-mail aangevraagd. Probeer het over een minuutje opnieuw."
+            : "Er ging iets mis bij het versturen. Probeer het opnieuw.";
+        }}
+        onOtherEmail={() => setStatus("idle")}
+      />
     );
   }
 
@@ -142,12 +151,12 @@ export function SignupForm() {
               {
                 value: "buy",
                 title: "Meteen aan de slag · €99",
-                text: "Eenmalig. Volledige versie, inclusief het versturen van je uitnodigingen. Je rekent daarna af via Stripe.",
+                text: "Eenmalig. Volledige versie, inclusief het versturen van jullie uitnodigingen. Jullie rekenen daarna af via Stripe.",
               },
               {
                 value: "trial",
                 title: "Eerst proberen in de testomgeving",
-                text: "Gratis. Ontwerp je uitnodiging en bouw je gastenlijst op. Uitnodigingen versturen komt beschikbaar na aankoop.",
+                text: "Gratis, zonder betaalgegevens. Ontwerp jullie uitnodiging en bouw jullie gastenlijst op. Versturen kan later met de volledige versie.",
               },
             ] as const
           ).map((o) => (
@@ -174,7 +183,7 @@ export function SignupForm() {
         </fieldset>
 
         <p className="text-sm leading-relaxed text-muted">
-          Je hebt geen wachtwoord nodig. We sturen je een link waarmee je direct inlogt, nu en bij elke volgende keer.
+          Je hebt geen wachtwoord nodig. We sturen je een code en een link waarmee je direct inlogt, nu en bij elke volgende keer.
         </p>
 
         {error && (

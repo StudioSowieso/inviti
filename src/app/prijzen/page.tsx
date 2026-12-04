@@ -1,36 +1,45 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { CtaBand, PageIntro } from "@/components/landing/bits";
 import { MarketingShell } from "@/components/landing/marketing-shell";
 import { PRICE_LABEL } from "@/lib/stripe";
+import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "Prijzen — Proost Mee",
-  description: `Gratis uitproberen. Voor het versturen van de uitnodiging betaal je eenmalig ${PRICE_LABEL}, geen abonnement.`,
-};
+export const metadata = publicPageMetadata({
+  path: "/prijzen",
+  title: `Prijs digitale trouwuitnodiging: eenmalig ${PRICE_LABEL} | Proost Mee`,
+  description: `Gratis ontwerpen en jullie gastenlijst opbouwen. Jullie betalen pas als jullie gaan versturen: eenmalig ${PRICE_LABEL}, geen abonnement. Ook voor Save the Date.`,
+});
 
 const FREE = [
-  "Je uitnodiging ontwerpen met thema en openingsanimatie",
-  "Je gastenlijst opbouwen en importeren",
+  "Jullie uitnodiging ontwerpen met thema en openingsanimatie",
+  "Jullie gastenlijst opbouwen en importeren",
+  "Een wensenlijst met cadeaus samenstellen",
   "Een to-do lijst met deadlines",
 ];
 
 const FULL = [
   "Alles uit de testomgeving",
-  "Verstuur de persoonlijke uitnodiging aan al je gasten",
+  "Verstuur de persoonlijke uitnodiging aan al jullie gasten",
   "Via WhatsApp, e-mail of een link per groep",
   "RSVP's komen automatisch binnen",
+  "Jullie wensenlijst delen; gasten vinken cadeaus af",
 ];
 
 const FAQ = [
   {
     q: "Is het een abonnement?",
-    a: `Nee. Je betaalt eenmalig ${PRICE_LABEL} voor de volledige versie.`,
+    a: `Nee. Jullie betalen eenmalig ${PRICE_LABEL} voor de volledige versie.`,
   },
   {
     q: "Kan ik eerst uitproberen?",
-    a: "Ja. In de testomgeving ontwerp je je uitnodiging, bouw je de gastenlijst op en houd je je to-do's bij. Alleen voor het versturen heb je de volledige versie nodig.",
+    a: "Ja, gratis en zonder betaalgegevens. In de testomgeving ontwerpen jullie de uitnodiging, bouwen jullie de gastenlijst op, stellen jullie de wensenlijst samen en houden jullie de to-do's bij. Dat zijn niet alle functies: om uitnodigingen te versturen, RSVP's te ontvangen en de wensenlijst te delen hebben jullie de volledige versie nodig.",
+  },
+  {
+    q: "Zit de wensenlijst bij de prijs?",
+    a: "Ja. Samenstellen kan gratis, nadat jullie de trouwuitnodiging hebben gemaakt. Delen met gasten hoort bij de volledige versie, zonder extra kosten.",
   },
   {
     q: "Hoe betaal ik?",
@@ -49,9 +58,11 @@ function Check({ light = false }: { light?: boolean }) {
 export default function PrijzenPage() {
   return (
     <MarketingShell>
-      <PageIntro eyebrow="Prijzen" title="Gratis uitproberen, eenmalig betalen om te versturen">
-        Je ontwerpt, bouwt de gastenlijst en plant je to-do&apos;s in de testomgeving. Pas als de uitnodiging de deur uit gaat,
-        heb je de volledige versie nodig.
+      <JsonLd data={breadcrumb("Prijzen", "/prijzen")} />
+      <PageIntro eyebrow="Prijzen" title="Begin gratis, betaal pas als jullie gaan versturen">
+        De prijs van Proost Mee is eenmalig {PRICE_LABEL}, zonder abonnement. In de gratis testomgeving ontwerpen jullie de
+        uitnodiging, bouwen jullie de gastenlijst op en houden jullie de to-do&apos;s bij. Dat is niet de volledige versie: versturen,
+        RSVP&apos;s ontvangen en de wensenlijst delen horen daar bij. Pas dan betalen jullie.
       </PageIntro>
 
       <section className="mx-auto max-w-6xl px-6 pb-28 lg:px-10 lg:pb-40">
@@ -94,7 +105,7 @@ export default function PrijzenPage() {
             >
               Aan de slag
             </Link>
-            <p className="mt-4 text-center text-xs text-paper/60">Je kiest de volledige versie pas als je gaat versturen.</p>
+            <p className="mt-4 text-center text-xs text-paper/60">Jullie kiezen de volledige versie pas als jullie gaan versturen.</p>
           </article>
         </div>
 
@@ -116,7 +127,7 @@ export default function PrijzenPage() {
         </div>
       </section>
 
-      <CtaBand title="Probeer het gratis" text="Maak een account aan en ontwerp jullie uitnodiging. Betalen kan later." />
+      <CtaBand title="Probeer het gratis" text="Maak een gratis account aan en ontwerp jullie uitnodiging in de testomgeving. Versturen en betalen kan later." />
     </MarketingShell>
   );
 }

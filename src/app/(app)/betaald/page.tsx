@@ -14,16 +14,16 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
   const { session_id } = await searchParams;
   const user = await getUser();
   if (!user) redirect("/inloggen");
-  if (await getHasPaid()) redirect("/dashboard?betaald=1");
-
   let state: "pending" | "failed" = "failed";
   if (session_id && /^cs_(test|live)_[A-Za-z0-9]+$/.test(session_id)) {
+    // Ook als de webhook sneller was en het account al op betaald staat, controleren we de sessie: alleen zo weten we
+    // dat dit een echte, zojuist gedane betaling is die op de bedankpagina gemeten mag worden.
     try {
       const s = await retrieveSession(session_id);
       if (s.client_reference_id === user.id) {
         if (s.payment_status === "paid") {
           const r = await fulfilSession(s);
-          if (r.ok) redirect("/dashboard?betaald=1");
+          if (r.ok || (await getHasPaid())) redirect(`/bedankt?session_id=${s.id}`);
           await logError("fulfil", `Betaling niet verwerkt: ${r.reason}`, { detail: { session: s.id } });
         } else if (s.status === "complete") {
           state = "pending"; // bijvoorbeeld iDEAL dat nog bevestigd moet worden
@@ -34,6 +34,7 @@ export default async function PaidPage({ searchParams }: { searchParams: Promise
       await logError("betaald", e instanceof Error ? e.message : "Onbekende fout");
     }
   }
+  if (await getHasPaid()) redirect("/dashboard?betaald=1");
 
   return (
     <div className="card mx-auto mt-10 max-w-lg p-8 text-center">

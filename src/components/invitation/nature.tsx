@@ -1,7 +1,9 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { formatDateDots, formatDateLong } from "@/lib/invitation/format";
 import { useCountdown } from "./use-countdown";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -252,7 +254,7 @@ export function programIcon(title: string) {
 // ---------- Fotovervanger: heuvels bij zonsondergang ----------
 
 /** Zolang er geen foto is: een zacht heuvellandschap in de kleuren van het thema. */
-export function NaturePhoto({ tone = "warm", className = "" }: { tone?: "warm" | "soft"; className?: string }) {
+export function NaturePhoto({ tone = "warm", className = "", lift = 0 }: { tone?: "warm" | "soft"; className?: string; lift?: number }) {
   const id = useId().replace(/:/g, "");
   // Alle kleuren volgen het gekozen kleurenpalet via de --inv-variabelen van de uitnodiging.
   const bg = "var(--inv-background)";
@@ -282,6 +284,7 @@ export function NaturePhoto({ tone = "warm", className = "" }: { tone?: "warm" |
       </defs>
       <rect width="400" height="300" fill={`url(#sky${id})`} />
       <rect width="400" height="300" fill={`url(#sun${id})`} />
+      <g transform={`translate(0 ${-lift})`}>
       <path d="M0 168C60 138 112 150 172 165S300 128 400 150V300H0Z" style={{ fill: hill(70) }} />
       <path d="M0 200C70 170 140 190 212 205S340 184 400 196V300H0Z" style={{ fill: hill(100) }} />
       <path d="M0 246C80 220 160 240 250 250S360 232 400 240V300H0Z" style={{ fill: hill(100, 22) }} />
@@ -289,6 +292,8 @@ export function NaturePhoto({ tone = "warm", className = "" }: { tone?: "warm" |
         <ellipse cx="58" cy="222" rx="7" ry="17" />
         <ellipse cx="74" cy="226" rx="5" ry="12" />
         <ellipse cx="338" cy="214" rx="6" ry="15" />
+      </g>
+      {lift > 0 && <rect x="0" y="299" width="400" height={lift + 2} style={{ fill: hill(100, 22) }} />}
       </g>
     </svg>
   );
@@ -308,9 +313,9 @@ function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <header className="text-center">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-2.5 text-[2rem] leading-[1.1] font-medium italic" style={heading}>
+      <InvHeading className="mt-2.5 text-[2rem] leading-[1.1] font-medium italic" style={heading}>
         {title}
-      </h2>
+      </InvHeading>
       <SprigDivider className="mt-4" />
     </header>
   );
@@ -391,7 +396,7 @@ export function NatureBlockSection({
       return (
         <section data-block="hero" className="relative">
           <div className="relative flex h-[29rem] flex-col items-center justify-end overflow-hidden px-6 pb-16 text-center text-white">
-            <NaturePhoto tone="warm" />
+            <NaturePhoto tone="warm" lift={42} />
             <div
               className="absolute inset-0"
               style={{ background: "linear-gradient(to top, rgb(34 38 22 / .66), rgb(34 38 22 / .14) 58%, transparent)" }}
@@ -432,9 +437,9 @@ export function NatureBlockSection({
         <NSection type="countdown" bg="background" index={index}>
           <div className="text-center">
             {block.eyebrow && <Eyebrow>{block.eyebrow}</Eyebrow>}
-            <h2 className="mt-2 text-[1.35rem] leading-tight italic" style={heading}>
+            <InvHeading className="mt-2 text-[1.35rem] leading-tight italic" style={heading}>
               {block.title}
-            </h2>
+            </InvHeading>
           </div>
           <NatureCountdown date={config.date} time={config.time} />
           <SprigDivider className="mt-9" />
@@ -456,6 +461,14 @@ export function NatureBlockSection({
         </NSection>
       );
 
+    case "image":
+      return (
+        <NSection type={blockKey(block)} bg="background" index={index}>
+          <BlockImage block={block} />
+          <SprigDivider className="mt-9" />
+        </NSection>
+      );
+
     case "text":
       return (
         <NSection type={blockKey(block)} bg="background" index={index}>
@@ -465,6 +478,13 @@ export function NatureBlockSection({
               {block.text}
             </p>
           )}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
           <SprigDivider className="mt-9" />
         </NSection>
       );

@@ -2,11 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
-const PROTECTED = ["/dashboard", "/gasten", "/uitnodiging", "/todo", "/instellingen", "/versturen", "/admin", "/afrekenen", "/betaald", "/upgrade"];
+const PROTECTED = ["/dashboard", "/gasten", "/uitnodiging", "/todo", "/instellingen", "/versturen", "/wensenlijst", "/admin", "/afrekenen", "/betaald", "/bedankt", "/upgrade"];
 const AUTH_PAGES = ["/inloggen", "/account-aanmaken"];
 
-// Paden die ook tijdens "binnenkort online" gewoon moeten werken (betaalmeldingen, themavernieuwing).
-const COMING_SOON_OPEN = ["/binnenkort", "/privacy", "/api/stripe/webhook", "/api/revalidate"];
+// Paden die ook tijdens "binnenkort online" gewoon moeten werken (betaalmeldingen, themavernieuwing,
+// en de juridische pagina's die Stripe en bezoekers moeten kunnen lezen).
+const COMING_SOON_OPEN = ["/binnenkort", "/api/stripe/webhook", "/api/revalidate", "/voorwaarden", "/privacy"];
 
 export async function middleware(request: NextRequest) {
   // Staat COMING_SOON=1 (bijvoorbeeld alleen bij Production), dan toont elke pagina alleen de coming-soon-pagina.
@@ -40,14 +41,16 @@ export async function middleware(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
-  if (!user && PROTECTED.some((p) => path.startsWith(p))) {
+  // Alleen het pad zelf en wat eronder valt: /wensenlijst-bruiloft is een openbare pagina, /wensenlijst niet.
+  if (!user && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
     const url = request.nextUrl.clone();
     url.pathname = "/inloggen";
     url.search = "";
     return NextResponse.redirect(url);
   }
 
-  if (user && (path === "/" || AUTH_PAGES.some((p) => path.startsWith(p)))) {
+  // Ingelogde klanten mogen alle pagina's bekijken, ook de homepage. Alleen inlog- en aanmaakpagina's sturen door.
+  if (user && AUTH_PAGES.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

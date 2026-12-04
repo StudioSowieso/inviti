@@ -1,6 +1,8 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { blockKey, formatDateLong, mapsHref } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
@@ -78,9 +80,9 @@ function Card({ children, tone = "surface", bg, className = "", rot = 0 }: { chi
 
 function ScriptTitle({ children, color = "text", size = "2.3rem" }: { children: ReactNode; color?: keyof ThemeColors; size?: string }) {
   return (
-    <h2 className="leading-[1.1]" style={{ ...script, color: col(color), fontSize: size }}>
+    <InvHeading className="leading-[1.1]" style={{ ...script, color: col(color), fontSize: size }}>
       {children}
-    </h2>
+    </InvHeading>
   );
 }
 
@@ -92,9 +94,9 @@ function Button({ children, href, tone = "buttonBackground" }: { children: React
       {children}
     </a>
   ) : (
-    <span className={cls} style={style}>
+    <button type="button" className={cls} style={style}>
       {children}
-    </span>
+    </button>
   );
 }
 
@@ -166,9 +168,9 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
           <Card tone="accent" className="px-6 py-8 text-center" rot={rot}>
             <div style={{ color: col("buttonText") }}>
               {block.eyebrow && <p className={`text-[0.5rem] ${CAPS} opacity-80`}>{block.eyebrow}</p>}
-              <h2 className="mt-2 text-[1.7rem] leading-[1.05] tracking-tight uppercase" style={heading}>
+              <InvHeading className="mt-2 text-[1.7rem] leading-[1.05] tracking-tight uppercase" style={heading}>
                 {block.title}
-              </h2>
+              </InvHeading>
               <SunsetCountdown date={config.date} time={config.time} />
             </div>
           </Card>
@@ -206,6 +208,15 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
         </section>
       );
 
+    case "image":
+      return (
+        <section data-block={blockKey(block)} className={wrap} style={{ background: col("background") }}>
+          <Card className="px-4 py-4 text-center" rot={rot}>
+            <BlockImage block={block} />
+          </Card>
+        </section>
+      );
+
     case "text":
       return (
         <section data-block={blockKey(block)} className={wrap} style={{ background: col("background") }}>
@@ -216,6 +227,13 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
                 {block.text}
               </p>
             )}
+            <TextCta block={block}>
+              {(cta) => (
+                <Button href={cta.href}>
+                  {cta.label}
+                </Button>
+              )}
+            </TextCta>
           </Card>
         </section>
       );
@@ -256,9 +274,9 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
                 {block.eyebrow}
               </p>
             )}
-            <h2 className="mt-2 text-[1.7rem] leading-[1.05] tracking-tight uppercase" style={{ ...heading, color: col("accent") }}>
+            <InvHeading className="mt-2 text-[1.7rem] leading-[1.05] tracking-tight uppercase" style={{ ...heading, color: col("accent") }}>
               {block.title}
-            </h2>
+            </InvHeading>
             <p className={`mx-auto mt-4 max-w-[16rem] ${body}`} style={{ color: col("text") }}>
               {block.address}
             </p>

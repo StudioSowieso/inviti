@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { BlockImage, TextCta } from "./block-extras";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { InvHeading } from "./inv-title";
 import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
 import {
   formatDateLong,
@@ -20,6 +22,24 @@ import type {
 import { BourgBlockSection } from "./bourgondisch";
 import { BourgEnvelope } from "./bourgondisch-envelope";
 import { BourgStripes } from "./bourgondisch-art";
+import { BurgBlockSection } from "./burgundy";
+import { LandgoedBlockSection } from "./landgoed";
+import { LagoBlockSection } from "./lago";
+import { LagoEnvelope } from "./lago-envelope";
+import { IllustratedBlockSection } from "./illustrated";
+import { IllustratedEnvelope } from "./illustrated-envelope";
+import { GrootsBlockSection } from "./groots";
+import { GrootsEnvelope } from "./groots-envelope";
+import { KlaproosBlockSection } from "./klaproos";
+import { KlaproosEnvelope } from "./klaproos-envelope";
+import { TerraBlockSection } from "./terra";
+import { TerraEnvelope } from "./terra-envelope";
+import { ReisBlockSection } from "./reis";
+import { ReisEnvelope } from "./reis-envelope";
+import { WinterBlockSection } from "./winter";
+import { WinterEnvelope } from "./winter-envelope";
+import { LandgoedEnvelope } from "./landgoed-envelope";
+import { BurgEnvelope } from "./burgundy-envelope";
 import { LeafBlockSection } from "./leaf";
 import { ModernBlockSection } from "./modern";
 import { StoryImg } from "./story-photo";
@@ -51,6 +71,24 @@ const CHAPTER_LABEL: Partial<Record<BlockType, string>> = {
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
+
+/** Rand-knop met pijltje van het klassieke thema. */
+function LinkButton({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-5 inline-flex items-center gap-1.5 border px-4 py-2 text-[0.58rem]"
+      style={{ borderColor: col("text"), borderRadius: "var(--inv-radius)" }}
+    >
+      {children}
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </svg>
+    </a>
+  );
+}
 
 function HeroDate({ date, city }: { date: string; city: string }) {
   const d = new Date(`${date}T12:00:00Z`);
@@ -95,6 +133,12 @@ export type InvitationViewProps = {
   onStageChange?: (stage: Stage) => void;
   /** Scrollt naar dit blok (bijvoorbeeld het blok dat je net bewerkt). */
   focusBlock?: string | null;
+  /** Alleen op de gastpagina: wordt aangeroepen als een gast op de RSVP-knop tikt. */
+  onRsvp?: () => void;
+  /** Alleen in de editor: toont ook een afbeeldingsblok waar nog geen foto in zit. */
+  showEmptyImages?: boolean;
+  /** Extra inhoud in de stijl van het thema, vlak voor de afsluiting (de cadeaus van de wensenlijst). */
+  extra?: ReactNode;
   className?: string;
 };
 
@@ -106,6 +150,9 @@ export function InvitationView({
   playKey = 0,
   onStageChange,
   focusBlock = null,
+  onRsvp,
+  showEmptyImages = false,
+  extra,
   className = "",
 }: InvitationViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -171,9 +218,14 @@ export function InvitationView({
         .filter((b) => b.enabled && (b.type === "text" || CHAPTER_LABEL[b.type]))
         .map((b) => ({
           key: blockKey(b),
-          label: b.type === "text" ? b.title.trim() || "Tekst" : (CHAPTER_LABEL[b.type] as string),
+          label:
+            b.type === "text"
+              ? b.title.trim() || "Tekst"
+              : b.type === "story" && config.kind === "after_wedding"
+                ? "Terugblik"
+                : (CHAPTER_LABEL[b.type] as string),
         })),
-    [config.blocks],
+    [config.blocks, config.kind],
   );
   const [active, setActive] = useState<string>("hero");
   const [navOpen, setNavOpen] = useState(false);
@@ -223,7 +275,8 @@ export function InvitationView({
     if (top !== null) scrollRef.current?.scrollTo({ top, behavior: "smooth" });
   }, [focusBlock, stage, sectionTop]);
 
-  const visibleBlocksKey = config.blocks.filter((b) => b.enabled).map(blockKey).join("|");
+  const isShown = (b: Block) => b.enabled && (b.type !== "image" || showEmptyImages || !!b.photo);
+  const visibleBlocksKey = config.blocks.filter(isShown).map(blockKey).join("|");
   // Zacht binnenkomen: elk blok verschijnt (opacity + licht omhoog) zodra het in beeld scrolt. De CSS staat in
   // globals.css en staat uit bij "minder beweging". Zonder IntersectionObserver blijft alles gewoon zichtbaar.
   useEffect(() => {
@@ -247,6 +300,46 @@ export function InvitationView({
     return () => io.disconnect();
   }, [visibleBlocksKey, theme.style]);
 
+  // Footer: vanuit een afgeronde boog (zoals op de landingspagina) naar een rechte onderrand terwijl je naar beneden scrolt.
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const footer = root.querySelector<HTMLElement>('[data-block="footer"]');
+      if (!footer) return;
+      const rr = root.getBoundingClientRect();
+      const fr = footer.getBoundingClientRect();
+      const start = rr.height * 0.98;
+      let end = Math.max(rr.height - fr.height, rr.height * 0.2);
+      if (start - end < 80) end = start - 80;
+      const p = Math.min(1, Math.max(0, (start - (fr.top - rr.top)) / (start - end)));
+      if (p >= 0.995) {
+        footer.style.clipPath = "";
+        return;
+      }
+      const q = 1 - p;
+      const e = (p * p * (3 - 2 * p)); // zachte ease
+      const k = 1 - e;
+      footer.style.clipPath = `inset(${(16 * k).toFixed(2)}% ${(20 * k).toFixed(2)}% 0% ${(20 * k).toFixed(2)}% round ${(999 * k * (q > 0 ? 1 : 0)).toFixed(0)}px ${(999 * k).toFixed(0)}px 0px 0px)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    root.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      const f = root.querySelector<HTMLElement>('[data-block="footer"]');
+      if (f) f.style.clipPath = "";
+    };
+  }, [visibleBlocksKey, theme.style, stage]);
+
   const fontsHref = googleFontsHref(...themeFonts(theme));
   const activeLabel = chapters.find((c) => c.key === active)?.label ?? "Welkom";
   const leaf = theme.style === "leaf";
@@ -256,11 +349,20 @@ export function InvitationView({
   const flowers = theme.style === "flowers";
   const sunset = theme.style === "sunset";
   const bourg = theme.style === "bourgondisch";
+  const burg = theme.style === "burgundy";
+  const landgoed = theme.style === "landgoed";
+  const lago = theme.style === "lago";
+  const illustrated = theme.style === "illustrated";
+  const groots = theme.style === "groots";
+  const klaproos = theme.style === "klaproos";
+  const winter = theme.style === "winter";
+  const reis = theme.style === "reis";
+  const terra = theme.style === "terra";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
   const nature = theme.style !== "classic";
-  const visibleBlocks = config.blocks.filter((b) => b.enabled);
+  const visibleBlocks = config.blocks.filter(isShown);
   // De navigatiebalk volgt in "nature" de knopkleuren van het thema in plaats van donkerbruin.
   const navBg = nature ? "color-mix(in srgb, var(--inv-buttonBackground) 94%, transparent)" : "rgb(58 55 51 / 0.92)";
   const navMenuBg = nature ? "color-mix(in srgb, var(--inv-buttonBackground) 97%, black)" : "rgb(58 55 51 / 0.96)";
@@ -273,13 +375,38 @@ export function InvitationView({
     >
       <link rel="stylesheet" href={fontsHref} precedence="inviti-fonts" />
 
-      <div ref={scrollRef} className="relative h-full overflow-y-auto overscroll-contain">
+      {/* Elk thema tekent zijn eigen RSVP-knop; we vangen de klik hier op één plek op. */}
+      <div
+        ref={scrollRef}
+        onClick={(e) => {
+          if (onRsvp && (e.target as Element).closest('[data-block="rsvp"] button')) onRsvp();
+        }}
+        className="relative h-full overflow-y-auto overscroll-contain"
+      >
         <div className="relative flow-root">
           {sweet && <div aria-hidden="true" className="absolute inset-0" style={SWEET_STRIPES} />}
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
-          {visibleBlocks.map((b, i) =>
-            bourg ? (
+          {visibleBlocks.map((b, i) => {
+            const section = terra ? (
+              <TerraBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : reis ? (
+              <ReisBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : winter ? (
+              <WinterBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : klaproos ? (
+              <KlaproosBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : groots ? (
+              <GrootsBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : illustrated ? (
+              <IllustratedBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : lago ? (
+              <LagoBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : landgoed ? (
+              <LandgoedBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : burg ? (
+              <BurgBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : bourg ? (
               <BourgBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : lemon ? (
               <LemonBlockSection key={blockKey(b)} block={b} config={config} />
@@ -297,8 +424,15 @@ export function InvitationView({
               <NatureBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : (
               <BlockSection key={blockKey(b)} block={b} config={config} />
-            ),
-          )}
+            );
+            if (!extra || b.type !== "footer") return section;
+            return (
+              <Fragment key="extra">
+                {extra}
+                {section}
+              </Fragment>
+            );
+          })}
           {textured && (
             <div
               aria-hidden="true"
@@ -356,6 +490,24 @@ export function InvitationView({
       {stage !== "open" &&
         (config.animation === "reveal" ? (
           <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : terra ? (
+          <TerraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : reis ? (
+          <ReisEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : winter ? (
+          <WinterEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : klaproos ? (
+          <KlaproosEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : groots ? (
+          <GrootsEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : illustrated ? (
+          <IllustratedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : lago ? (
+          <LagoEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : landgoed ? (
+          <LandgoedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+        ) : burg ? (
+          <BurgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
         ) : bourg ? (
           <BourgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
         ) : sweet ? (
@@ -394,9 +546,9 @@ function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <header className="text-center">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-2 text-[1.7rem] leading-[1.1] font-medium" style={heading}>
+      <InvHeading className="mt-2 text-[1.7rem] leading-[1.1] font-medium" style={heading}>
         {title}
-      </h2>
+      </InvHeading>
       <span className="mx-auto mt-3 block h-px w-8" style={{ background: col("accent") }} />
     </header>
   );
@@ -464,7 +616,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M12 4v16m0-16-4 4m4-4 4 4m-4 12-4-4m4 4 4-4" />
             </svg>
-            Scroll om onze uitnodiging te bekijken
+            {config.kind ? "Scroll om verder te lezen" : "Scroll om onze uitnodiging te bekijken"}
           </p>
         </Section>
       );
@@ -496,6 +648,13 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
         </Section>
       );
 
+    case "image":
+      return (
+        <Section type={blockKey(block)} bg="surface">
+          <BlockImage block={block} />
+        </Section>
+      );
+
     case "text":
       return (
         <Section type={blockKey(block)} bg="surface">
@@ -505,6 +664,13 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
               {block.text}
             </p>
           )}
+          <TextCta block={block}>
+            {(cta) => (
+              <LinkButton href={cta.href}>
+                {cta.label}
+              </LinkButton>
+            )}
+          </TextCta>
         </Section>
       );
 
@@ -546,18 +712,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
           <p className="mt-5 text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
             {block.address}
           </p>
-          <a
-            href={mapsHref(block.mapsUrl, block.title, config.city)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-1.5 border px-4 py-2 text-[0.58rem]"
-            style={{ borderColor: col("text"), borderRadius: "var(--inv-radius)" }}
-          >
-            Bekijk route
-            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M7 17 17 7M8 7h9v9" />
-            </svg>
-          </a>
+          <LinkButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</LinkButton>
         </Section>
       );
     }

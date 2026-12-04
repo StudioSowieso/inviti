@@ -1,6 +1,8 @@
 "use client";
 
+import { BlockImage, TextCta } from "./block-extras";
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
@@ -129,9 +131,9 @@ function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
     <header>
       <Bow size={30} className="mx-auto" />
       {eyebrow && <Caps className="mt-4">{eyebrow}</Caps>}
-      <h2 className="mt-2 text-[2.15rem] leading-[1.1]" style={{ ...heading, ...GRADIENT }}>
+      <InvHeading className="mt-2 text-[2.15rem] leading-[1.1]" style={{ ...heading, ...GRADIENT }}>
         {title}
-      </h2>
+      </InvHeading>
     </header>
   );
 }
@@ -222,11 +224,11 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
                 background: col("surface"),
               }}
             >
-              <h1 className="select-none" style={{ ...heading, ...GRADIENT, fontSize: "min(22cqw, 5.4rem)" }} aria-label={`${day} ${month} ${yy}`}>
+              <InvTitle className="select-none" style={{ ...heading, ...GRADIENT, fontSize: "min(22cqw, 5.4rem)" }} aria-label={`${day} ${month} ${yy}`}>
                 <span className="block leading-[0.98]">{day}</span>
                 <span className="block leading-[0.98]">{month}</span>
                 <span className="block leading-[0.98]">{yy}</span>
-              </h1>
+              </InvTitle>
               <Bow size={46} className="mx-auto mt-4" />
               <p className="mt-4 text-[0.82rem] tracking-[0.3em]" style={{ color: col("text") }}>
                 {names}
@@ -261,11 +263,25 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
         </ArchCard>
       );
 
+    case "image":
+      return (
+        <ArchCard type={blockKey(block)} arch={false}>
+          <BlockImage block={block} />
+        </ArchCard>
+      );
+
     case "text":
       return (
         <ArchCard type={blockKey(block)} arch={false}>
           {block.title && <Head title={block.title} />}
           {block.text && <Body className="mt-5">{block.text}</Body>}
+          <TextCta block={block}>
+            {(cta) => (
+              <PillButton href={cta.href}>
+                {cta.label}
+              </PillButton>
+            )}
+          </TextCta>
         </ArchCard>
       );
 
@@ -350,7 +366,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
           >
             <Bow size={36} className="mx-auto" />
             <p className="mt-4 text-[2.6rem] leading-[1.1]" style={script}>
-              {block.closing || "Tot dan"}
+              {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.8rem] tracking-[0.3em]">{names}</p>
             {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}

@@ -11,6 +11,7 @@ import {
   ExternalIcon,
   GripIcon,
   HomeIcon,
+  ImageIcon,
   ListIcon,
   MailIcon,
   PenIcon,
@@ -34,16 +35,20 @@ import type {
   InvitationTheme,
   ProgramItem,
 } from "@/lib/invitation/types";
-import { MAX_TEXT_BLOCKS, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
-import { blockKey, normalizeMapsUrl } from "@/lib/invitation/format";
+import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
+import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
-import { saveInvitation } from "./actions";
+import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions";
+import { EXTRA_PAGES } from "@/lib/invitation/extras";
+import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
+import { preparePhoto } from "@/lib/prepare-photo";
+import { RsvpEditor } from "./rsvp-editor";
 import { VariantSwitcher, type VariantItem } from "./variant-switcher";
 import { Logo } from "@/components/logo";
 
-type Tab = "thema" | "animatie" | "details" | "blokken";
+type Tab = "thema" | "animatie" | "details" | "blokken" | "rsvp";
 
 const BLOCK_META: Record<BlockType, { label: string; hint: string; icon: (p: { width?: number; height?: number }) => ReactNode }> = {
   hero: { label: "Welkom", hint: "Namen, datum en plaats", icon: (p) => <Sparkle {...p} /> },
@@ -54,8 +59,11 @@ const BLOCK_META: Record<BlockType, { label: string; hint: string; icon: (p: { w
   dresscode: { label: "Dresscode", hint: "Kledingwens met kleurenpalet", icon: (p) => <SlidersIcon {...p} /> },
   rsvp: { label: "RSVP", hint: "Oproep om te reageren", icon: (p) => <SendIcon {...p} /> },
   text: { label: "Tekstblok", hint: "Een eigen titel met beschrijving", icon: (p) => <PenIcon {...p} /> },
+  image: { label: "Afbeelding", hint: "Een eigen foto, met een bijschrift als je wilt", icon: (p) => <ImageIcon {...p} /> },
   footer: { label: "Afsluiting", hint: "Groet en contactgegevens", icon: (p) => <MailIcon {...p} /> },
 };
+
+const noop = () => {};
 
 const FIXED: string[] = ["hero", "footer"];
 
@@ -66,6 +74,7 @@ export function Configurator({
   themes,
   initialThemeSlug,
   initialConfig,
+  isNew = false,
 }: {
   invitationId: string;
   initialTab?: Tab;
@@ -73,11 +82,17 @@ export function Configurator({
   themes: InvitationTheme[];
   initialThemeSlug: string;
   initialConfig: InvitationConfig;
+  /** Uitnodiging, Save the Date of After Wedding die nog niet eerder is opgeslagen. */
+  isNew?: boolean;
 }) {
   const router = useRouter();
+  // Save the Date en After Wedding: alleen blokken. Thema, gegevens en animatie liggen vast.
+  const kind = initialConfig.kind;
+  const pageTitle = kind ? EXTRA_PAGES[kind].title : "Trouwuitnodiging";
+  const [unsaved, setUnsaved] = useState(isNew);
   const [themeSlug, setThemeSlug] = useState(initialThemeSlug);
   const [config, setConfig] = useState(initialConfig);
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const [tab, setTab] = useState<Tab>(kind ? "blokken" : initialTab);
   const [openBlock, setOpenBlock] = useState<string | null>(null);
   const themeGroups = useMemo(() => groupThemes(themes), [themes]);
   // Accordeon: er staat maximaal één themacategorie tegelijk open.
@@ -98,7 +113,9 @@ export function Configurator({
 
   const snapshot = (slug: string, c: InvitationConfig) => JSON.stringify([slug, c]);
   const savedSnapshot = useRef(snapshot(initialThemeSlug, initialConfig));
-  const dirty = snapshot(themeSlug, config) !== savedSnapshot.current;
+  const changed = snapshot(themeSlug, config) !== savedSnapshot.current;
+  // Een nieuwe pagina kun je ook zonder wijzigingen opslaan; de waarschuwing bij weggaan hoort alleen bij wijzigingen.
+  const dirty = unsaved || changed;
 
   const baseTheme = useMemo(() => themes.find((t) => t.slug === themeSlug) ?? themes[0], [themes, themeSlug]);
   const theme = useMemo(() => applyPalette(baseTheme, config.palette), [baseTheme, config.palette]);
@@ -183,25 +200,38 @@ export function Configurator({
     );
   }
 
+  const blockMeta = (type: BlockType) =>
+    kind === "after_wedding" && type === "story"
+      ? { ...BLOCK_META.story, label: "Terugblik", hint: "Een paar woorden over de dag, met een foto" }
+      : BLOCK_META[type];
+
   const activeBlocks = config.blocks.filter((b) => b.enabled);
-  const inactiveBlocks = config.blocks.filter((b) => !b.enabled && b.type !== "text");
+  const inactiveBlocks = config.blocks.filter((b) => !b.enabled && b.type !== "text" && b.type !== "image");
   const textCount = config.blocks.filter((b) => b.type === "text").length;
+  const imageCount = config.blocks.filter((b) => b.type === "image").length;
+  // Deze blokken kun je vaker toevoegen; weggooien haalt ze helemaal weg.
+  const EXTRA_BLOCKS = [
+    { type: "text", label: "Tekstblok toevoegen", hint: "Titel en tekst, met een knop als je wilt", create: newTextBlock, show: textCount < MAX_TEXT_BLOCKS },
+    { type: "image", label: "Afbeelding toevoegen", hint: BLOCK_META.image.hint, create: newImageBlock, show: imageCount < MAX_IMAGE_BLOCKS },
+  ] as const;
+  const addable = EXTRA_BLOCKS.filter((x) => x.show);
 
   const TABS: { id: Tab; label: string; badge?: number }[] = [
     { id: "thema", label: "Thema" },
     { id: "animatie", label: "Animatie" },
     { id: "details", label: "Details" },
     { id: "blokken", label: "Blokken", badge: activeBlocks.length },
+    { id: "rsvp", label: "RSVP" },
   ];
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!changed) return;
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [changed]);
 
   useEffect(() => {
     if (!fullPreview) return;
@@ -220,11 +250,9 @@ export function Configurator({
     setStatus({ kind: "idle" });
   }
 
-  /** Voegt een extra tekstblok toe, vlak voor de afsluiting, en klapt het open. */
-  function addTextBlock() {
-    const block = newTextBlock();
+  /** Voegt een extra blok toe, vlak voor de afsluiting, en klapt het open. */
+  function addBlock(block: Block) {
     setConfig((c) => {
-      if (c.blocks.filter((b) => b.type === "text").length >= MAX_TEXT_BLOCKS) return c;
       const footerAt = c.blocks.findIndex((b) => b.type === "footer");
       const blocks = [...c.blocks];
       blocks.splice(footerAt < 0 ? blocks.length : footerAt, 0, block);
@@ -261,11 +289,33 @@ export function Configurator({
     if (other) moveTo(key, blockKey(other));
   }
 
+  /** De allereerste trouwuitnodiging bestaat nog niet in de database. */
+  const isFirst = !kind && !invitationId;
+
+  /** Slaat de eerste uitnodiging op; daarna laadt de editor opnieuw op het gevraagde onderdeel. */
+  async function createFirst(nextTab: Tab) {
+    // Bij succes stuurt de actie door en komt er geen resultaat terug.
+    const res = await createInvitation(themeSlug, config, nextTab);
+    if (res && !res.ok) setStatus({ kind: "error", message: res.error });
+  }
+
+  /** Naar een andere stap. Wie voor het eerst verdergaat, heeft daarmee zijn uitnodiging opgeslagen. */
+  function goToTab(next: Tab) {
+    setMobileView("edit");
+    if (next === tab) return;
+    if (isFirst) startTransition(() => createFirst(next));
+    else setTab(next);
+  }
+
   function save() {
+    if (isFirst) return startTransition(() => createFirst(tab));
     startTransition(async () => {
-      const res = await saveInvitation(invitationId, themeSlug, config);
+      const res = kind
+        ? await saveExtraInvitation(kind, config.blocks)
+        : await saveInvitation(invitationId, themeSlug, config);
       if (res.ok) {
         savedSnapshot.current = snapshot(themeSlug, config);
+        setUnsaved(false);
         setStatus({ kind: "saved" });
       } else {
         setStatus({ kind: "error", message: res.error });
@@ -282,7 +332,7 @@ export function Configurator({
         if (!res.ok) return setStatus({ kind: "error", message: res.error });
         savedSnapshot.current = snapshot(themeSlug, config);
       }
-      router.push(`/uitnodiging?v=${id}&tab=${tab}`);
+      router.push(`/uitnodiging/trouwuitnodiging?v=${id}&tab=${tab}`);
     });
   }
 
@@ -295,10 +345,13 @@ export function Configurator({
       : dirty
         ? "Niet-opgeslagen wijzigingen"
         : "Alles is opgeslagen";
+  const statusLabel = unsaved && !changed && !pending && status.kind !== "error" ? "Nog niet opgeslagen" : statusText;
 
   const revealText =
     theme.style === "leaf"
       ? "Gasten gaan door de takken heen en zien dan de uitnodiging."
+      : theme.style === "reis"
+        ? "Een instapkaart scheurt open en onthult de uitnodiging."
       : theme.style === "nature"
         ? "Gescheurde pagina's gaan open en onthullen de uitnodiging."
         : "Deuren in de kleuren van het thema slaan open.";
@@ -322,6 +375,7 @@ export function Configurator({
     animatie: { title: "Animatie bij openen", text: "Zo begint de uitnodiging voor je gasten." },
     details: { title: "Jullie gegevens", text: "Deze gegevens gebruiken we door de hele uitnodiging heen." },
     blokken: { title: "Blokken", text: "Bepaal welke onderdelen er in de uitnodiging staan en in welke volgorde." },
+    rsvp: { title: "RSVP", text: "Kies wat je gasten invullen als ze reageren. Dit geldt voor al je uitnodigingen." },
   };
 
   return (
@@ -330,23 +384,26 @@ export function Configurator({
       <header className="sticky top-[var(--banner-h,0px)] z-30 border-b border-line bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link
-            href="/dashboard"
+            href="/uitnodiging"
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper py-2 pr-4 pl-2.5 text-sm font-medium hover:bg-sage/60"
           >
             <ChevronLeftIcon width={18} height={18} />
-            <span className="hidden sm:inline">Dashboard</span>
+            <span className="hidden sm:inline">Overzicht</span>
             <span className="sm:hidden">Terug</span>
           </Link>
           <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-1">
-            <Logo className="hidden w-16 text-forest sm:block" />
+            <Logo className="hidden w-28 text-ink sm:block" />
             <span className="hidden h-5 w-px bg-line sm:block" />
-            <h1 className="truncate font-serif text-xl font-medium">Uitnodiging maken</h1>
+            <h1 className="truncate font-serif text-xl font-medium">
+              {pageTitle}
+              <span className="hidden sm:inline"> maken</span>
+            </h1>
           </div>
           <p
             role="status"
             className={`hidden min-w-0 truncate text-sm md:block ${status.kind === "error" ? "text-[#7a3f2c]" : dirty ? "text-clay" : "text-muted"}`}
           >
-            {statusText}
+            {statusLabel}
           </p>
           <button
             type="button"
@@ -361,31 +418,37 @@ export function Configurator({
       </header>
 
       <main className="mx-auto w-full max-w-[90rem] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
-        {/* Tabbalk */}
-        <div className="rounded-full bg-sage/70 p-1.5">
-          <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Onderdelen van de uitnodiging">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => {
-                  setTab(t.id);
-                  setMobileView("edit");
-                }}
-                className={`flex min-w-fit flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition ${
-                  tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
-                }`}
-              >
-                {t.label}
-                {t.badge !== undefined && (
-                  <span className="rounded-full bg-forest px-1.5 text-xs leading-5 text-paper">{t.badge}</span>
-                )}
-              </button>
-            ))}
+        {kind ? (
+          <p className="rounded-2xl bg-sage/70 px-5 py-3.5 text-sm leading-relaxed text-forest">
+            Thema, kleuren, namen, datum en plaats komen uit jullie trouwuitnodiging en er is geen openingsanimatie.{" "}
+            <Link href="/uitnodiging/trouwuitnodiging?tab=details" className="font-semibold underline underline-offset-4">
+              Aanpassen in de trouwuitnodiging
+            </Link>
+          </p>
+        ) : (
+          <div className="rounded-full bg-sage/70 p-1.5">
+            <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Onderdelen van de uitnodiging">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  disabled={isFirst && pending}
+                  onClick={() => goToTab(t.id)}
+                  className={`flex min-w-fit flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition ${
+                    tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {t.label}
+                  {t.badge !== undefined && (
+                    <span className="rounded-full bg-forest px-1.5 text-xs leading-5 text-paper">{t.badge}</span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Mobiel: wisselen tussen bewerken en voorbeeld */}
         <div className="mt-4 flex rounded-full border border-line bg-paper p-1 text-sm lg:hidden" role="tablist">
@@ -409,12 +472,16 @@ export function Configurator({
           {/* ---------- Instellingen ---------- */}
           <div className={`card min-w-0 p-5 sm:p-8 ${mobileView === "preview" ? "hidden lg:block" : ""}`}>
             <div className="flex items-start gap-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush font-serif text-lg font-semibold text-clay">
-                {stepNumber}
-              </span>
+              {!kind && (
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush font-serif text-lg font-semibold text-clay">
+                  {stepNumber}
+                </span>
+              )}
               <div>
                 <h2 className="font-serif text-3xl leading-tight font-medium">{sectionTitle[tab].title}</h2>
-                <p className="mt-1 text-sm text-muted">{sectionTitle[tab].text}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {kind ? `Bepaal welke onderdelen er op jullie ${pageTitle} staan en in welke volgorde.` : sectionTitle[tab].text}
+                </p>
               </div>
             </div>
 
@@ -541,9 +608,13 @@ export function Configurator({
                 </div>
               )}
 
+              {tab === "rsvp" && (
+                <RsvpEditor questions={config.rsvpQuestions ?? []} onChange={(rsvpQuestions) => patch({ rsvpQuestions })} />
+              )}
+
               {tab === "blokken" && (
                 <div className="space-y-8">
-                  <VariantSwitcher variants={variants} activeId={invitationId} onOpen={openVariant} />
+                  {!kind && <VariantSwitcher variants={variants} activeId={invitationId} onOpen={openVariant} />}
                   <div>
                     <p className="eyebrow text-clay">Actieve blokken ({activeBlocks.length})</p>
                     <ul className="mt-3 space-y-2.5">
@@ -551,8 +622,8 @@ export function Configurator({
                         const key = blockKey(b);
                         const fixed = FIXED.includes(b.type);
                         const open = openBlock === key;
-                        const meta = BLOCK_META[b.type];
-                        const isText = b.type === "text";
+                        const meta = blockMeta(b.type);
+                        const removable = b.type === "text" || b.type === "image";
                         const movable = activeBlocks.filter((x) => !FIXED.includes(x.type));
                         const idx = movable.findIndex((x) => blockKey(x) === key);
                         return (
@@ -592,7 +663,7 @@ export function Configurator({
                                 <span className="min-w-0 flex-1">
                                   <span className="block font-medium">{meta.label}</span>
                                   <span className="block truncate text-sm text-muted">
-                                    {b.type === "text" ? b.title || meta.hint : meta.hint}
+                                    {(b.type === "text" ? b.title : b.type === "image" ? b.caption : "") || meta.hint}
                                   </span>
                                 </span>
                                 <ChevronDownIcon
@@ -610,7 +681,7 @@ export function Configurator({
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      if (isText) removeBlock(key);
+                                      if (removable) removeBlock(key);
                                       else patchBlock(key, { enabled: false });
                                       if (open) setOpenBlock(null);
                                     }}
@@ -624,7 +695,7 @@ export function Configurator({
                             </div>
                             {open && (
                               <div className="space-y-4 border-t border-line bg-cream/50 p-4 sm:p-5">
-                                <BlockFields block={b} onChange={(p) => patchBlock(key, p)} />
+                                <BlockFields block={b} themeStyle={theme.style} onChange={(p) => patchBlock(key, p)} />
                               </div>
                             )}
                           </li>
@@ -633,33 +704,33 @@ export function Configurator({
                     </ul>
                   </div>
 
-                  {(inactiveBlocks.length > 0 || textCount < MAX_TEXT_BLOCKS) && (
+                  {(inactiveBlocks.length > 0 || addable.length > 0) && (
                     <div>
                       <p className="eyebrow text-clay">Beschikbare blokken</p>
                       <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                        {textCount < MAX_TEXT_BLOCKS && (
-                          <li>
+                        {addable.map((x) => (
+                          <li key={x.type} className="min-w-0">
                             <button
                               type="button"
-                              onClick={addTextBlock}
+                              onClick={() => addBlock(x.create())}
                               className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-muted/60 bg-cream/40 p-2.5 text-left transition hover:bg-cream"
                             >
                               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest">
-                                {BLOCK_META.text.icon({ width: 18, height: 18 })}
+                                {BLOCK_META[x.type].icon({ width: 18, height: 18 })}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block font-medium">Tekstblok toevoegen</span>
-                                <span className="block truncate text-sm text-muted">{BLOCK_META.text.hint}</span>
+                                <span className="block font-medium">{x.label}</span>
+                                <span className="block truncate text-sm text-muted">{x.hint}</span>
                               </span>
                               <PlusIcon width={18} height={18} className="mr-1 shrink-0 text-forest" />
                             </button>
                           </li>
-                        )}
+                        ))}
                         {inactiveBlocks.map((b) => {
-                          const meta = BLOCK_META[b.type];
+                          const meta = blockMeta(b.type);
                           const key = blockKey(b);
                           return (
-                            <li key={key}>
+                            <li key={key} className="min-w-0">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -687,24 +758,26 @@ export function Configurator({
               )}
             </div>
 
-            <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
-              <button
-                type="button"
-                disabled={stepNumber === 1}
-                onClick={() => setTab(TABS[stepNumber - 2].id)}
-                className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-medium transition hover:bg-cream disabled:opacity-40"
-              >
-                Vorige
-              </button>
-              <button
-                type="button"
-                disabled={stepNumber === TABS.length}
-                onClick={() => setTab(TABS[stepNumber].id)}
-                className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
-              >
-                Volgende
-              </button>
-            </div>
+            {!kind && (
+              <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
+                <button
+                  type="button"
+                  disabled={stepNumber === 1}
+                  onClick={() => goToTab(TABS[stepNumber - 2].id)}
+                  className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-medium transition hover:bg-cream disabled:opacity-40"
+                >
+                  Vorige
+                </button>
+                <button
+                  type="button"
+                  disabled={stepNumber === TABS.length || (isFirst && pending)}
+                  onClick={() => goToTab(TABS[stepNumber].id)}
+                  className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
+                >
+                  {isFirst && pending ? "Opslaan…" : "Volgende"}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* ---------- Live voorbeeld ---------- */}
@@ -713,9 +786,11 @@ export function Configurator({
               <div className="flex items-center justify-between border-b border-line px-5 py-3">
                 <p className="eyebrow text-clay">Live voorbeeld{activeVariant ? ` · ${activeVariant.name}` : ""}</p>
                 <div className="flex items-center gap-0.5">
-                  <ToolButton label="Animatie opnieuw afspelen" disabled={config.animation === "none"} onClick={replay}>
-                    <RefreshIcon width={17} height={17} />
-                  </ToolButton>
+                  {!kind && (
+                    <ToolButton label="Animatie opnieuw afspelen" disabled={config.animation === "none"} onClick={replay}>
+                      <RefreshIcon width={17} height={17} />
+                    </ToolButton>
+                  )}
                   <ToolButton label="Volledig voorbeeld" onClick={() => setFullPreview(true)}>
                     <ExpandIcon width={17} height={17} />
                   </ToolButton>
@@ -728,7 +803,7 @@ export function Configurator({
                 </div>
               </div>
               <div className="bg-sage/40 p-5">
-                <div className="mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
+                <div className="relative mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
                   <InvitationView
                     config={config}
                     theme={theme}
@@ -737,8 +812,12 @@ export function Configurator({
                     playKey={playKey}
                     onStageChange={setViewStage}
                     focusBlock={tab === "blokken" ? openBlock : null}
+                    showEmptyImages
                     className="h-full"
                   />
+                  {tab === "rsvp" && !kind && (
+                    <RsvpSheet preview token="" theme={theme} questions={config.rsvpQuestions ?? []} onClose={noop} />
+                  )}
                 </div>
               </div>
             </div>
@@ -751,7 +830,7 @@ export function Configurator({
           className="fixed inset-0 z-50 grid place-items-center bg-ink/70 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Volledig voorbeeld van de uitnodiging"
+          aria-label={`Volledig voorbeeld: ${pageTitle}`}
         >
           <button
             type="button"
@@ -879,29 +958,7 @@ function Row({ children }: { children: ReactNode }) {
 
 // ---------- Foto uploaden ----------
 
-const MAX_PHOTO_EDGE = 1600;
-
-/** Verkleint de foto in de browser (langste zijde max. 1600 px, JPEG), zodat uploaden snel gaat. */
-async function preparePhoto(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_PHOTO_EDGE / Math.max(bitmap.width, bitmap.height));
-  const w = Math.max(1, Math.round(bitmap.width * scale));
-  const h = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/jpeg", 0.85),
-  );
-}
-
-function PhotoField({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }: { value: string; onChange: (url: string) => void; label?: string; hint?: string; prefix?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -919,13 +976,13 @@ function PhotoField({ value, onChange }: { value: string; onChange: (url: string
     }
     setBusy(true);
     try {
-      const blob = await preparePhoto(file);
+      const blob = await preparePhoto(file, "invitation");
       const supabase = createClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) throw new Error("niet ingelogd");
-      const path = `${user.id}/story-${Date.now()}.jpg`;
+      const path = `${user.id}/${prefix}-${Date.now()}.jpg`;
       const { error: uploadError } = await supabase.storage
         .from(PHOTO_BUCKET)
         .upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
@@ -942,7 +999,7 @@ function PhotoField({ value, onChange }: { value: string; onChange: (url: string
 
   return (
     <div>
-      <span className="mb-2 block text-sm font-medium">Foto</span>
+      <span className="mb-2 block text-sm font-medium">{label}</span>
       <input
         ref={inputRef}
         type="file"
@@ -985,7 +1042,7 @@ function PhotoField({ value, onChange }: { value: string; onChange: (url: string
         </button>
       )}
       <p className="mt-2 text-xs text-muted">
-        Verschijnt in het blok "Ons verhaal". Vergeet niet op te slaan; een foto in liggend of staand formaat past zich aan.
+        {hint ?? 'Verschijnt in het blok "Ons verhaal". Vergeet niet op te slaan; een foto in liggend of staand formaat past zich aan.'}
       </p>
       {error && (
         <p role="alert" className="mt-2 text-xs text-clay">
@@ -998,10 +1055,23 @@ function PhotoField({ value, onChange }: { value: string; onChange: (url: string
 
 // ---------- Velden per blok ----------
 
-function BlockFields({ block, onChange }: { block: Block; onChange: (p: Record<string, unknown>) => void }) {
+function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: (p: Record<string, unknown>) => void; themeStyle?: string }) {
   switch (block.type) {
     case "hero":
-      return <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />;
+      return (
+        <>
+          <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          {themeStyle === "lago" && (
+            <PhotoField
+              label="Achtergrondfoto"
+              prefix="hero"
+              value={block.photo ?? ""}
+              onChange={(url) => onChange({ photo: url })}
+              hint="Komt als achtergrond achter de namen, met een groene laag eroverheen zodat de tekst leesbaar blijft. Een liggende of staande foto past zich aan. Vergeet niet op te slaan."
+            />
+          )}
+        </>
+      );
 
     case "countdown":
       return (
@@ -1028,6 +1098,47 @@ function BlockFields({ block, onChange }: { block: Block; onChange: (p: Record<s
         <>
           <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           <TextArea label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
+          <fieldset className="space-y-4 rounded-2xl border border-line bg-paper p-4">
+            <legend className="px-1 text-sm font-medium">Knop naar een andere pagina</legend>
+            <Row>
+              <Input
+                label="Link"
+                hint="Optioneel"
+                type="url"
+                value={block.buttonUrl ?? ""}
+                onChange={(v) => onChange({ buttonUrl: v })}
+              />
+              <Input
+                label="Tekst op de knop"
+                hint={`Leeg = "${DEFAULT_CTA_LABEL}"`}
+                value={block.buttonLabel ?? ""}
+                onChange={(v) => onChange({ buttonLabel: v.slice(0, 40) })}
+              />
+            </Row>
+            <p className="text-xs text-muted">
+              Bijvoorbeeld jullie cadeaulijst, een hotel in de buurt of een fotoalbum. Plak het adres van de pagina bij Link;
+              zonder link komt er geen knop.
+            </p>
+            {block.buttonUrl?.trim() && !normalizeLinkUrl(block.buttonUrl) && (
+              <p role="alert" className="text-xs text-clay">
+                Dit is geen geldig webadres, daarom staat er geen knop. Gebruik bijvoorbeeld https://www.voorbeeld.nl
+              </p>
+            )}
+          </fieldset>
+        </>
+      );
+
+    case "image":
+      return (
+        <>
+          <PhotoField
+            label="Afbeelding"
+            prefix="image"
+            value={block.photo}
+            onChange={(url) => onChange({ photo: url })}
+            hint="De hele afbeelding wordt getoond, zonder bijsnijden. Zonder afbeelding zien gasten dit blok niet. Vergeet niet op te slaan."
+          />
+          <Input label="Bijschrift" hint="Optioneel" value={block.caption} onChange={(v) => onChange({ caption: v.slice(0, 200) })} />
         </>
       );
 

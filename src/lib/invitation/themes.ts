@@ -7,7 +7,7 @@ export const THEMES_TAG = "sanity-themes";
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const SHAPES: ButtonShape[] = ["pill", "rounded", "square"];
-const STYLES: ThemeStyle[] = ["classic", "nature", "leaf", "modern", "sweet", "lemon", "flowers", "sunset", "bourgondisch"];
+const STYLES: ThemeStyle[] = ["classic", "nature", "leaf", "modern", "sweet", "lemon", "flowers", "sunset", "bourgondisch", "burgundy", "landgoed", "lago", "illustrated", "groots", "klaproos", "winter", "reis", "terra"];
 
 const QUERY = `*[_type == "invitationTheme" && active != false] | order(order asc, title asc){
   "slug": slug.current,
@@ -24,7 +24,11 @@ const QUERY = `*[_type == "invitationTheme" && active != false] | order(order as
 function sanityConfig() {
   const projectId = process.env.SANITY_PROJECT_ID;
   if (!projectId) return null;
-  const perspective = process.env.SANITY_PERSPECTIVE === "drafts" ? "drafts" : "published";
+  // Concepten alleen buiten productie: op Production altijd gepubliceerde thema's.
+  const perspective =
+    process.env.SANITY_PERSPECTIVE === "drafts" && process.env.VERCEL_ENV !== "production"
+      ? "drafts"
+      : "published";
   return {
     projectId,
     dataset: process.env.SANITY_DATASET || "production",

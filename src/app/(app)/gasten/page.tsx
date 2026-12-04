@@ -2,31 +2,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon, PlusIcon } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
-import { firstName, greeting, coupleInitials, type RsvpStatus } from "@/lib/format";
+import { firstName, greeting, coupleInitials, formatResponded, type RsvpStatus } from "@/lib/format";
+import { normalizeRsvpQuestions, DIETARY_ID } from "@/lib/rsvp-questions";
 import { pruneEmptyGroups } from "@/lib/prune-groups";
 import { createClient, getUser } from "@/lib/supabase/server";
-import { GuestList, type Guest, type GroupInfo } from "./guest-list";
+import { GuestList, type Guest, type GroupInfo, type AnswerColumn } from "./guest-list";
 
 export const metadata: Metadata = { title: "Gastenlijst — Proost Mee" };
 
-// Op de server opgemaakt in Nederlandse tijd, zodat server en browser hetzelfde tonen.
-function formatResponded(iso: string) {
-  return new Intl.DateTimeFormat("nl-NL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Amsterdam",
-  }).format(new Date(iso));
+/** Antwoorden uit de database: { vraag-id: { q: vraag, a: antwoord } }. */
+function cleanAnswers(raw: unknown): Record<string, { q: string; a: string }> {
+  const out: Record<string, { q: string; a: string }> = {};
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return out;
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    const rec = v as { q?: unknown; a?: unknown } | null;
+    if (rec && typeof rec.a === "string" && rec.a.trim()) out[id] = { q: typeof rec.q === "string" && rec.q ? rec.q : id, a: rec.a };
+  }
+  return out;
 }
 
 export default async function GuestsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ toegevoegd?: string; bewerkt?: string; geimporteerd?: string }>;
+  searchParams: Promise<{ toegevoegd?: string; bewerkt?: string; geimporteerd?: string; bijgewerkt?: string; overgeslagen?: string }>;
 }) {
-  const { toegevoegd, bewerkt, geimporteerd } = await searchParams;
+  const { toegevoegd, bewerkt, geimporteerd, bijgewerkt, overgeslagen } = await searchParams;
   const [supabase, user] = await Promise.all([createClient(), getUser()]);
 
   await pruneEmptyGroups(supabase);
@@ -36,14 +36,15 @@ export default async function GuestsPage({
     supabase.from("invitations").select("group_id").not("group_id", "is", null),
   ]);
 
-  const [{ data: profile }, { data: rows }] = await Promise.all([
+  const [{ data: profile }, { data: rows }, { data: invConfigs }] = await Promise.all([
     supabase.from("profiles").select("full_name, partner_name").eq("id", user!.id).maybeSingle(),
     supabase
       .from("guests")
       .select(
-        "id, first_name, last_name, email, phone, plus_one_name, dietary, rsvp_status, rsvp_response, rsvp_responded_at, created_at, guest_groups(name)",
+        "id, first_name, last_name, email, phone, plus_one_name, dietary, rsvp_status, rsvp_response, rsvp_responded_at, rsvp_plus_one, rsvp_answers, created_at, guest_groups(name)",
       )
       .order("created_at", { ascending: false }),
+    supabase.from("invitations").select("config").order("created_at"),
   ]);
 
   const name = profile?.full_name ?? user?.user_metadata?.full_name ?? "";
@@ -62,9 +63,29 @@ export default async function GuestsPage({
       status: r.rsvp_status as RsvpStatus,
       response: (r.rsvp_response as "attending" | "declined" | null) ?? null,
       respondedAt: r.rsvp_responded_at ? formatResponded(r.rsvp_responded_at as string) : null,
+      plusOneComing: r.rsvp_response ? ((r.rsvp_plus_one as boolean | null) ?? null) : null,
       group: groupName,
+      answers: cleanAnswers(r.rsvp_answers),
     };
   });
+
+  // Kolommen: de vragen die het bruidspaar nu stelt (gedeeld door alle uitnodigingen), plus oudere vragen
+  // waar gasten nog een antwoord op hebben, zodat er niets uit de lijst of export verdwijnt.
+  const columns: AnswerColumn[] = [];
+  for (const inv of invConfigs ?? []) {
+    const cfg = inv.config as { rsvpQuestions?: unknown } | null;
+    for (const q of normalizeRsvpQuestions(cfg?.rsvpQuestions)) {
+      if (q.id === DIETARY_ID || columns.some((c) => c.id === q.id)) continue;
+      columns.push({ id: q.id, label: q.label, type: q.type, options: q.options ?? [] });
+    }
+  }
+  for (const g of guests) {
+    for (const [id, a] of Object.entries(g.answers)) {
+      const known = columns.find((c) => c.id === id);
+      if (!known) columns.push({ id, label: a.q, type: "text", options: [] });
+      else if (known.type === "choice" && !known.options.includes(a.a)) known.options = [...known.options, a.a];
+    }
+  }
 
   const withInvitation = new Set((invGroups ?? []).map((i) => i.group_id as string));
   const groups: GroupInfo[] = (groupRows ?? []).map((g) => ({
@@ -98,7 +119,9 @@ export default async function GuestsPage({
 
       {geimporteerd && (
         <p className="rounded-xl bg-paper px-4 py-3 text-sm text-forest ring-1 ring-sage">
-          {Number(geimporteerd) || 0} gasten geïmporteerd.
+          {Number(geimporteerd) || 0} {Number(geimporteerd) === 1 ? "gast" : "gasten"} geïmporteerd
+          {Number(bijgewerkt) > 0 && `, ${Number(bijgewerkt)} bijgewerkt`}
+          {Number(overgeslagen) > 0 && `, ${Number(overgeslagen)} overgeslagen omdat ze al in jullie lijst staan of dubbel waren`}.
         </p>
       )}
 
@@ -110,11 +133,11 @@ export default async function GuestsPage({
 
       {toegevoegd && (
         <p className="rounded-xl bg-paper px-4 py-3 text-sm text-forest ring-1 ring-sage">
-          Gast toegevoegd aan je lijst.
+          Gast toegevoegd aan jullie lijst.
         </p>
       )}
 
-      <GuestList guests={guests} groups={groups} />
+      <GuestList guests={guests} groups={groups} columns={columns} />
     </div>
   );
 }

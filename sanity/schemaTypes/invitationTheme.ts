@@ -9,6 +9,9 @@ const FONTS = [
   "EB Garamond",
   "Italiana",
   "Gloock",
+  "Young Serif",
+  "Oranienbaum",
+  "Courier Prime",
   "Inter",
   "Jost",
   "Josefin Sans",
@@ -16,8 +19,8 @@ const FONTS = [
   "Manrope",
 ];
 
-// Sierlettertypes voor namen en afsluiting (alleen zichtbaar bij de stijlen "Natuur", "Leaf", "Modern", "Sweet" en "Lemon").
-const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail"];
+// Sierlettertypes voor namen en afsluiting (alleen zichtbaar bij de stijlen "Landschap", "Blad", "Strak", "Zoet" en "Limoen").
+const SCRIPT_FONTS = ["Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock"];
 
 const colorField = (name: string, title: string, description: string) =>
   defineField({
@@ -101,19 +104,28 @@ export const invitationTheme = defineType({
       name: "style",
       title: "Stijl",
       description:
-        "Standaard: vlakke secties. Natuur: papieren textuur, gescheurde randen tussen de secties, botanische lijntekeningen en handschrift.",
+        "Standaard: vlakke secties. Landschap: papieren textuur, gescheurde randen tussen de secties, botanische lijntekeningen en handschrift.",
       type: "string",
       options: {
         list: [
           { title: "Standaard", value: "classic" },
-          { title: "Natuur (papier, gescheurde randen, botanisch)", value: "nature" },
-          { title: "Leaf (elegant, boogfoto, olijftakken)", value: "leaf" },
-          { title: "Modern (zwart-wit, grote letters, handschrift)", value: "modern" },
-          { title: "Sweet (strepen, boogkaarten, strikje)", value: "sweet" },
-          { title: "Lemon (blauw-geel gestreept, citroentakken)", value: "lemon" },
-          { title: "Flowers (crèmepapier, aquarel-wildbloemen in de hoeken)", value: "flowers" },
-          { title: "Sunset (oranje, gestapelde kaartjes, golfranden, paperclip)", value: "sunset" },
+          { title: "Landschap (papier, gescheurde randen, botanisch)", value: "nature" },
+          { title: "Blad (elegant, boogfoto, olijftakken)", value: "leaf" },
+          { title: "Strak (zwart-wit, grote letters, handschrift)", value: "modern" },
+          { title: "Zoet (strepen, boogkaarten, strikje)", value: "sweet" },
+          { title: "Limoen (blauw-geel gestreept, citroentakken)", value: "lemon" },
+          { title: "Bloemen (crèmepapier, aquarel-wildbloemen in de hoeken)", value: "flowers" },
+          { title: "Zonsondergang (oranje, gestapelde kaartjes, golfranden, paperclip)", value: "sunset" },
           { title: "Bourgondisch (gestreept papier, wiebelige kaartrand, kreeft, druiven en glazen)", value: "bourgondisch" },
+          { title: "Bordeaux (poederblauw, bordeaux strepen, typemachinetekst)", value: "burgundy" },
+          { title: "Landgoed (olijfgroen, boogpanelen, rankenkransen, hart met kant)", value: "landgoed" },
+          { title: "Lago (bosgroen en crème, dunne hoofdletters, dubbel kader, strepen)", value: "lago" },
+          { title: "Roos (gedrukt papier met klaprozen en takjes in één lijn, fijne hoofdletters)", value: "klaproos" },
+          { title: "Winter (greige papier, dennentakken in de hoeken, dennenappel, gespatieerde hoofdletters)", value: "winter" },
+          { title: "Reis (reisticket op donkerblauw, wereldbol, vluchtroutes, stempels, kalender met hartje)", value: "reis" },
+          { title: "Terra (terracotta op wit papier, datum onder elkaar, dunne lijnen, hoofdletternamen met sierlijk 'en', gestreepte boog)", value: "terra" },
+          { title: "Groots (enorme handschriftnamen, kleine hoofdletters, dunne lijnen, één inktkleur)", value: "groots" },
+          { title: "Proost (kobaltblauw op boterkleurig papier, getekende glazen en strikken, rivier van wijn)", value: "illustrated" },
         ],
         layout: "radio",
       },
