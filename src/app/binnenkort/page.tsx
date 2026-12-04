@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CookieConsent } from "@/components/analytics/cookie-consent";
 import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 import { Sparkle } from "@/components/icons";
 import { Logo } from "@/components/logo";
@@ -39,14 +38,28 @@ export default function ComingSoonPage() {
           overzichtelijk bijhouden. Nog even geduld.
         </p>
         <p className="mt-12 text-xs tracking-[0.2em] text-paper/50 uppercase">proostmee.nl</p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-paper/80">
-          <Link href="/privacy" className="underline-offset-4 hover:underline">
-            Privacy en cookies
-          </Link>
-          <CookieSettingsButton />
+        <div className="mt-6 space-y-2 text-xs leading-relaxed text-paper/60">
+          <p>
+            {COMPANY.tradeName} is een handelsnaam van {COMPANY.legalName} · KvK {COMPANY.kvk} · btw {COMPANY.vat}
+          </p>
+          <p>
+            {COMPANY.street}, {COMPANY.postalCode} {COMPANY.city} ·{" "}
+            <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-4 hover:text-paper">
+              {COMPANY.email}
+            </a>
+          </p>
+          <p>
+            <Link href="/voorwaarden" className="underline underline-offset-4 hover:text-paper">
+              Algemene voorwaarden
+            </Link>{" "}
+            ·{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-paper">
+              Privacyverklaring
+            </Link>{" "}
+            · <CookieSettingsButton className="underline hover:text-paper" />
+          </p>
         </div>
       </div>
-      <CookieConsent />
     </main>
   );
 }

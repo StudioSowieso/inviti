@@ -14,11 +14,18 @@ import {
 } from "@/lib/consent";
 
 /**
- * Op productie staat deze banner alleen op de coming-soonpagina en de privacypagina (die pagina's zetten hem zelf
- * neer). De coming-soonpagina verschijnt op elk adres, daarom sluiten we gastlinks en inloglinks hier uit: daar
- * staat een geheime sleutel in het adres. Elke pagina met deze banner heeft een knop "Cookie-instellingen".
+ * Alleen op deze openbare pagina's vragen we toestemming en kan Google Tag Manager laden. Bewust niet op gastlinks
+ * (/u/[token]: de link zelf geeft toegang tot de uitnodiging), in de klantomgeving, bij afrekenen en in admin.
+ * Nieuwe landingspagina's en gidsen hier toevoegen. Elke pagina in deze lijst moet een knop "Cookie-instellingen"
+ * hebben, zodat intrekken altijd kan.
  */
-const UNMEASURED_PREFIXES = ["/u/", "/auth"];
+const MEASURED_PATHS = ["/", "/digitale-trouwkaart", "/rsvp-bruiloft", "/save-the-date", "/wensenlijst-bruiloft", "/zo-werkt-het", "/themas", "/prijzen", "/voorwaarden", "/privacy", "/inloggen", "/account-aanmaken"];
+
+/**
+ * De bedankpagina na een betaling laadt Google Tag Manager zelf, alleen met toestemming, om de aankoop te melden
+ * (zie purchase-tracking.tsx). Daar tonen we geen banner en herladen we niet.
+ */
+const SELF_MANAGED_PATHS = ["/bedankt"];
 
 const gtmIsLoaded = () => "google_tag_manager" in window || document.getElementById("gtm-js") !== null;
 
@@ -32,7 +39,8 @@ function stopAnalytics() {
 
 export function CookieConsent() {
   const pathname = usePathname();
-  const measured = !UNMEASURED_PREFIXES.some((p) => pathname.startsWith(p));
+  const measured = MEASURED_PATHS.includes(pathname);
+  const selfManaged = SELF_MANAGED_PATHS.includes(pathname);
   // undefined = nog niet uitgelezen (op de server en bij de eerste weergave), null = nog geen keuze gemaakt.
   const [choice, setChoice] = useState<ConsentChoice | null | undefined>(undefined);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -73,8 +81,8 @@ export function CookieConsent() {
   // Een geladen script blijft actief als je binnen de site doorklikt. Gaat iemand van een openbare pagina naar een
   // niet-gemeten pagina, dan laden we die opnieuw, zonder Google Tag Manager.
   useEffect(() => {
-    if (!measured && gtmIsLoaded()) window.location.reload();
-  }, [measured]);
+    if (!measured && !selfManaged && gtmIsLoaded()) window.location.reload();
+  }, [measured, selfManaged]);
 
   const choose = useCallback((next: ConsentChoice) => {
     writeConsent(next);
@@ -95,14 +103,14 @@ export function CookieConsent() {
       {choice === "granted" && <GoogleTagManager />}
       {visible && (
         // Geen cookiemuur: de pagina blijft gewoon te gebruiken zonder te kiezen. Alleen de kaart is zichtbaar en
-        // klikbaar; de laag eromheen is doorzichtig (zonder eigen achtergrond).
+        // klikbaar; de laag eromheen is doorzichtig (.brand-wine zet zelf een achtergrond, vandaar bg-transparent!).
         <div
           ref={banner}
           role="region"
           aria-label="Cookiekeuze"
           tabIndex={-1}
           data-nosnippet
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] p-3 text-left text-ink outline-none sm:p-5"
+          className="brand-wine pointer-events-none fixed inset-x-0 bottom-0 z-[60] bg-transparent! p-3 text-ink outline-none sm:p-5"
         >
           <div className="pointer-events-auto mx-auto flex max-h-[min(85dvh,36rem)] max-w-3xl flex-col rounded-3xl border border-line bg-paper p-4 shadow-[0_4px_16px_rgb(0_0_0/0.1)] sm:p-6">
             {/* Alleen de tekst scrolt op een klein scherm; de knoppen blijven altijd in beeld. */}
