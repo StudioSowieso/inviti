@@ -384,7 +384,7 @@ summary::-webkit-details-marker {
 }
 
 
-/* Voorbeelden op de voorkant tonen geen scrollbalk. */
+/* Voorbeelden (website, editor en dashboard) tonen geen scrollbalk; scrollen blijft werken. */
 .no-scrollbar,
 .no-scrollbar * {
   scrollbar-width: none;
