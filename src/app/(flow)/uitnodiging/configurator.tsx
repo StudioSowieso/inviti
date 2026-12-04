@@ -108,6 +108,8 @@ export function Configurator({
   const [playKey, setPlayKey] = useState(0);
   const [viewStage, setViewStage] = useState<"closed" | "opening" | "open">("open");
   const [fullPreview, setFullPreview] = useState(false);
+  // Alleen om in het voorbeeld de persoonlijke variant te zien; wordt niet opgeslagen.
+  const [example, setExample] = useState({ first: "", second: "" });
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<{ kind: "idle" | "saved" | "error"; message?: string }>({ kind: "idle" });
 
@@ -372,6 +374,20 @@ export function Configurator({
     else setReplayKey((k) => k + 1);
   }
 
+  const showExample = tab === "animatie" && config.animation !== "none";
+  // Net als bij een echte persoonlijke link: de naam van de gast, met van de introducé alleen de voornaam.
+  const [exampleFirst, exampleSecond] = [example.first.trim(), example.second.trim().split(/\s+/)[0]];
+  const exampleGuest =
+    showExample && (exampleFirst || exampleSecond)
+      ? { firstName: exampleFirst || exampleSecond, plusOne: exampleFirst ? exampleSecond : "" }
+      : null;
+
+  /** De namen staan op het beginscherm, dus daar gaat het voorbeeld tijdens het typen naartoe. */
+  function changeExample(p: Partial<typeof example>) {
+    setExample((e) => ({ ...e, ...p }));
+    if (viewStage !== "closed") setReplayKey((k) => k + 1);
+  }
+
   const stepNumber = TABS.findIndex((t) => t.id === tab) + 1;
   const sectionTitle: Record<Tab, { title: string; text: string }> = {
     thema: { title: "Kies je thema", text: "Je teksten en blokken blijven staan als je wisselt." },
@@ -579,6 +595,22 @@ export function Configurator({
                         </button>
                       );
                     })}
+                  </div>
+                  <div className="mt-5 rounded-2xl bg-cream px-5 py-4 text-sm leading-relaxed">
+                    <p className="font-medium">Welke namen zien je gasten bij de animatie?</p>
+                    <ul className="mt-2 space-y-1.5 text-muted">
+                      <li>
+                        <strong className="font-medium text-ink">Persoonlijke uitnodiging:</strong> gasten zien hun eigen naam bij de animatie, met die van hun introducé als die bekend is.
+                      </li>
+                      <li>
+                        <strong className="font-medium text-ink">Groepsuitnodiging:</strong> gasten zien “Wij gaan trouwen” en jullie namen.
+                      </li>
+                    </ul>
+                    <p className="mt-2 text-muted">
+                      {config.animation === "none"
+                        ? "Bij Direct openen is er geen animatie, dus ook geen beginscherm met namen."
+                        : "Vul bij het voorbeeld twee gastnamen in om de persoonlijke variant te bekijken."}
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -828,11 +860,30 @@ export function Configurator({
                   </ToolButton>
                 </div>
               </div>
+              {showExample && (
+                <fieldset className="border-b border-line px-5 py-3">
+                  <legend className="sr-only">Voorbeeldgasten voor de persoonlijke uitnodiging</legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block min-w-0">
+                      <span className="mb-1 block text-xs text-muted">Voorbeeldgast 1</span>
+                      <input className="field !py-2 lg:text-sm" value={example.first} maxLength={30} placeholder="Sanne" autoComplete="off" onChange={(e) => changeExample({ first: e.target.value })} />
+                    </label>
+                    <label className="block min-w-0">
+                      <span className="mb-1 block text-xs text-muted">Voorbeeldgast 2</span>
+                      <input className="field !py-2 lg:text-sm" value={example.second} maxLength={30} placeholder="Tom" autoComplete="off" onChange={(e) => changeExample({ second: e.target.value })} />
+                    </label>
+                  </div>
+                  <p className="mt-2 text-xs text-muted" role="status">
+                    {exampleGuest ? "Je ziet nu de persoonlijke uitnodiging." : "Leeg: je ziet de groepsuitnodiging."} Deze namen worden niet opgeslagen.
+                  </p>
+                </fieldset>
+              )}
               <div className="bg-sage/40 p-5">
-                <div className="no-scrollbar relative mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
+                <div className={`no-scrollbar relative mx-auto ${showExample ? "h-[min(42rem,calc(100dvh-21rem))]" : "h-[min(42rem,calc(100dvh-14rem))]"} min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]`}>
                   <InvitationView
                     config={config}
                     theme={theme}
+                    guest={exampleGuest}
                     startOpen
                     replayKey={replayKey}
                     playKey={playKey}
@@ -867,7 +918,7 @@ export function Configurator({
             <XIcon />
           </button>
           <div className="no-scrollbar h-dvh w-full overflow-hidden sm:h-[min(52rem,92dvh)] sm:max-w-[26rem] sm:rounded-[2rem]">
-            <InvitationView config={config} theme={theme} className="h-full" />
+            <InvitationView config={config} theme={theme} guest={exampleGuest} className="h-full" />
           </div>
         </div>
       )}
