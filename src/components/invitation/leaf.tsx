@@ -191,10 +191,11 @@ export function BranchPair({ size = 190, className = "" }: { size?: number; clas
 }
 
 /** De grote tak bovenaan de uitnodiging: een sierlijke, getekende olijftak met een kleinere ernaast. */
-export function HeroBranch({ className = "", style }: { className?: string; style?: CSSProperties }) {
+export function HeroBranch({ className = "", style, fit = "xMidYMid meet" }: { className?: string; style?: CSSProperties; fit?: string }) {
   return (
     <svg
       viewBox="12 0 308 235"
+      preserveAspectRatio={fit}
       aria-hidden="true"
       className={`inv-sway-slow block w-full ${className}`}
       style={{ color: col("accent"), ...style }}
