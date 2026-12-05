@@ -27,19 +27,46 @@ export function BurgStripes({ className = "", style }: { className?: string; sty
   );
 }
 
-/** Golvende rechthoek als SVG-pad (viewBox 0 0 100 100): de rand golft, de hoeken blijven zacht rond. */
+/**
+ * Golvende rechthoek als SVG-pad (viewBox 0 0 100 100): de rand golft en loopt in de hoeken in één vloeiende
+ * bocht door naar de volgende zijde, dus zonder afgesneden stukjes of knikken.
+ */
 function wavyPath(amp: number, waves: [number, number]) {
-  const pts: string[] = [];
+  type Point = [number, number];
   const N = 40;
   const [wx, wy] = waves;
-  const r = 7; // afronding van de hoeken
+  const r = 10; // zo ver voor de hoek begint de bocht
+  const span = 100 - 2 * r;
   const edge = (t: number, w: number, phase: number) => amp * Math.sin(t * Math.PI * 2 * w + phase);
-  const at = (x: number, y: number) => pts.push(`${x.toFixed(2)} ${y.toFixed(2)}`);
-  for (let i = 0; i <= N; i++) at(r + ((100 - 2 * r) * i) / N, 2.6 + edge(i / N, wx, 0));
-  for (let i = 1; i <= N; i++) at(97.4 + edge(i / N, wy, 1.2), r + ((100 - 2 * r) * i) / N);
-  for (let i = 1; i <= N; i++) at(100 - r - ((100 - 2 * r) * i) / N, 97.4 + edge(i / N, wx, 2.4));
-  for (let i = 1; i < N; i++) at(2.6 + edge(i / N, wy, 3.6), 100 - r - ((100 - 2 * r) * i) / N);
-  return `M${pts.join("L")}Z`;
+  // Boven, rechts, onder, links: met de klok mee, elk van t = 0 tot 1.
+  const sides: ((t: number) => Point)[] = [
+    (t) => [r + span * t, 2.6 + edge(t, wx, 0)],
+    (t) => [97.4 + edge(t, wy, 1.2), r + span * t],
+    (t) => [100 - r - span * t, 97.4 + edge(t, wx, 2.4)],
+    (t) => [2.6 + edge(t, wy, 3.6), 100 - r - span * t],
+  ];
+  const xy = ([x, y]: Point) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  /** Raaklijn (eenheidsvector) van een zijde op plek t. */
+  const direction = (side: (t: number) => Point, t: number): Point => {
+    const [ax, ay] = side(t - 0.0001);
+    const [bx, by] = side(t + 0.0001);
+    const length = Math.hypot(bx - ax, by - ay);
+    return [(bx - ax) / length, (by - ay) / length];
+  };
+
+  let d = `M${xy(sides[0](0))}`;
+  sides.forEach((side, k) => {
+    for (let i = 1; i <= N; i++) d += `L${xy(side(i / N))}`;
+    const next = sides[(k + 1) % sides.length];
+    const from = side(1);
+    const to = next(0);
+    const out = direction(side, 1);
+    const into = direction(next, 0);
+    // Bocht die in dezelfde richting vertrekt en aankomt als de twee zijden.
+    const handle = Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.42;
+    d += `C${xy([from[0] + out[0] * handle, from[1] + out[1] * handle])} ${xy([to[0] - into[0] * handle, to[1] - into[1] * handle])} ${xy(to)}`;
+  });
+  return `${d}Z`;
 }
 
 export const WAVY = wavyPath(1.6, [2, 3]);
