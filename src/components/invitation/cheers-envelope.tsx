@@ -3,12 +3,14 @@
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { OpenButton } from "./open-button";
-import { fitScale, joinNames, useAddress } from "./address";
-import { Heart, wavyRectPath } from "./cheers-art";
+import { fitScale, joinNames, useAddress, type Address } from "./address";
+import { formatDateDots } from "@/lib/invitation/format";
+import { Heart } from "./cheers-art";
 
 /**
  * Envelop voor het thema "cheers" (Lang leve): een zachtroze envelop over het hele scherm met een licht golvende klep,
- * een dunne oranje golflijn, een hartzegel en de namen in stiftletters op een crème etiket. Bij het openen springt het
+ * een dunne oranje golflijn, een hartzegel en de namen in stiftletters op een ovale
+ * sticker met schulprand. Bij het openen springt het
  * zegel weg, klapt de klep omhoog en schuift de envelop omlaag.
  */
 
@@ -27,7 +29,62 @@ const WAVE: [number, number][] = Array.from({ length: 161 }, (_, i) => {
 });
 const FLAP_CLIP = `polygon(0 0, ${WAVE.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(", ")}, 100% 0)`;
 const FLAP_LINE = `M${WAVE.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L")}`;
-const LABEL_FRAME = wavyRectPath(100, 70, 1.5, 16, 3);
+
+/** Eenheid van de sticker: meeschalend met de breedte, op lage en brede schermen begrensd door de hoogte. */
+const u = (n: number) => `calc(${n} * var(--u))`;
+
+/** Ovaal met schulprand (viewBox 0 0 100 84): gelijke boogjes rondom. */
+const STICKER = (() => {
+  const [cx, cy, rx, ry, bumps] = [50, 42, 47, 39, 30];
+  const fine = Array.from({ length: 721 }, (_, i) => {
+    const a = (i / 720) * Math.PI * 2 - Math.PI / 2;
+    return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+  });
+  const lengths = fine.reduce<number[]>((all, [x, y], i) => [...all, i ? all[i - 1] + Math.hypot(x - fine[i - 1][0], y - fine[i - 1][1]) : 0], []);
+  const total = lengths[lengths.length - 1];
+  const points = Array.from({ length: bumps + 1 }, (_, k) => fine[lengths.findIndex((l) => l >= (k / bumps) * total - 1e-6)]);
+  return points.reduce((d, [x, y], k) => {
+    if (!k) return `M${x.toFixed(2)} ${y.toFixed(2)}`;
+    const r = (Math.hypot(x - points[k - 1][0], y - points[k - 1][1]) * 0.6).toFixed(2);
+    return `${d}A${r} ${r} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
+  }, "") + "Z";
+})();
+
+/** Ovale sticker met schulprand, een oranje en een roze stippelring en de namen onder elkaar met een hartje ertussen. */
+function NameSticker({ to, date }: { to: Address; date: string }) {
+  const size = 14.5 * fitScale(to, 7);
+  const small = { ...slab, color: col("text"), letterSpacing: "0.2em", fontWeight: 600 } satisfies CSSProperties;
+  return (
+    <div className="relative -rotate-[2.5deg]" style={{ width: u(86), aspectRatio: "100 / 84" }}>
+      <svg aria-hidden="true" viewBox="0 0 100 84" className="absolute inset-0 h-full w-full overflow-visible" style={{ filter: "drop-shadow(0 6px 8px rgb(90 30 50 / .28))" }}>
+        <path d={STICKER} fill="var(--inv-background)" />
+        <ellipse cx="50" cy="42" rx="43" ry="35" fill="none" stroke="var(--inv-surfaceAlt)" strokeWidth="1.1" />
+        <ellipse cx="50" cy="42" rx="40.4" ry="32.4" fill="none" stroke="var(--inv-accent)" strokeWidth="0.7" strokeDasharray="0.1 2.1" strokeLinecap="round" />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ padding: `0 ${u(11)}` }}>
+        <p className="uppercase" style={{ ...small, fontSize: u(to.personal ? 3.1 : 2.5), lineHeight: 1.5, maxWidth: u(to.personal ? 52 : 40) }}>
+          {to.personal ? to.eyebrow : "Jullie zijn uitgenodigd"}
+        </p>
+        <p aria-label={joinNames(to)} className="[overflow-wrap:anywhere]" style={{ ...marker, color: col("accent"), fontSize: u(size), lineHeight: 0.98, marginTop: u(1.6) }}>
+          <span className="block">{to.first}</span>
+          {to.second && (
+            <>
+              <span className="flex items-center justify-center" style={{ gap: u(2), height: u(6.4) }}>
+                <span style={{ width: u(9), height: 1.5, borderRadius: 2, background: col("surfaceAlt") }} />
+                <Heart style={{ width: u(5), color: col("surfaceAlt") }} />
+                <span style={{ width: u(9), height: 1.5, borderRadius: 2, background: col("surfaceAlt") }} />
+              </span>
+              <span className="block">{to.second}</span>
+            </>
+          )}
+        </p>
+        {date && (
+          <p style={{ ...small, fontSize: u(2.7), marginTop: u(2.6) }}>{date}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
@@ -59,20 +116,13 @@ export function CheersEnvelope({ config, opening, onOpen }: Props) {
           </div>
         ))}
 
-        {/* Etiket met de namen */}
-        <div className="pointer-events-none absolute inset-x-0 z-[2] flex flex-col items-center px-[7cqw] text-center" style={{ top: `${FLAP + 11}%`, ...fade }}>
-          <div className="relative w-full -rotate-[1deg] px-[7cqw] py-[7cqw]" style={{ background: col("background"), boxShadow: "0 3cqw 6cqw -3cqw rgb(90 30 50 / .3)" }}>
-            <svg aria-hidden="true" viewBox="0 0 100 70" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none">
-              <path d={LABEL_FRAME} stroke="var(--inv-surfaceAlt)" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: "1.5px" }} />
-            </svg>
-            <p className="relative font-semibold tracking-[0.2em] uppercase" style={{ ...slab, color: col("text"), fontSize: "2.9cqw" }}>
-              {to.personal ? to.eyebrow : "Jullie zijn uitgenodigd"}
-            </p>
-            <p className="relative mt-[2cqw] leading-[1] text-balance [overflow-wrap:anywhere]" style={{ ...marker, color: ink, fontSize: `${(12 * fitScale(to, 7)).toFixed(1)}cqw` }}>
-              {joinNames(to)}
-            </p>
-          </div>
-          <OpenButton background={ink} color={col("background")} style={{ marginTop: "8cqw" }} />
+        {/* Sticker met de namen */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-[3%] z-[2] flex flex-col items-center justify-evenly text-center"
+          style={{ top: `calc(${FLAP - 2}% + ${u(9)})`, "--u": "min(1cqw, 0.5cqh)", ...fade } as CSSProperties}
+        >
+          <NameSticker to={to} date={formatDateDots(config.date)} />
+          <OpenButton background={ink} color={col("background")} />
         </div>
 
         {/* Klep met golvende rand */}
@@ -105,18 +155,18 @@ export function CheersEnvelope({ config, opening, onOpen }: Props) {
           className="pointer-events-none absolute left-1/2 z-[4] grid place-items-center rounded-full"
           style={{
             top: `${FLAP - 2}%`,
-            width: "16cqw",
-            height: "16cqw",
-            marginLeft: "-8cqw",
-            marginTop: "-8cqw",
+            width: "min(16cqw, 8cqh)",
+            height: "min(16cqw, 8cqh)",
+            marginLeft: "calc(min(16cqw, 8cqh) / -2)",
+            marginTop: "calc(min(16cqw, 8cqh) / -2)",
             background: col("surfaceAlt"),
-            boxShadow: `0 0 0 1cqw ${col("background")}, 0 1.5cqw 3cqw rgb(90 30 50 / .22)`,
+            boxShadow: `0 0 0 min(1cqw, 0.5cqh) ${col("background")}, 0 6px 12px rgb(90 30 50 / .22)`,
             opacity: opening ? 0 : 1,
             transform: opening ? "scale(1.5) rotate(20deg)" : "rotate(-8deg)",
             transition: "opacity 300ms ease, transform 400ms ease",
           }}
         >
-          <Heart className="w-[8cqw]" style={{ color: col("background") }} />
+          <Heart className="w-1/2" style={{ color: col("background") }} />
         </div>
       </div>
 
