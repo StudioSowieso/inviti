@@ -219,12 +219,15 @@ export function WishlistManager({
 
       <aside className="xl:sticky xl:top-[calc(1rem_+_var(--banner-h,0px))]" aria-label="Voorbeeld van de wensenlijst">
         <p className="eyebrow mb-3 text-center text-clay">Zo zien gasten het</p>
-        <div className="mx-auto h-[40rem] max-h-[calc(100dvh_-_6rem)] w-full max-w-[22rem] overflow-hidden rounded-[2.25rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
+        {!hasInvitation && (
+          <p className="mx-auto mb-3 max-w-[22rem] rounded-xl bg-sage px-4 py-3 text-center text-sm text-forest">
+            Dit is een standaardthema. Het wordt aangepast aan het thema dat jullie kiezen bij Trouwuitnodiging.
+          </p>
+        )}
+        <div className={`mx-auto h-[40rem] ${hasInvitation ? "max-h-[calc(100dvh_-_6rem)]" : "max-h-[calc(100dvh_-_12rem)]"} w-full max-w-[22rem] overflow-hidden rounded-[2.25rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]`}>
           <WishlistView config={config} theme={theme} items={items} className="h-full" />
         </div>
-        <p className="mx-auto mt-3 max-w-[22rem] text-center text-xs text-muted">{hasInvitation
-            ? "Thema, kleuren, namen en datum komen uit jullie trouwuitnodiging."
-            : "Dit is een voorbeeld. Thema, kleuren, namen en datum komen straks uit jullie trouwuitnodiging."}
+        <p className="mx-auto mt-3 max-w-[22rem] text-center text-xs text-muted">{hasInvitation ? "Thema, kleuren, namen en datum komen uit jullie trouwuitnodiging." : "Ook kleuren, namen en datum komen straks uit jullie trouwuitnodiging."}
         </p>
       </aside>
     </div>
