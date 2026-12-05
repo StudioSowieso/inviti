@@ -630,17 +630,18 @@ export function Configurator({
                     <h3 id="namen-bij-animatie" className="font-serif text-2xl leading-snug font-medium">
                       Welke namen zien je gasten bij de animatie?
                     </h3>
-                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-2xl bg-cream px-4 py-3.5">
-                        <dt className="text-sm font-semibold">Persoonlijke uitnodiging</dt>
-                        <dd className="mt-1 text-sm leading-relaxed text-muted">Gasten zien hun eigen naam bij de animatie, met die van hun introducé als die bekend is.</dd>
+                    {/* Bewust gewone tekst, zonder vlakken: het zijn geen keuzes om op te klikken. */}
+                    <dl className="mt-3 space-y-3 text-sm leading-relaxed">
+                      <div>
+                        <dt className="inline font-semibold">Persoonlijke uitnodiging: </dt>
+                        <dd className="inline text-muted">gasten zien hun eigen naam bij de animatie, met die van hun introducé als die bekend is.</dd>
                       </div>
-                      <div className="rounded-2xl bg-cream px-4 py-3.5">
-                        <dt className="text-sm font-semibold">Groepsuitnodiging</dt>
-                        <dd className="mt-1 text-sm leading-relaxed text-muted">Gasten zien “Wij gaan trouwen” en jullie namen.</dd>
+                      <div>
+                        <dt className="inline font-semibold">Groepsuitnodiging: </dt>
+                        <dd className="inline text-muted">gasten zien “Wij gaan trouwen” en jullie namen.</dd>
                       </div>
                     </dl>
-                    <p className="mt-3 text-sm text-muted">
+                    <p className="mt-4 text-sm text-muted">
                       {config.animation === "none"
                         ? "Bij Direct openen is er geen animatie, dus ook geen beginscherm met namen."
                         : "Vul bij het voorbeeld twee gastnamen in om de persoonlijke variant te bekijken."}
