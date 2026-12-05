@@ -356,7 +356,7 @@ export function Configurator({
     theme.style === "leaf"
       ? "Gasten gaan door de takken heen en zien dan de uitnodiging."
       : theme.style === "lago"
-        ? "De openingsfoto staat achter matglas; na een tik wordt hij helder en verschijnt de uitnodiging."
+        ? "Een rustig uitzicht over het meer; na een tik verschijnt de uitnodiging in een rimpel op het water."
       : theme.style === "cheers"
         ? "Beige hartjes schuiven aan de kant en je gaat door een groot hart naar de uitnodiging."
       : theme.style === "landgoed"
