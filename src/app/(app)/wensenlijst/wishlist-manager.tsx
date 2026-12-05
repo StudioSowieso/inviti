@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, CopyIcon, ExternalIcon, GiftIcon, LockIcon, PenIcon, PlusIcon, RefreshIcon, TrashIcon, XIcon } from "@/components/icons";
@@ -40,6 +41,7 @@ export function WishlistManager({
   userId,
   url,
   hasPaid,
+  hasInvitation,
   title,
   intro,
   mainConfig,
@@ -49,6 +51,7 @@ export function WishlistManager({
   userId: string;
   url: string;
   hasPaid: boolean;
+  hasInvitation: boolean;
   title: string;
   intro: string;
   mainConfig: unknown;
@@ -100,7 +103,7 @@ export function WishlistManager({
   return (
     <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0 space-y-6">
-        <SharePanel url={url} hasPaid={hasPaid} />
+        {hasInvitation ? <SharePanel url={url} hasPaid={hasPaid} /> : <ShareNeedsInvitation />}
 
         <section className="space-y-4" aria-labelledby="cadeaus">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -219,7 +222,10 @@ export function WishlistManager({
         <div className="mx-auto h-[40rem] max-h-[calc(100dvh_-_6rem)] w-full max-w-[22rem] overflow-hidden rounded-[2.25rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
           <WishlistView config={config} theme={theme} items={items} className="h-full" />
         </div>
-        <p className="mx-auto mt-3 max-w-[22rem] text-center text-xs text-muted">Thema, kleuren, namen en datum komen uit jullie trouwuitnodiging.</p>
+        <p className="mx-auto mt-3 max-w-[22rem] text-center text-xs text-muted">{hasInvitation
+            ? "Thema, kleuren, namen en datum komen uit jullie trouwuitnodiging."
+            : "Dit is een voorbeeld. Thema, kleuren, namen en datum komen straks uit jullie trouwuitnodiging."}
+        </p>
       </aside>
     </div>
   );
@@ -267,6 +273,30 @@ function SharePanel({ url, hasPaid }: { url: string; hasPaid: boolean }) {
             <LockIcon width={15} height={15} /> Delen na aankoop
           </UpgradeTrigger>
         </>
+      )}
+    </section>
+  );
+}
+
+/** Zonder trouwuitnodiging is er nog geen thema voor de gastpagina; dat leggen we uit zodra ze willen delen. */
+function ShareNeedsInvitation() {
+  const [asked, setAsked] = useState(false);
+  return (
+    <section className="card p-5 sm:p-6">
+      <h2 className="font-serif text-2xl font-medium">Delen met gasten</h2>
+      <p className="mt-1 text-sm text-muted">Samenstellen kan alvast.</p>
+      {asked ? (
+        <div role="alert" className="mt-4 rounded-xl bg-cream px-4 py-4">
+          <p className="font-medium">Maak eerst jullie trouwuitnodiging</p>
+          <p className="mt-1 text-sm text-muted">De wensenlijst krijgt hetzelfde thema als de trouwuitnodiging. Zodra die er is, kunnen jullie de lijst delen.</p>
+          <Link href="/uitnodiging/trouwuitnodiging" className="btn-primary mt-4 inline-block">
+            Trouwuitnodiging maken →
+          </Link>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setAsked(true)} className={`${SMALL} mt-4 cursor-pointer`}>
+          <ExternalIcon width={15} height={15} /> Wensenlijst delen
+        </button>
       )}
     </section>
   );

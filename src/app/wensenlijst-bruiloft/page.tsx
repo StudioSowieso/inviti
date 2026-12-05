@@ -61,11 +61,11 @@ const IDEAS = [
 ];
 
 const STEPS = [
-  "Maak eerst jullie trouwuitnodiging. De wensenlijst neemt het thema, de kleuren, jullie namen en de datum daaruit over.",
   "Open in Proost Mee ‘Wensenlijst’ en maak de lijst aan.",
   "Plak een link naar een artikel en kies ‘Gegevens ophalen’, of vul naam, beschrijving en prijs zelf in.",
   "Voeg eventueel een eigen afbeelding toe en zet de cadeaus in de volgorde die jullie willen.",
   "Pas de titel en de inleiding aan en bekijk in het voorbeeld hoe gasten de lijst zien.",
+  "Maak jullie trouwuitnodiging, als die er nog niet is. De wensenlijst neemt het thema, de kleuren, jullie namen en de datum daaruit over.",
   "Deel de eigen link via WhatsApp, e-mail of door hem te kopiëren.",
 ];
 
@@ -161,7 +161,7 @@ export default function WensenlijstBruiloftPage() {
 
       <CtaBand
         title="Maak jullie wensenlijst"
-        text="Maak eerst jullie trouwuitnodiging. Daarna staat de wensenlijst in dezelfde stijl zo klaar."
+        text="Stel de lijst alvast samen. Om te delen maken jullie eerst de trouwuitnodiging, want de lijst krijgt dezelfde stijl."
         note={`Gratis samenstellen. Delen met gasten kan voor eenmalig ${PRICE_LABEL}.`}
       />
     </MarketingShell>

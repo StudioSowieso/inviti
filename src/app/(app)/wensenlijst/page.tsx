@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { GiftIcon, LockIcon } from "@/components/icons";
+import { GiftIcon } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { getHasPaid } from "@/lib/billing";
 import { firstName, greeting, coupleInitials } from "@/lib/format";
+import { defaultConfig } from "@/lib/invitation/defaults";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { getThemes, pickTheme } from "@/lib/invitation/themes";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -40,35 +41,24 @@ export default async function WishlistPage() {
     </>
   );
 
-  if (!main || !wishlist) {
+  if (!wishlist) {
     return (
       <div className="space-y-7">
         {header}
-        <section className={`card flex max-w-2xl flex-col items-start p-7 sm:p-10 ${main ? "" : "border-dashed"}`}>
+        <section className="card flex max-w-2xl flex-col items-start p-7 sm:p-10">
           <span className="grid size-12 place-items-center rounded-full bg-sage text-forest">
-            {main ? <GiftIcon width={22} height={22} /> : <LockIcon width={22} height={22} />}
+            <GiftIcon width={22} height={22} />
           </span>
-          <h2 className="mt-5 font-serif text-3xl leading-tight font-medium">
-            {main ? "Maak jullie wensenlijst" : "Maak eerst jullie trouwuitnodiging"}
-          </h2>
+          <h2 className="mt-5 font-serif text-3xl leading-tight font-medium">Maak jullie wensenlijst</h2>
           <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">
-            {main
-              ? "Zet de cadeaus die jullie graag krijgen op een rij en deel de lijst met jullie gasten via een eigen link. De pagina krijgt hetzelfde thema als jullie uitnodiging."
-              : "De wensenlijst krijgt hetzelfde thema, dezelfde namen en datum als jullie trouwuitnodiging. Zodra die er is, kunnen jullie hier cadeaus toevoegen."}
+            Zet de cadeaus die jullie graag krijgen op een rij en deel de lijst met jullie gasten via een eigen link. De pagina krijgt hetzelfde thema als jullie
+            trouwuitnodiging{main ? "." : "; die hebben jullie pas nodig als jullie de lijst willen delen."}
           </p>
-          <div className="mt-7 w-full sm:w-auto">
-            {main ? (
-              <form action={createWishlist}>
-                <button type="submit" className="btn-primary">
-                  Wensenlijst aanmaken
-                </button>
-              </form>
-            ) : (
-              <Link href="/uitnodiging/trouwuitnodiging" className="btn-primary">
-                Trouwuitnodiging maken →
-              </Link>
-            )}
-          </div>
+          <form action={createWishlist} className="mt-7 w-full sm:w-auto">
+            <button type="submit" className="btn-primary">
+              Wensenlijst aanmaken
+            </button>
+          </form>
         </section>
       </div>
     );
@@ -77,9 +67,11 @@ export default async function WishlistPage() {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const origin = host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : "";
-  const base = pickTheme(themes, main.theme_slug as string);
+  // Zonder trouwuitnodiging tonen we een voorbeeld in het standaardthema, met de namen uit het profiel.
+  const mainConfig: unknown = main?.config ?? defaultConfig({ partner1: name.trim().split(/\s+/)[0], partner2: profile?.partner_name ?? undefined });
+  const base = pickTheme(themes, main?.theme_slug as string | undefined);
   const claimedIds = new Set((claimed ?? []) as string[]);
-  const theme = applyPalette(base, validPalette(base, (main.config as { palette?: string } | null)?.palette ?? ""));
+  const theme = applyPalette(base, validPalette(base, (mainConfig as { palette?: string } | null)?.palette ?? ""));
 
   return (
     <div className="space-y-7">
@@ -90,7 +82,8 @@ export default async function WishlistPage() {
         hasPaid={hasPaid}
         title={wishlist.title as string}
         intro={wishlist.intro as string}
-        mainConfig={main.config}
+        mainConfig={mainConfig}
+        hasInvitation={Boolean(main)}
         theme={theme}
         items={normalizeWishItems(
           (items ?? []).map((i) => ({ id: i.id, name: i.name, description: i.description, priceCents: i.price_cents, url: i.url, imageUrl: i.image_url, claimId: claimedIds.has(i.id as string) ? "afgevinkt" : undefined })),

@@ -102,7 +102,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     },
     {
       title: "Wensenlijst",
-      text: previews.length ? "Zet jullie cadeauwensen op een rij" : "Kan na het maken van jullie uitnodiging",
+      text: "Zet jullie cadeauwensen op een rij",
       icon: GiftIcon,
       href: "/wensenlijst",
     },
