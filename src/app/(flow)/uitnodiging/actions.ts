@@ -197,6 +197,23 @@ export async function deleteVariant(id: string): Promise<VariantResult> {
   return { ok: true };
 }
 
+/**
+ * Verwijdert de trouwuitnodiging (alle varianten), zodat het bruidspaar helemaal opnieuw kan beginnen.
+ * Gasten, groepen, wensenlijst en betaling blijven staan.
+ */
+export async function deleteInvitation(): Promise<{ ok: false; error: string }> {
+  const { supabase, user } = await currentUser();
+  if (!user) return { ok: false, error: "Je bent uitgelogd." };
+
+  const { error } = await supabase.from("invitations").delete().eq("owner_id", user.id);
+  if (error) {
+    await logError("deleteInvitation", error.message, { detail: { code: error.code } });
+    return { ok: false, error: "Verwijderen is niet gelukt." };
+  }
+  revalidatePath("/", "layout");
+  redirect("/uitnodiging/trouwuitnodiging");
+}
+
 // ---------- Save the Date en After Wedding ----------
 
 /** Bewaart de blokken van een Save the Date of After Wedding. Al het andere komt uit de trouwuitnodiging. */

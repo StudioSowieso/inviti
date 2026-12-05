@@ -22,6 +22,7 @@ import { applyPalette } from "@/lib/invitation/palettes";
 import { getThemes, pickTheme } from "@/lib/invitation/themes";
 import { InvitationPreview, type PreviewVariant } from "./invitation-preview";
 import { DashCard } from "./dash-card";
+import { DeleteInvitation } from "./delete-invitation";
 import { TodoItem } from "./todo-item";
 
 export const metadata: Metadata = { title: "Dashboard — Proost Mee" };
@@ -241,7 +242,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
             {/* Voorbeeld van de uitnodiging */}
             {previews.length > 0 && (
-              <DashCard title="Jullie uitnodiging" id="jullie-uitnodiging" className="order-5" bodyClassName="p-5 sm:p-6">
+              <DashCard
+                title="Jullie uitnodiging"
+                id="jullie-uitnodiging"
+                className="order-5"
+                bodyClassName="p-5 sm:p-6"
+                aside={<DeleteInvitation count={previews.length} />}
+              >
                 <InvitationPreview variants={previews} />
               </DashCard>
             )}
