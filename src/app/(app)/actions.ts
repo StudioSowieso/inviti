@@ -412,3 +412,22 @@ export async function createGroup(rawName: string): Promise<GroupResult> {
   revalidateGroups();
   return { ok: true };
 }
+
+/** Zet de gekozen gasten in een groep. Een gast die al in een andere groep zit, wordt verplaatst. */
+export async function addGuestsToGroup(groupId: string, guestIds: string[]): Promise<GroupResult> {
+  const ids = Array.from(new Set(guestIds)).slice(0, 1000);
+  if (ids.length === 0) return { ok: false, error: "Kies minstens één gast." };
+  const supabase = await createClient();
+  const { data: group } = await supabase.from("guest_groups").select("id").eq("id", groupId).maybeSingle();
+  if (!group) return { ok: false, error: "Deze groep bestaat niet meer." };
+  const { error } = await supabase.from("guests").update({ group_id: groupId }).in("id", ids);
+  if (error) {
+    await logError("addGuestsToGroup", error.message, { detail: { code: error.code } });
+    return { ok: false, error: "De gasten konden niet aan de groep worden toegevoegd." };
+  }
+  // Een groep waar niemand meer in zit (en die niet handmatig is aangemaakt) wordt opgeruimd.
+  await pruneEmptyGroups(supabase);
+  revalidateGroups();
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
