@@ -85,7 +85,7 @@ function GroupManager({ groups }: { groups: GroupInfo[] }) {
       </button>
 
       {open && (
-        <div className="fixed inset-x-4 bottom-24 z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-auto sm:z-20 sm:mt-2 sm:w-[21rem] rounded-2xl border border-line bg-paper p-2 shadow-[0_20px_50px_-20px_rgb(31_36_32/0.35)]">
+        <div className="fixed inset-x-4 bottom-24 z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-auto sm:z-20 sm:mt-2 sm:w-[21rem] border border-line bg-paper p-2 shadow-[0_20px_50px_-20px_rgb(31_36_32/0.35)]">
           {groups.length === 0 ? (
             <p className="px-3 py-4 text-sm text-muted">Er zijn nog geen groepen. Geef een gast een groep om er een aan te maken.</p>
           ) : (
