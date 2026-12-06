@@ -477,14 +477,18 @@ export function Configurator({
                   role="tab"
                   aria-selected={tab === t.id}
                   disabled={isFirst && pending}
-                  onClick={() => goToTab(t.id)}
-                  className={`flex min-w-fit flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition ${
+                  onClick={(e) => {
+                    goToTab(t.id);
+                    // Op smalle schermen kan de rij scrollen: zorg dat het gekozen onderdeel zichtbaar blijft.
+                    e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+                  }}
+                  className={`flex min-w-fit flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-medium whitespace-nowrap transition min-[400px]:px-3.5 min-[400px]:text-sm sm:gap-2 sm:px-5 ${
                     tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
                   }`}
                 >
                   {t.label}
                   {t.badge !== undefined && (
-                    <span className="rounded-full bg-forest px-1.5 text-xs leading-5 text-paper">{t.badge}</span>
+                    <span className="rounded-full bg-forest px-1.5 text-[0.7rem] leading-5 text-paper sm:text-xs">{t.badge}</span>
                   )}
                 </button>
               ))}

@@ -55,13 +55,13 @@ export default async function InvitationHubPage({ searchParams }: { searchParams
         {/* Hoofdoptie: de trouwuitnodiging is de basis voor de andere twee */}
         <Link
           href="/uitnodiging/trouwuitnodiging"
-          className="group flex min-h-64 flex-col justify-between rounded-3xl bg-forest p-7 text-paper shadow-[0_30px_80px_-40px_rgb(0_0_0/0.55)] transition hover:brightness-110 sm:col-span-2 sm:min-h-72 sm:p-10"
+          className="group flex min-h-64 min-w-0 flex-col justify-between rounded-3xl bg-forest p-7 text-paper shadow-[0_30px_80px_-40px_rgb(0_0_0/0.55)] transition hover:brightness-110 sm:col-span-2 sm:min-h-72 sm:p-10"
         >
           <div>
             <p className="eyebrow flex items-center gap-2 text-paper/70">
               De uitnodiging <Sparkle width={9} height={9} />
             </p>
-            <h2 className="mt-4 font-serif text-4xl leading-none font-medium sm:text-6xl">Trouwuitnodiging</h2>
+            <h2 className="mt-4 font-serif text-[1.9rem] leading-none font-medium min-[380px]:text-4xl sm:text-6xl">Trouwuitnodiging</h2>
             <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-paper/80">
               Kies een thema, vul jullie gegevens in en stel de uitnodiging samen met blokken en RSVP.
             </p>
