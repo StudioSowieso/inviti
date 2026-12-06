@@ -36,7 +36,7 @@ import type {
 import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
 import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
-import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categories";
+import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
 import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions";
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
@@ -94,6 +94,8 @@ export function Configurator({
   const [tab, setTab] = useState<Tab>(kind ? "blokken" : initialTab);
   const [openBlock, setOpenBlock] = useState<string | null>(null);
   const themeGroups = useMemo(() => groupThemes(themes), [themes]);
+  // De tag "Jouw keuze" staat alleen bij de categorie waar het gekozen thema echt thuishoort.
+  const chosenCategory = homeCategoryId(themeGroups, themeSlug);
   // Accordeon: er staat maximaal één themacategorie tegelijk open.
   const [openCategory, setOpenCategory] = useState<string | null>(() => {
     const groups = groupThemes(themes);
@@ -530,7 +532,7 @@ export function Configurator({
                 <div className="space-y-3">
                   {themeGroups.map((g) => {
                     const open = openCategory === g.id;
-                    const hasSelected = g.themes.some((t) => t.slug === themeSlug);
+                    const hasSelected = g.id === chosenCategory;
                     return (
                       <section
                         key={g.id}

@@ -21,6 +21,15 @@ export const DEFAULT_OPEN_CATEGORY = "meest-gekozen";
 /** Categorie voor thema's (bijvoorbeeld nieuw in Sanity) die in geen enkele categorie hierboven staan. */
 const OTHER_CATEGORY = { id: "overig", title: "Overige thema's" };
 
+/**
+ * Categorie waar een thema echt bij hoort. "Meest gekozen" is een selectie bovenop de andere categorieën
+ * en telt daarom niet mee, tenzij het thema nergens anders staat.
+ */
+export function homeCategoryId(groups: ThemeGroup[], slug: string): string | null {
+  const has = (g: ThemeGroup) => g.themes.some((t) => t.slug === slug);
+  return (groups.find((g) => g.id !== DEFAULT_OPEN_CATEGORY && has(g)) ?? groups.find(has))?.id ?? null;
+}
+
 export type ThemeGroup = { id: string; title: string; themes: InvitationTheme[] };
 
 export function groupThemes(themes: InvitationTheme[]): ThemeGroup[] {
