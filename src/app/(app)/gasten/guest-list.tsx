@@ -449,7 +449,7 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
         </span>
       </div>
 
-      <div className="mt-3 flex justify-end gap-2">
+      <div className="mt-3 flex flex-wrap justify-start gap-2 sm:justify-end">
         <button
           type="button"
           onClick={() => setShowFilters((v) => !v)}
