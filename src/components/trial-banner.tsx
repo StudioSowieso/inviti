@@ -93,7 +93,7 @@ export function TrialBanner({ price }: { price: string }) {
             type="button"
             onClick={() => ref.current?.close()}
             aria-label="Sluiten"
-            className="absolute top-4 right-4 z-10 grid size-9 cursor-pointer place-items-center rounded-full bg-ink/8 text-ink transition hover:bg-ink/15 md:bg-ink/8"
+            className="absolute top-4 right-4 z-10 grid size-9 cursor-pointer place-items-center rounded-full bg-paper text-forest transition hover:bg-blush md:bg-ink/8 md:text-ink md:hover:bg-ink/15"
           >
             <XIcon width={16} height={16} />
           </button>
