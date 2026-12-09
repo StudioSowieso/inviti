@@ -15,6 +15,7 @@ import { Tape } from "./zwartwit-art";
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+const serif = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 const sans = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 const EASE = "cubic-bezier(.6,0,.2,1)";
 const FLAP = 46; // hoogte van de klep in % van het scherm
@@ -27,7 +28,7 @@ export function ZwartwitEnvelope({ config, opening, onOpen }: Props) {
   const base = col("surfaceAlt");
   const shade = (pct: number, mix: "white" | "black") => `color-mix(in srgb, ${base} ${pct}%, ${mix})`;
   const fade: CSSProperties = { opacity: opening ? 0 : 1, transition: "opacity 280ms ease" };
-  const size = 3.3 * fitScale(to, 8);
+  const size = 1.5 * fitScale(to, 9);
   const date = formatDateDots(config.date);
 
   return (
@@ -63,7 +64,7 @@ export function ZwartwitEnvelope({ config, opening, onOpen }: Props) {
               {to.personal ? to.eyebrow : "Save the date"}
             </p>
             {date && (
-              <p className="mt-[1.4cqh]" style={{ ...script, color: INK, fontSize: "min(8.4cqw, 4cqh)", lineHeight: 1 }}>
+              <p className="mt-[1.6cqh]" style={{ ...serif, color: INK, fontSize: "min(5.4cqw, 2.6cqh)", lineHeight: 1, letterSpacing: "0.2em" }}>
                 {date}
               </p>
             )}
@@ -110,8 +111,8 @@ export function ZwartwitEnvelope({ config, opening, onOpen }: Props) {
           <Tape className="absolute inset-0 !h-auto" style={{ background: "color-mix(in srgb, var(--inv-background) 88%, var(--inv-surfaceAlt))", opacity: 0.97 }} />
           <p
             aria-label={joinNames(to)}
-            className="relative text-center [overflow-wrap:anywhere]"
-            style={{ ...script, color: INK, fontSize: `min(${size * 3.4}cqw, ${size * 1.7}cqh)`, lineHeight: 1.1, padding: "2.6cqw 6cqw 3cqw" }}
+            className="relative text-center uppercase [overflow-wrap:anywhere]"
+            style={{ ...serif, color: INK, fontSize: `min(${size * 3.4}cqw, ${size * 1.7}cqh)`, lineHeight: 1.15, letterSpacing: "0.06em", padding: "3cqw 6cqw" }}
           >
             {to.second ? `${to.first} & ${to.second}` : to.first}
           </p>

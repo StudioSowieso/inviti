@@ -506,7 +506,7 @@ const THEMES: ThemeInput[] = [
     slug: "zwart-wit",
     title: "Zwart-wit",
     description:
-      "Rustig en tijdloos: een zwart-wit foto met jullie namen in dun handschrift over de rand, kleine hoofdletters, plakband en een kalender met de trouwdag omcirkeld.",
+      "Rustig en tijdloos: een zwart-wit foto met jullie namen in hoge hoofdletters over de rand, kleine hoofdletters, plakband en een kalender met de trouwdag omcirkeld.",
     colors: {
       background: "#f5f3ef",
       surface: "#ffffff",
@@ -522,7 +522,7 @@ const THEMES: ThemeInput[] = [
       envelope: "#e5e2dc",
       envelopeCard: "#f5f3ef",
     },
-    headingFont: "Cormorant Garamond",
+    headingFont: "Bodoni Moda",
     bodyFont: "Jost",
     scriptFont: "Mrs Saint Delafield",
     buttonShape: "square",

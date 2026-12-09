@@ -22,11 +22,21 @@ const sans = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 const CAPS = "uppercase tracking-[0.28em]";
 const body = "text-[0.88rem] leading-[1.75] whitespace-pre-line";
 
-function Script({ children, size = "2.8rem", className = "", style }: { children: ReactNode; size?: string; className?: string; style?: CSSProperties }) {
+/** Titel in hoge hoofdletters met veel contrast, zoals op een moderne save the date. */
+function Script({ children, size = "2.1rem", className = "", style }: { children: ReactNode; size?: string; className?: string; style?: CSSProperties }) {
   return (
-    <InvHeading className={`leading-[1] ${className}`} style={{ ...script, color: col("accent"), fontSize: size, ...style }}>
+    <InvHeading className={`leading-[1.05] tracking-[0.01em] uppercase text-balance ${className}`} style={{ ...serif, fontWeight: 400, color: col("accent"), fontSize: size, ...style }}>
       {children}
     </InvHeading>
+  );
+}
+
+/** Het sierlijke "&" of "en" tussen twee namen, als handschrift tussen de hoofdletters. */
+function Amp({ size = "2.6rem" }: { size?: string }) {
+  return (
+    <span className="block normal-case" style={{ ...script, fontSize: size, lineHeight: 0.8, margin: "0.15rem 0" }}>
+      &amp;
+    </span>
   );
 }
 
@@ -138,23 +148,21 @@ function MonoCountdown({ date, time }: { date: string; time: string }) {
 export function ZwartwitBlockSection({ block, config }: { block: Block; config: InvitationConfig; index?: number }) {
   switch (block.type) {
     case "hero": {
-      const k = nameScale(8, config.partner1, config.partner2);
+      const k = nameScale(6, config.partner1, config.partner2);
       return (
         <section data-block="hero" className="relative overflow-hidden px-6 pt-12 pb-14" style={{ background: col("background"), color: col("text"), ...sans }}>
           <InvTitle className={`text-[0.6rem] ${CAPS}`} style={{ ...sans, color: col("text") }}>
             {block.eyebrow || "Wij gaan trouwen"}
           </InvTitle>
-          <div className="relative mt-[4.4rem]">
-            <MonoPhoto src={block.photo} ratio="1 / 1.04" />
-            {/* de namen vallen over de bovenrand van de foto */}
-            <p
-              className="absolute -top-[3.4rem] left-[-0.2rem] leading-[0.92] -rotate-[4deg]"
-              style={{ ...script, color: col("accent"), fontSize: `${4.6 * k}rem`, textShadow: "0 0 0.7rem var(--inv-background), 0 0 0.3rem var(--inv-background)" }}
-            >
-              <span className="block">{config.partner1}</span>
-              <span className="block pl-[1.1em]">&amp; {config.partner2}</span>
-            </p>
-          </div>
+          <p
+            className="relative z-10 mt-9 -mb-[1.7rem] leading-[0.98] tracking-[0.01em] uppercase"
+            style={{ ...serif, color: col("accent"), fontSize: `${3.4 * k}rem`, textShadow: "0 0 0.7rem var(--inv-background), 0 0 0.3rem var(--inv-background)" }}
+          >
+            <span className="block">{config.partner1}</span>
+            <Amp size={`${3 * k}rem`} />
+            <span className="block">{config.partner2}</span>
+          </p>
+          <MonoPhoto src={block.photo} ratio="1 / 1.04" />
           <div className="mt-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className={`text-[0.66rem] ${CAPS} tracking-[0.2em]`} style={{ ...sans, color: col("text") }}>
@@ -167,7 +175,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
                 </p>
               )}
             </div>
-            <p className="shrink-0 text-[1.7rem] leading-none tracking-[0.06em]" style={{ ...script, color: col("accent") }}>
+            <p className="shrink-0 text-[1.3rem] leading-none tracking-[0.16em]" style={{ ...serif, color: col("accent") }}>
               {dotDate(config.date)}
             </p>
           </div>
@@ -179,7 +187,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
       return (
         <Sec type="countdown" bg="surface" className="text-center">
           <Eyebrow>{block.eyebrow}</Eyebrow>
-          <Script size="2.8rem">{block.title}</Script>
+          <Script size="2.1rem">{block.title}</Script>
           <Calendar date={config.date} />
           <MonoCountdown date={config.date} time={config.time} />
         </Sec>
@@ -189,7 +197,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
       return (
         <Sec type="story">
           <Eyebrow>{block.eyebrow}</Eyebrow>
-          <Script size="2.8rem" className="-rotate-2">
+          <Script size="2.1rem">
             {block.title}
           </Script>
           {block.photo && (
@@ -214,7 +222,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
     case "text":
       return (
         <Sec type={blockKey(block)} className="text-center">
-          {block.title && <Script size="2.7rem">{block.title}</Script>}
+          {block.title && <Script size="2.1rem">{block.title}</Script>}
           {block.text && (
             <p className={`mx-auto mt-5 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
               {block.text}
@@ -229,7 +237,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
         <Sec type="program" bg="surface">
           <div className="text-center">
             <Eyebrow>{block.eyebrow}</Eyebrow>
-            <Script size="2.8rem">{block.title}</Script>
+            <Script size="2.1rem">{block.title}</Script>
           </div>
           <ul className="mt-9">
             {block.items.map((item, i) => (
@@ -257,7 +265,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
       return (
         <Sec type="location">
           <Eyebrow>{block.eyebrow}</Eyebrow>
-          <Script size="2.8rem" className="-rotate-1">
+          <Script size="2.1rem">
             {block.title}
           </Script>
           <Rule className="mt-6" />
@@ -276,7 +284,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
       return (
         <Sec type="dresscode" bg="surface" className="text-center">
           <Eyebrow>{block.eyebrow}</Eyebrow>
-          <Script size="2.7rem">{block.title}</Script>
+          <Script size="2.1rem">{block.title}</Script>
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
             {block.text}
           </p>
@@ -295,7 +303,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
         <Sec type="rsvp" className="text-center">
           <div className="border px-5 py-12" style={{ borderColor: col("accent") }}>
             <Eyebrow>{block.eyebrow}</Eyebrow>
-            <Script size="3.2rem">{block.title}</Script>
+            <Script size="2.5rem">{block.title}</Script>
             <p className={`mx-auto mt-5 max-w-[16rem] ${body}`} style={{ color: col("text") }}>
               {block.text}
             </p>
@@ -310,8 +318,10 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
       return (
         <section data-block="footer" className="relative px-7 pt-16 pb-24 text-center" style={{ background: col("footerBackground"), color: col("footerText"), ...sans }}>
           {block.closing && <p className={`text-[0.6rem] ${CAPS} opacity-80`}>{block.closing}</p>}
-          <p className="mt-4 text-[2.8rem] leading-[1.02] text-balance" style={script}>
-            {config.partner1} <span className="whitespace-nowrap">&amp; {config.partner2}</span>
+          <p className="mt-4 text-[2.3rem] leading-[1] tracking-[0.01em] uppercase" style={serif}>
+            <span className="block">{config.partner1}</span>
+            <Amp size="2.3rem" />
+            <span className="block">{config.partner2}</span>
           </p>
           <Rule className="mx-auto mt-7" style={{ background: col("footerText"), opacity: 0.6 }} />
           {block.contactEmail && <p className="mt-6 text-[0.75rem] opacity-85">Vragen? mail naar {block.contactEmail}</p>}

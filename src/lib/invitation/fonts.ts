@@ -27,6 +27,7 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   "Mrs Saint Delafield": { css2: "Mrs+Saint+Delafield", kind: "script" },
   Yellowtail: { css2: "Yellowtail", kind: "script" },
   "Covered By Your Grace": { css2: "Covered+By+Your+Grace", kind: "script" },
+  "Bodoni Moda": { css2: "Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400", kind: "serif" },
   "Zilla Slab": { css2: "Zilla+Slab:wght@400;500;600", kind: "serif" },
   "Kaushan Script": { css2: "Kaushan+Script", kind: "script" },
 };
