@@ -78,6 +78,9 @@ function CheersCountdown({ date, time }: { date: string; time: string }) {
   );
 }
 
+/** Voorbeeldfoto in het beginscherm zolang er geen eigen foto is gekozen (dezelfde als bij Lago en Stijlvol). */
+export const CHEERS_HERO_PHOTO = "/images/lago-hero.jpg";
+
 export function CheersBlockSection({ block, config }: { block: Block; config: InvitationConfig; index?: number }) {
   switch (block.type) {
     case "hero": {
@@ -89,7 +92,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
             {block.eyebrow || "Jullie zijn uitgenodigd"}
           </InvTitle>
           <div className="relative mt-5">
-            <WavyPhoto src={block.photo} mono={false} className="mx-auto w-[82%]" />
+            <WavyPhoto src={block.photo || CHEERS_HERO_PHOTO} mono={false} className="mx-auto w-[82%]" />
             {/* de namen vallen over de onderrand van het kader */}
             <p
               className="absolute -bottom-[3.2rem] left-[-1%] leading-[0.98] -rotate-[5deg]"

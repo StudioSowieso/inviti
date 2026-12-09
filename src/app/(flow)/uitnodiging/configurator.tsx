@@ -1206,7 +1206,16 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
               hint="Komt in een pilvormig kader boven de namen. Een staande foto werkt het mooist. Vergeet niet op te slaan."
             />
           )}
-          {(themeStyle === "stijlvol" || themeStyle === "zwartwit" || themeStyle === "lago") && <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />}
+          {themeStyle === "cheers" && (
+            <PhotoField
+              label="Foto"
+              prefix="hero"
+              value={block.photo ?? ""}
+              onChange={(url) => onChange({ photo: url })}
+              hint="Komt in het golvende kader, met de namen over de onderrand. Een staande foto werkt het mooist. Vergeet niet op te slaan."
+            />
+          )}
+          {(themeStyle === "stijlvol" || themeStyle === "zwartwit" || themeStyle === "lago" || themeStyle === "cheers") && <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />}
           {themeStyle === "zwartwit" && (
             <PhotoField
               label="Foto"

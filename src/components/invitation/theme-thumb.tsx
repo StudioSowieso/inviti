@@ -121,7 +121,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
         <div className="relative" style={{ aspectRatio: "100 / 112" }}>
           <p className="absolute inset-x-0 text-center" style={{ ...mk, top: "5cqw", fontSize: "10cqw" }}>Jullie zijn uitgenodigd</p>
-          <WavyPhoto className="absolute" style={{ left: "21cqw", top: "17cqw", width: "58cqw" }} />
+          <WavyPhoto src="/images/lago-hero.jpg" className="absolute" style={{ left: "21cqw", top: "17cqw", width: "58cqw" }} />
           <p className="absolute" style={{ ...mk, left: "8cqw", top: "66cqw", fontSize: "12cqw", rotate: "-5deg", textShadow: "0 0 2cqw " + c.background }}>
             Emma
             <span className="block" style={{ paddingLeft: "8cqw" }}>&amp; Finn <Heart className="inline-block" style={{ width: "4cqw", color: c.surfaceAlt }} /></span>
