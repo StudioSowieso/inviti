@@ -35,6 +35,8 @@ import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
 import { CheersBlockSection } from "./cheers";
 import { CheersEnvelope } from "./cheers-envelope";
+import { StijlvolBlockSection } from "./stijlvol";
+import { StijlvolEnvelope } from "./stijlvol-envelope";
 import { ZwartwitBlockSection } from "./zwartwit";
 import { ZwartwitEnvelope } from "./zwartwit-envelope";
 import { TerraBlockSection } from "./terra";
@@ -381,6 +383,7 @@ export function InvitationView({
   const terra = theme.style === "terra";
   const cheers = theme.style === "cheers";
   const zwartwit = theme.style === "zwartwit";
+  const stijlvol = theme.style === "stijlvol";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -411,7 +414,9 @@ export function InvitationView({
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
           {visibleBlocks.map((b, i) => {
-            const section = zwartwit ? (
+            const section = stijlvol ? (
+              <StijlvolBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : zwartwit ? (
               <ZwartwitBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : cheers ? (
               <CheersBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -518,6 +523,8 @@ export function InvitationView({
         {stage !== "open" &&
           (config.animation === "reveal" ? (
             <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : stijlvol ? (
+            <StijlvolEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : zwartwit ? (
             <ZwartwitEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : cheers ? (

@@ -528,6 +528,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "zwartwit",
   },
+  {
+    slug: "stijlvol",
+    title: "Stijlvol",
+    description:
+      "Elegant en verfijnd: een foto in een pilvormig kader op crèmekleurig papier, jullie namen in gespatieerde hoofdletters met een klein handschrift-'en', dunne lijnen en een datum met de dag in het midden.",
+    colors: {
+      background: "#f6f2ec",
+      surface: "#fdfbf7",
+      surfaceAlt: "#e8e0d4",
+      text: "#3a3631",
+      muted: "#8a8176",
+      line: "#dcd3c6",
+      accent: "#2a2622",
+      buttonBackground: "#2a2622",
+      buttonText: "#f6f2ec",
+      footerBackground: "#2a2622",
+      footerText: "#f6f2ec",
+      envelope: "#d9cfc1",
+      envelopeCard: "#f6f2ec",
+    },
+    headingFont: "Cormorant Garamond",
+    bodyFont: "Jost",
+    scriptFont: "Mrs Saint Delafield",
+    buttonShape: "pill",
+    style: "stijlvol",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

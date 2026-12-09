@@ -13,6 +13,7 @@ import { Globe, Stamp } from "./reis-art";
 import { ArchStripes } from "./terra-art";
 import { Heart, WavyPhoto } from "./cheers-art";
 import { MonoPhoto, Tape } from "./zwartwit-art";
+import { ArchPhoto } from "./stijlvol-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch } from "./lemon";
@@ -83,6 +84,29 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             </div>
             <p style={{ ...hd, fontSize: "4.6cqw", letterSpacing: "0.16em" }}>12.09.2027</p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "stijlvol") {
+    // Zelfde opbouw als het beginscherm: handschrift, foto in een pil met dun kader, namen in gespatieerde hoofdletters en de datum
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    const sc = { fontFamily: fontStack(scriptFontFor(theme)), color: c.muted, lineHeight: 1 } as CSSProperties;
+    const hd = { fontFamily: fontStack(theme.headingFont), color: c.accent, fontWeight: 500, lineHeight: 1.2, letterSpacing: "0.2em", textTransform: "uppercase" } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.24em", textTransform: "uppercase", color: c.muted } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative text-center" style={{ aspectRatio: "100 / 112", padding: "7cqw 9cqw 0" }}>
+          <p style={{ ...sc, fontSize: "7cqw" }}>Wij gaan trouwen</p>
+          <ArchPhoto src="/images/lago-hero.jpg" shape="pill" ratio="1 / 1.4" className="mx-auto" style={{ width: "36cqw", marginTop: "4.5cqw" }} />
+          <p style={{ ...hd, fontSize: "6cqw", marginTop: "7cqw" }}>
+            Emma
+            <span className="block normal-case" style={{ ...sc, color: c.accent, fontSize: "6.4cqw", letterSpacing: 0, lineHeight: 0.9 }}>en</span>
+            Finn
+          </p>
+          <p style={{ ...small, fontSize: "2.4cqw", marginTop: "4cqw" }}>12.09.2027</p>
         </div>
       </div>
     );
