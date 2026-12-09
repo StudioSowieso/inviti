@@ -319,7 +319,7 @@ export function Configurator({
     if (close && !dirty) return router.push("/uitnodiging");
     startTransition(async () => {
       const res = kind
-        ? await saveExtraInvitation(kind, config.blocks)
+        ? await saveExtraInvitation(kind, config.blocks, config.animation)
         : await saveInvitation(invitationId, themeSlug, config);
       if (res.ok) {
         savedSnapshot.current = snapshot(themeSlug, config);
@@ -463,12 +463,33 @@ export function Configurator({
 
       <main className="mx-auto w-full max-w-[90rem] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
         {kind ? (
+          <div className="space-y-3">
           <p className="rounded-2xl bg-sage/70 px-5 py-3.5 text-sm leading-relaxed text-forest">
-            Thema, kleuren, namen, datum en plaats komen uit jullie trouwuitnodiging en er is geen openingsanimatie.{" "}
+            Thema, kleuren, namen, datum en plaats komen uit jullie trouwuitnodiging.{" "}
             <Link href="/uitnodiging/trouwuitnodiging?tab=details" className="font-semibold underline underline-offset-4">
               Aanpassen in de trouwuitnodiging
             </Link>
           </p>
+          <div className="rounded-full bg-sage/70 p-1.5">
+            <div className="flex gap-1" role="tablist" aria-label={`Onderdelen van de ${pageTitle}`}>
+              {[TABS.find((t) => t.id === "blokken")!, TABS.find((t) => t.id === "animatie")!].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => goToTab(t.id)}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-full px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition sm:px-5 ${
+                    tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {t.label}
+                  {t.badge !== undefined && <span className="rounded-full bg-forest px-1.5 text-[0.7rem] leading-5 text-paper sm:text-xs">{t.badge}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+          </div>
         ) : (
           <div className="rounded-full bg-sage/70 p-1.5">
             <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Onderdelen van de uitnodiging">
@@ -528,7 +549,7 @@ export function Configurator({
               <div>
                 <h2 className="font-serif text-3xl leading-tight font-medium">{sectionTitle[tab].title}</h2>
                 <p className="mt-1 text-sm text-muted">
-                  {kind ? `Bepaal welke onderdelen er op jullie ${pageTitle} staan en in welke volgorde.` : sectionTitle[tab].text}
+                  {kind && tab === "blokken" ? `Bepaal welke onderdelen er op jullie ${pageTitle} staan en in welke volgorde.` : kind ? "Zo begint de pagina voor je gasten." : sectionTitle[tab].text}
                 </p>
               </div>
             </div>
@@ -879,7 +900,7 @@ export function Configurator({
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line py-3 pr-3 pl-5">
                 <p className="eyebrow line-clamp-2 min-w-[8.75rem] flex-1 !tracking-[0.14em] text-clay">Live voorbeeld{activeVariant ? ` · ${activeVariant.name}` : ""}</p>
                 <div className="ml-auto flex shrink-0 items-center gap-0.5">
-                  {!kind && (
+                  {(!kind || tab === "animatie") && (
                     <ToolButton label="Animatie opnieuw afspelen" disabled={config.animation === "none"} onClick={replay}>
                       <RefreshIcon width={17} height={17} />
                     </ToolButton>

@@ -26,7 +26,7 @@ export async function ExtraInvitationPage({ kind }: { kind: ExtraKind }) {
         variants={[]}
         themes={themes}
         initialThemeSlug={theme.slug}
-        initialConfig={buildExtraConfig(kind, main.config, extra?.config)}
+        initialConfig={buildExtraConfig(kind, main.config, extra?.config ?? { animation: "envelope" })}
         isNew={!extra}
       />
     </div>

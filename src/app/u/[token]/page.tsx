@@ -40,7 +40,14 @@ const loadGuestPage = cache(async (token: string): Promise<GuestPage | null> => 
   const { data: extraData } = await supabase.rpc("public_extra_invitation", { p_token: token });
   const extra = Array.isArray(extraData) ? extraData[0] : null;
   if (!extra || !isExtraKind(extra.kind)) return null;
-  return { themeSlug: extra.theme_slug as string, kind: extra.kind, config: buildGuestExtraConfig(extra.kind, extra.config), guest: null };
+  // Alleen een persoonlijke link heeft een voornaam; een groepslink geeft niets terug.
+  const { data: guestRows } = await supabase.rpc("public_extra_guest", { p_token: token });
+  const guestRow = Array.isArray(guestRows) ? guestRows[0] : null;
+  const firstName = (guestRow?.first_name as string | null | undefined)?.trim();
+  const guest: InvitedGuest | null = firstName
+    ? { firstName, plusOne: typeof guestRow?.plus_one_name === "string" ? guestRow.plus_one_name.trim().split(/\s+/)[0] : "" }
+    : null;
+  return { themeSlug: extra.theme_slug as string, kind: extra.kind, config: buildGuestExtraConfig(extra.kind, extra.config), guest };
 });
 
 // Neutrale teksten zonder namen: dit is wat WhatsApp en andere apps als voorbeeld bij de link tonen.
@@ -71,8 +78,8 @@ export default async function PublicInvitationPage({ params }: { params: Promise
     <div className="h-dvh sm:grid sm:place-items-center sm:bg-sage/40 sm:p-6">
       <div className="h-dvh overflow-hidden sm:h-[min(54rem,calc(100dvh-3rem))] sm:w-[26rem] sm:rounded-[2.25rem] sm:border-[7px] sm:border-ink/90 sm:shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
         {page.kind ? (
-          // Zonder RSVP: alleen de pagina.
-          <InvitationView config={config} theme={theme} className="h-full" />
+          // Zonder RSVP: alleen de pagina, met (als dat is ingesteld) de envelop of doorkijk met de naam van de gast.
+          <InvitationView config={config} theme={theme} guest={page.guest} className="h-full" />
         ) : (
           <GuestInvitation token={token} config={config} theme={theme} guest={page.guest} />
         )}
