@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { startTransition, useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -1155,7 +1155,8 @@ function Row({ children }: { children: ReactNode }) {
 
 /** Schakelaar onder een foto: in kleur laten staan of door de tool in zwart-wit laten omzetten. */
 function PhotoTone({ block, themeStyle, onChange }: { block: { bw?: boolean }; themeStyle?: string; onChange: (p: Record<string, unknown>) => void }) {
-  const bw = photoIsBw(block, themeStyle ?? "");
+  // De knop springt meteen om; het zware werk (het hele voorbeeld opnieuw tekenen) gebeurt daarna als achtergrondtaak.
+  const [bw, setBw] = useOptimistic(photoIsBw(block, themeStyle ?? ""));
   return (
     <div>
       <p className="mb-1.5 text-sm font-medium">Kleur van de foto</p>
@@ -1169,7 +1170,12 @@ function PhotoTone({ block, themeStyle, onChange }: { block: { bw?: boolean }; t
             type="button"
             role="radio"
             aria-checked={bw === o.id}
-            onClick={() => onChange({ bw: o.id })}
+            onClick={() =>
+              startTransition(() => {
+                setBw(o.id);
+                onChange({ bw: o.id });
+              })
+            }
             className={`rounded-full px-4 py-1.5 transition ${bw === o.id ? "bg-forest text-paper" : "text-muted hover:text-forest"}`}
           >
             {o.label}
