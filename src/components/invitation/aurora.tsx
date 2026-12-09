@@ -6,7 +6,7 @@ import { InvHeading, InvTitle } from "./inv-title";
 import { blockKey, formatDateLong, mapsHref, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { useCountdown } from "./use-countdown";
-import { AuroraField, Orb, Sparkle } from "./aurora-art";
+import { AuroraField } from "./aurora-art";
 
 /**
  * Stijl "aurora": grote, zachte kleurverlopen met korrel (oranje, roze, geel, blauw, groen) waar de tekst direct
@@ -158,7 +158,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
           <Title>{block.title}</Title>
           {block.photo && (
             <div className="relative mx-auto mt-10 w-[74%]">
-              <div aria-hidden="true" className="absolute -inset-7 rounded-full opacity-90 blur-2xl" style={{ background: "radial-gradient(circle, var(--inv-accent), var(--inv-surfaceAlt) 55%, var(--inv-line) 72%, transparent 80%)" }} />
+              <div aria-hidden="true" className="absolute -inset-4 rounded-full opacity-45 blur-2xl" style={{ background: "radial-gradient(circle, var(--inv-surfaceAlt), var(--inv-line) 60%, transparent 78%)" }} />
               <div className="relative overflow-hidden" style={{ aspectRatio: "4 / 5", borderRadius: "999px 999px 0.4rem 0.4rem" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={block.photo} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
@@ -221,24 +221,17 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
 
     case "dresscode":
       return (
-        <Sec type="dresscode" bg="surface" className="text-left">
-          <div className="relative mx-auto w-[88%]" style={{ color: col("text") }}>
-            <Orb />
-            <Sparkle className="absolute top-[14%] -right-2 w-4" />
-            <Sparkle className="absolute bottom-[4%] right-[16%] w-3" />
-          </div>
-          <div className="mx-auto mt-6 w-[88%]">
-            <Title size="3rem">{block.title}</Title>
-            <p className={`mt-4 max-w-[17rem] ${body}`}>{block.text}</p>
-            <Eyebrow className="mt-6">{block.eyebrow}</Eyebrow>
-            {block.colors.length > 0 && (
-              <div className="flex gap-3">
-                {block.colors.map((c, i) => (
-                  <span key={i} className="size-9 rounded-full" style={{ background: c, boxShadow: "0 0 0 1px var(--inv-line)" }} />
-                ))}
-              </div>
-            )}
-          </div>
+        <Sec type="dresscode" bg="surface">
+          <Eyebrow>{block.eyebrow}</Eyebrow>
+          <Title size="2.6rem">{block.title}</Title>
+          <p className={`mx-auto mt-5 max-w-[17rem] ${body}`}>{block.text}</p>
+          {block.colors.length > 0 && (
+            <div className="mt-8 flex justify-center gap-3">
+              {block.colors.map((c, i) => (
+                <span key={i} className="size-9 rounded-full" style={{ background: c, boxShadow: "0 0 0 1px var(--inv-line)" }} />
+              ))}
+            </div>
+          )}
         </Sec>
       );
 
