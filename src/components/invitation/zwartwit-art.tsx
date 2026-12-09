@@ -11,7 +11,7 @@ export function MonoPhoto({ src, className = "", style, ratio = "1 / 1" }: { src
     <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio: ratio, background: "var(--inv-surfaceAlt)", ...style }}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ filter: "grayscale(1) contrast(1.06)" }} />
+        <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "50% 30%", filter: "grayscale(1) contrast(1.06)" }} />
       ) : (
         <div className="absolute inset-[0.7rem] grid place-items-center border text-center" style={{ borderColor: "var(--inv-line)", color: "var(--inv-muted)" }}>
           <span className="text-[0.55rem] tracking-[0.3em] uppercase">Hier komt jullie foto</span>

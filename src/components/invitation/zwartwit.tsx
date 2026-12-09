@@ -20,6 +20,8 @@ const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 const serif = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 const sans = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 const CAPS = "uppercase tracking-[0.28em]";
+/** Voorbeeldfoto in het beginscherm zolang er geen eigen foto is gekozen (dezelfde als bij Lago). */
+export const ZWARTWIT_HERO_PHOTO = "/images/lago-hero.jpg";
 const body = "text-[0.88rem] leading-[1.75] whitespace-pre-line";
 
 /** Titel in hoge hoofdletters met veel contrast, zoals op een moderne save the date. */
@@ -162,7 +164,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
             <Amp size={`${3 * k}rem`} />
             <span className="block">{config.partner2}</span>
           </p>
-          <MonoPhoto src={block.photo} ratio="1 / 1.04" />
+          <MonoPhoto src={block.photo || ZWARTWIT_HERO_PHOTO} ratio="1 / 1.04" />
           <div className="mt-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className={`text-[0.66rem] ${CAPS} tracking-[0.2em]`} style={{ ...sans, color: col("text") }}>
@@ -215,7 +217,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
     case "image":
       return (
         <Sec type={blockKey(block)}>
-          <BlockImage block={block} />
+          <BlockImage block={block} mono />
         </Sec>
       );
 

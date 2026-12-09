@@ -67,7 +67,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
         <div className="relative" style={{ aspectRatio: "100 / 112", padding: "9cqw 9cqw 0" }}>
           <p style={{ ...small, fontSize: "2.6cqw" }}>Wij gaan trouwen</p>
           <div className="relative" style={{ marginTop: "22cqw" }}>
-            <MonoPhoto ratio="1 / 0.8" style={{ background: c.surfaceAlt }} />
+            <MonoPhoto src="/images/lago-hero.jpg" ratio="1 / 0.8" style={{ background: c.surfaceAlt }} />
             <Tape className="absolute" style={{ top: "-1.4cqw", right: "10cqw", width: "20cqw", height: "5cqw", rotate: "4deg" }} />
             <p className="absolute" style={{ ...hd, left: "0", top: "-15cqw", fontSize: "13cqw", textShadow: "0 0 3cqw " + c.background }}>
               Emma
