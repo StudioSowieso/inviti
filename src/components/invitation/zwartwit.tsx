@@ -157,7 +157,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
             {block.eyebrow || "Wij gaan trouwen"}
           </InvTitle>
           <p
-            className="relative z-10 mt-9 -mb-[1.7rem] leading-[0.98] tracking-[0.01em] uppercase"
+            className="relative z-10 mt-9 -mb-[0.7rem] leading-[0.98] tracking-[0.01em] uppercase"
             style={{ ...serif, color: col("accent"), fontSize: `${3.4 * k}rem`, textShadow: "0 0 0.7rem var(--inv-background), 0 0 0.3rem var(--inv-background)" }}
           >
             <span className="block">{config.partner1}</span>
