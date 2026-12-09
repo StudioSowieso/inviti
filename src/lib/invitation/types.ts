@@ -90,6 +90,8 @@ export type LocationBlock = {
   address: string;
   /** Google Maps-link voor de knop "Bekijk route"; leeg = zoeken op naam en plaats. */
   mapsUrl?: string;
+  /** Openbare URL van een geüploade foto van de locatie (leeg = voorbeeldfoto). */
+  photo?: string;
 };
 export type DresscodeBlock = {
   type: "dresscode";

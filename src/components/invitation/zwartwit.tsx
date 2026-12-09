@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
@@ -271,6 +271,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
             {block.title}
           </Script>
           <Rule className="mt-6" />
+          <LocationPhoto block={block} mono className="mt-6" />
           <p className={`mt-5 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
             {block.address}
           </p>

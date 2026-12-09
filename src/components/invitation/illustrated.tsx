@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -284,6 +284,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
       return (
         <Wrap type="location" tone="paper" pad="10cqw 9cqw 16cqw">
           <Title title={block.title} eyebrow={block.eyebrow} tone="paper" />
+          <LocationPhoto block={block} style={{ marginTop: "7cqw" }} />
           <Text tone="paper" className="mt-[7cqw]">{block.address}</Text>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="paper" href={mapsHref(block.mapsUrl, block.title, config.city)}>

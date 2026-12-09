@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { textCta } from "@/lib/invitation/format";
-import type { ImageBlock, TextBlock } from "@/lib/invitation/types";
+import type { CSSProperties } from "react";
+import type { ImageBlock, LocationBlock, TextBlock } from "@/lib/invitation/types";
+
+/** Voorbeeldfoto van de locatie zolang er geen eigen foto is gekozen. */
+export const LOCATION_PLACEHOLDER = "/images/locatie-placeholder.jpg";
 
 /**
  * De knop onder een tekstblok. Elk thema geeft zijn eigen knopstijl mee; zonder geldige link staat er niets.
@@ -39,5 +43,41 @@ export function BlockImage({ block, mono = false }: { block: ImageBlock; mono?: 
         </figcaption>
       )}
     </figure>
+  );
+}
+
+/**
+ * De foto van de locatie. Zonder eigen foto staat er een voorbeeldfoto. Elk thema bepaalt zelf de marge
+ * (className of style) en kan kiezen voor een rechthoek of een boog; `mono` maakt de foto zwart-wit.
+ */
+export function LocationPhoto({
+  block,
+  shape = "rect",
+  mono = false,
+  className = "",
+  style,
+}: {
+  block: LocationBlock;
+  shape?: "rect" | "arch";
+  mono?: boolean;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const arch = shape === "arch";
+  return (
+    <div
+      className={`relative mx-auto overflow-hidden ${arch ? "w-[72%]" : "w-full"} ${className}`}
+      style={{ aspectRatio: arch ? "4 / 5" : "4 / 3", borderRadius: arch ? "999px 999px 0 0" : "min(var(--inv-radius), 0.75rem)", ...style }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={block.photo || LOCATION_PLACEHOLDER}
+        alt={block.title}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={mono ? { filter: "grayscale(1) contrast(1.06)" } : undefined}
+      />
+    </div>
   );
 }

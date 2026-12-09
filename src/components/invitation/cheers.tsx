@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
@@ -211,6 +211,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
           <Marker size="2.8rem" className="-rotate-1">
             {block.title}
           </Marker>
+          <LocationPhoto block={block} className="mt-5" />
           <p className={`mt-4 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
             {block.address}
           </p>

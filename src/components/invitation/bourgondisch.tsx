@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -333,6 +333,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
       return (
         <Section type="location" index={index}>
           <Head eyebrow={block.eyebrow} title={block.title} />
+          <LocationPhoto block={block} className="mt-6" />
           <Body className="mt-5">{block.address}</Body>
           <div className="mt-6">
             <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>

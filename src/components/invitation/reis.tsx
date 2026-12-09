@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { InvHeading, InvTitle } from "./inv-title";
 import { Barcode, FlightPath, Globe, Heart, Plane, Stamp } from "./reis-art";
 import { StoryImg } from "./story-photo";
@@ -371,6 +371,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
             <Stamp top={config.city || "Bestemming"} bottom={date} className="absolute z-[2]" style={{ right: "3cqw", top: "4cqw", width: "19cqw", color: mix(INK, 55), rotate: "12deg" }} />
             <div style={{ padding: "13cqw 7cqw 4cqw" }}>
               <Title title={block.title} eyebrow={block.eyebrow} size={7.6} />
+              <LocationPhoto block={block} style={{ marginTop: "5cqw" }} />
               <p className="mx-auto whitespace-pre-line" style={{ ...caps(3.3, 0.1), lineHeight: 1.9, marginTop: "5cqw" }}>
                 {block.address}
               </p>

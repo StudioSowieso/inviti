@@ -1324,6 +1324,13 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             value={block.address}
             onChange={(v) => onChange({ address: v })}
           />
+          <PhotoField
+            label="Foto van de locatie"
+            prefix="locatie"
+            value={block.photo ?? ""}
+            onChange={(url) => onChange({ photo: url })}
+            hint="Laat je dit leeg, dan staat er een voorbeeldfoto. Vergeet niet op te slaan."
+          />
           <div>
             <Input
               label="Google Maps-link"

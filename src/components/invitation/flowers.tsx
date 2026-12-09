@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { blockKey, formatDateLong, mapsHref, nameScale } from "@/lib/invitation/format";
@@ -369,6 +369,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
       return (
         <FSection type="location" bg="background" corners={corners} seed={index * 5 + 2} className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
+          <LocationPhoto block={block} className="mt-6" />
           <p className={`mx-auto mt-5 max-w-[16rem] ${body}`} style={{ color: col("muted") }}>
             {block.address}
           </p>

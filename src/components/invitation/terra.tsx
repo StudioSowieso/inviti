@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -264,6 +264,7 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
         <Wrap type="location" tone="paper" pad="12cqw 9cqw 14cqw">
           <HalfMoons className="mx-auto" style={{ width: "30cqw", marginBottom: "9cqw" }} />
           <Title title={block.title} eyebrow={block.eyebrow} tone="paper" />
+          <LocationPhoto block={block} shape="arch" style={{ marginTop: "7cqw" }} />
           <p className="mx-auto whitespace-pre-line" style={{ ...caps(3.4, 0.14), marginTop: "7cqw", maxWidth: "70cqw", lineHeight: 1.9 }}>
             {block.address}
           </p>

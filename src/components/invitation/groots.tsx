@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -234,6 +234,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
       return (
         <Wrap type="location" tone="paper" pad="10cqw 9cqw 16cqw">
           <Title title={block.title} eyebrow={block.eyebrow} tone="paper" />
+          <LocationPhoto block={block} style={{ marginTop: "7cqw" }} />
           <p className="mx-auto whitespace-pre-line" style={{ ...caps(3.6, 0.16), lineHeight: 1.9, marginTop: "8cqw", maxWidth: "70cqw" }}>
             {block.address}
           </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -106,39 +106,6 @@ export function AbstractCouple({ className = "", style }: { className?: string; 
       <rect width="300" height="560" fill={`url(#${id}fade)`} />
       <rect width="300" height="560" filter={`url(#${id}grain)`} style={{ mixBlendMode: "multiply" }} />
     </svg>
-  );
-}
-
-/** Lijntekening van een statig landhuis, als vervanger van de locatiefoto. */
-function Venue() {
-  const c = { stroke: "currentColor" };
-  return (
-    <div
-      className="relative overflow-hidden"
-      style={{
-        aspectRatio: "1.3",
-        background: `linear-gradient(to bottom, color-mix(in srgb, ${col("surfaceAlt")} 80%, white), color-mix(in srgb, ${col("muted")} 40%, ${col("surfaceAlt")}))`,
-        color: col("text"),
-      }}
-    >
-      <svg viewBox="0 0 260 200" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
-        <g style={c} opacity=".72">
-          <path d="M20 172V104h220v68" />
-          <path d="M90 104V78h80v26" />
-          <path d="m84 78 46-26 46 26Z" />
-          <path d="M96 104v68M108 104v68M120 104v68M140 104v68M152 104v68M164 104v68" />
-          <path d="M114 172v-24a16 16 0 0 1 32 0v24" />
-          {[34, 52, 70, 182, 200, 218].map((x) => (
-            <g key={x}>
-              <rect x={x} y="118" width="9" height="16" />
-              <rect x={x} y="144" width="9" height="16" />
-            </g>
-          ))}
-          <path d="M0 172h260" />
-          <path d="M8 172c-2-30 4-52 14-60M252 172c2-30-4-52-14-60" opacity=".7" />
-        </g>
-      </svg>
-    </div>
   );
 }
 
@@ -390,9 +357,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
         <Card type="location" className="text-center">
           <Script>{block.title}</Script>
           <Muted className="mx-auto mt-4 max-w-[16rem]">{block.address}</Muted>
-          <div className="-mx-1 mt-6">
-            <Venue />
-          </div>
+          <LocationPhoto block={block} className="mt-6" />
           <div className="mt-5">
             <SquareButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Open kaart</SquareButton>
           </div>

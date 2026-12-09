@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { fontStack } from "@/lib/invitation/fonts";
@@ -304,6 +304,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
           <Card className="px-6 py-9 text-center">
             {block.eyebrow && <Eyebrow>{block.eyebrow}</Eyebrow>}
             <SerifTitle>{block.title}</SerifTitle>
+            <LocationPhoto block={block} className="mt-5" />
             <p className={`mx-auto mt-4 max-w-[16rem] ${body}`} style={{ color: col("text") }}>
               {block.address}
             </p>

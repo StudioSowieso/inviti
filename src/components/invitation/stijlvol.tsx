@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
@@ -248,6 +248,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
           <Eyebrow>{block.eyebrow}</Eyebrow>
           <Title>{block.title}</Title>
           <Rule className="mt-6" />
+          <LocationPhoto block={block} shape="arch" className="mt-7" />
           <p className={`mx-auto mt-6 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
             {block.address}
           </p>

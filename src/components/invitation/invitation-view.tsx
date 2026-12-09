@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { fontStack, googleFontsHref, themeFonts, scriptFontFor } from "@/lib/invitation/fonts";
@@ -746,9 +746,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
       return (
         <Section type="location" bg="background" className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
-          <div className="mt-6">
-            <Photo label="Locatie / kaart" ratio="1.5" />
-          </div>
+          <LocationPhoto block={block} className="mt-6" />
           <p className="mt-5 text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
             {block.address}
           </p>

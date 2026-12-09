@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -294,6 +294,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
         <Green type="location">
           <Title eyebrow={block.eyebrow} title={block.title} tone="green" />
           <Flourish className="mx-auto mt-[4cqw] w-[30cqw]" color={col("surface")} />
+          <LocationPhoto block={block} shape="arch" style={{ marginTop: "6cqw" }} />
           <Text tone="green" className="mt-[4cqw]">{block.address}</Text>
           <div style={{ marginTop: "7cqw" }}>
             <PillButton tone="green" href={mapsHref(block.mapsUrl, block.title, config.city)}>

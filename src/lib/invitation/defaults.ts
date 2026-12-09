@@ -157,6 +157,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         title: str(raw.title, base.title, 120),
         address: str(raw.address, base.address),
         mapsUrl: normalizeMapsUrl(raw.mapsUrl),
+        photo: photoUrl(raw.photo),
       };
     case "dresscode": {
       const colors = Array.isArray(raw.colors)

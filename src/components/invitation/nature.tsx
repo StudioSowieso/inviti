@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -534,6 +534,7 @@ export function NatureBlockSection({
           <div className="mt-5">
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
           </div>
+          <LocationPhoto block={block} className="mt-6" />
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
             {block.address}
           </p>
