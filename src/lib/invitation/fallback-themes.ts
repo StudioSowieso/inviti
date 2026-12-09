@@ -580,6 +580,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "pill",
     style: "mandarijn",
   },
+  {
+    slug: "aura",
+    title: "Aura",
+    description:
+      "Zachte, korrelige kleurverlopen in oranje, perzik, hemelsblauw en diepgroen met een lichte papieren kaart in het midden, fijne serifnamen en dunne lijnen.",
+    colors: {
+      background: "#f7f0e6",
+      surface: "#fffdf8",
+      surfaceAlt: "#f6b8a0",
+      text: "#2b2420",
+      muted: "#8a6f62",
+      line: "#e8d9cb",
+      accent: "#e8661f",
+      buttonBackground: "#2b2420",
+      buttonText: "#fffdf8",
+      footerBackground: "#3f6f3a",
+      footerText: "#fffdf8",
+      envelope: "#a9d4ee",
+      envelopeCard: "#fffdf8",
+    },
+    headingFont: "Gloock",
+    bodyFont: "Jost",
+    scriptFont: "Yellowtail",
+    buttonShape: "square",
+    style: "aura",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

@@ -37,6 +37,8 @@ import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
 import { CheersBlockSection } from "./cheers";
 import { CheersEnvelope } from "./cheers-envelope";
+import { AuraBlockSection } from "./aura";
+import { AuraEnvelope } from "./aura-envelope";
 import { MandarijnBlockSection } from "./mandarijn";
 import { MandarijnEnvelope } from "./mandarijn-envelope";
 import { StijlvolBlockSection } from "./stijlvol";
@@ -389,6 +391,7 @@ export function InvitationView({
   const zwartwit = theme.style === "zwartwit";
   const stijlvol = theme.style === "stijlvol";
   const mandarijn = theme.style === "mandarijn";
+  const aura = theme.style === "aura";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -428,7 +431,9 @@ export function InvitationView({
                   : raw.type === "location"
                     ? { ...raw, photo: resolvePhoto(raw.photo, LOCATION_PLACEHOLDER) }
                     : raw;
-            const section = mandarijn ? (
+            const section = aura ? (
+              <AuraBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : mandarijn ? (
               <MandarijnBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : stijlvol ? (
               <StijlvolBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -549,6 +554,8 @@ export function InvitationView({
         {stage !== "open" &&
           (config.animation === "reveal" ? (
             <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : aura ? (
+            <AuraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : mandarijn ? (
             <MandarijnEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : stijlvol ? (
