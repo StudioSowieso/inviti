@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { CropImg } from "./story-photo";
 
 /**
  * Losse onderdelen van het thema "stijlvol": een foto in een boog, ovaal of pil met een dun kader erom, een korte
@@ -33,8 +34,7 @@ export function ArchPhoto({
       {ring && <span aria-hidden="true" className="pointer-events-none absolute -inset-[0.55rem] border" style={{ borderRadius: radius, borderColor: "var(--inv-accent)", opacity: 0.7 }} />}
       <div className="relative overflow-hidden" style={{ aspectRatio: ratio, borderRadius: radius, background: "var(--inv-surfaceAlt)" }}>
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "50% 35%" }} />
+          <CropImg src={src} defaultPosition="50% 35%" />
         ) : (
           <div className="absolute inset-0 grid place-items-center px-6 text-center" style={{ color: "var(--inv-muted)" }}>
             <span className="text-[0.55rem] tracking-[0.3em] uppercase">Hier komt jullie foto</span>

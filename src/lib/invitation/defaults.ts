@@ -1,4 +1,5 @@
 import { SUPABASE_URL } from "@/lib/supabase/config";
+import { normalizePhoto, parsePhoto } from "./photo-crop";
 import { normalizeRsvpQuestions } from "@/lib/rsvp-questions";
 import { normalizeLinkUrl, normalizeMapsUrl } from "./format";
 import type {
@@ -13,7 +14,10 @@ const PHOTO_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`
 
 /** Alleen foto's uit onze eigen bucket worden geaccepteerd; al het andere wordt leeg. */
 export function photoUrl(value: unknown): string {
-  return typeof value === "string" && value.startsWith(PHOTO_PREFIX) && value.length < 400 && !/[\s"'<>]/.test(value) ? value : "";
+  if (typeof value !== "string" || value.length >= 400) return "";
+  const { url } = parsePhoto(value);
+  if (!url.startsWith(PHOTO_PREFIX) || /[\s"'<>]/.test(url)) return "";
+  return normalizePhoto(value);
 }
 
 export const MAX_TEXT_BLOCKS = 10;

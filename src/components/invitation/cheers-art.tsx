@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { CropImg } from "./story-photo";
 
 /** Gesloten golvende lijn rond een rechthoek (viewBox 0 0 w h), zoals het kader om de foto op de kaart. */
 export function wavyRectPath(w: number, h: number, amp = 2.6, waves = 11, inset = 4) {
@@ -30,8 +31,7 @@ export function WavyPhoto({ src, className = "", style, children, mono = true }:
     <div className={`relative ${className}`} style={{ aspectRatio: "100 / 128", ...style }}>
       <div className="absolute overflow-hidden" style={{ inset: "7% 9% 9% 9%", background: "color-mix(in srgb, var(--inv-text) 14%, var(--inv-background))" }}>
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" style={mono ? { filter: "grayscale(1) contrast(1.05)" } : undefined} />
+          <CropImg src={src} style={mono ? { filter: "grayscale(1) contrast(1.05)" } : undefined} />
         ) : (
           <Heart className="absolute top-1/2 left-1/2 w-[18%] -translate-x-1/2 -translate-y-1/2" style={{ color: "var(--inv-accent)" }} />
         )}

@@ -42,6 +42,7 @@ import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
 import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
 import { preparePhoto } from "@/lib/prepare-photo";
+import { buildPhoto, CROP_RATIOS, isDefaultCrop, parsePhoto, type PhotoCrop } from "@/lib/invitation/photo-crop";
 import { PhoneFrame } from "./phone-frame";
 import { RsvpEditor } from "./rsvp-editor";
 import { VariantSwitcher, type VariantItem } from "./variant-switcher";
@@ -1059,6 +1060,93 @@ function MoveButton({ dir, disabled, onClick }: { dir: -1 | 1; disabled: boolean
   );
 }
 
+/** Bijsnijden: tik of sleep op de foto om het belangrijkste punt te kiezen, en zoom eventueel in. De uitnodiging ernaast past direct mee. */
+function CropPanel({ url, crop, ratios, onChange }: { url: string; crop: PhotoCrop; ratios: boolean; onChange: (c: PhotoCrop) => void }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+
+  function setPoint(e: React.PointerEvent) {
+    const r = frame.current?.getBoundingClientRect();
+    if (!r || !r.width || !r.height) return;
+    const x = Math.round(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)));
+    const y = Math.round(Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)));
+    onChange({ ...crop, x, y });
+  }
+
+  return (
+    <div className="mt-3 rounded-2xl border border-line bg-cream/60 p-4">
+      <p className="mb-2 text-sm font-medium">Welk deel moet in beeld blijven?</p>
+      <div
+        ref={frame}
+        role="group"
+        aria-label="Kies het belangrijkste punt van de foto"
+        className="relative mx-auto w-fit max-w-full cursor-crosshair touch-none select-none overflow-hidden rounded-xl"
+        onPointerDown={(e) => {
+          dragging.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setPoint(e);
+        }}
+        onPointerMove={(e) => dragging.current && setPoint(e)}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="" draggable={false} className="block max-h-64 max-w-full" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgb(0_0_0/0.45)]"
+          style={{ left: `${crop.x}%`, top: `${crop.y}%` }}
+        />
+      </div>
+      <p className="mt-2 text-center text-xs text-muted">Tik of sleep op de foto. Dit punt blijft altijd zichtbaar.</p>
+
+      <label className="mt-4 block text-sm font-medium">
+        Inzoomen
+        <input
+          type="range"
+          min={1}
+          max={3}
+          step={0.1}
+          value={crop.zoom}
+          onChange={(e) => onChange({ ...crop, zoom: Number(e.target.value) })}
+          className="mt-1 block w-full accent-forest"
+        />
+      </label>
+
+      {ratios && (
+        <div className="mt-4">
+          <span className="mb-1.5 block text-sm font-medium">Vorm</span>
+          <div className="flex flex-wrap gap-2">
+            {CROP_RATIOS.map((r) => (
+              <button
+                key={r.value}
+                type="button"
+                aria-pressed={crop.ratio === r.value}
+                onClick={() => onChange({ ...crop, ratio: r.value })}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                  crop.ratio === r.value ? "border-forest bg-forest text-white" : "border-line bg-paper hover:bg-cream"
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!isDefaultCrop(crop) && (
+        <button
+          type="button"
+          onClick={() => onChange({ x: 50, y: 50, zoom: 1, ratio: "" })}
+          className="mt-4 text-sm font-medium text-forest underline-offset-4 hover:underline"
+        >
+          Terug naar standaard
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Row({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2">{children}</div>;
 }
@@ -1094,8 +1182,25 @@ function PhotoTone({ block, themeStyle, onChange }: { block: { bw?: boolean }; t
 
 // ---------- Foto uploaden ----------
 
-function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }: { value: string; onChange: (url: string) => void; label?: string; hint?: string; prefix?: string }) {
+function PhotoField({
+  value,
+  onChange,
+  label = "Foto",
+  hint,
+  prefix = "story",
+  ratios = false,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  label?: string;
+  hint?: string;
+  prefix?: string;
+  /** Laat ook de vorm (beeldverhouding) van de foto kiezen; voor losse afbeeldingen. */
+  ratios?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
+  const [cropOpen, setCropOpen] = useState(false);
+  const { url: baseUrl, crop } = parsePhoto(value);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -1147,7 +1252,7 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
       {value ? (
         <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Gekozen foto" className="h-20 w-28 shrink-0 rounded-xl object-cover" />
+          <img src={baseUrl} alt="Gekozen foto" className="h-20 w-28 shrink-0 rounded-xl object-cover" />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -1156,6 +1261,15 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
               className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium hover:bg-cream disabled:opacity-50"
             >
               {busy ? "Uploaden…" : "Andere foto"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              aria-expanded={cropOpen}
+              onClick={() => setCropOpen((o) => !o)}
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium hover:bg-cream disabled:opacity-50"
+            >
+              Bijsnijden
             </button>
             <button
               type="button"
@@ -1177,6 +1291,7 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
           <PlusIcon width={16} height={16} /> {busy ? "Uploaden…" : "Foto uploaden"}
         </button>
       )}
+      {value && cropOpen && <CropPanel url={baseUrl} crop={crop} ratios={ratios} onChange={(c) => onChange(buildPhoto(baseUrl, c))} />}
       <p className="mt-2 text-xs text-muted">
         {hint ?? 'Verschijnt in het blok "Ons verhaal". Vergeet niet op te slaan; een foto in liggend of staand formaat past zich aan.'}
       </p>
@@ -1297,11 +1412,12 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
       return (
         <>
           <PhotoField
+            ratios
             label="Afbeelding"
             prefix="image"
             value={block.photo}
             onChange={(url) => onChange({ photo: url })}
-            hint="De hele afbeelding wordt getoond, zonder bijsnijden. Zonder afbeelding zien gasten dit blok niet. Vergeet niet op te slaan."
+            hint="Standaard wordt de hele afbeelding getoond. Via Bijsnijden kies je een andere vorm en welk deel in beeld blijft. Zonder afbeelding zien gasten dit blok niet. Vergeet niet op te slaan."
           />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
           <Input label="Bijschrift" hint="Optioneel" value={block.caption} onChange={(v) => onChange({ caption: v.slice(0, 200) })} />
