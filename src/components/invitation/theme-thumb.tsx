@@ -91,26 +91,28 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
   }
 
   if (theme.style === "mandarijn") {
-    // Zelfde opbouw als het beginscherm: gele banen met een grote oranje ovaal, witte hoofdletternamen en een datumkaartje
-    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    // Vult het kader in hoogte en breedte: alle maten gaan via u = het kleinste van 1cqw en 0.8cqh
+    const vars = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v])), "--u": "min(1.2cqw, 0.88cqh)" };
+    const u = (n: number) => `calc(var(--u) * ${n})`;
     const hd = { fontFamily: fontStack(theme.headingFont), fontWeight: 700, lineHeight: 1.02, letterSpacing: "0.03em", textTransform: "uppercase" } as CSSProperties;
-    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.22em", textTransform: "uppercase", fontWeight: 600 } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600 } as CSSProperties;
     return (
-      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, ...STRIPES, color: c.text, containerType: "inline-size" } as CSSProperties}>
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, ...STRIPES, color: c.text, containerType: "size" } as CSSProperties}>
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
-        <div className="relative" style={{ aspectRatio: "100 / 112", padding: "8cqw 12cqw 0" }}>
-          <div className="relative flex flex-col items-center justify-center text-center" style={{ background: c.accent, color: c.surface, borderRadius: "50% / 26%", aspectRatio: "4 / 5.1", width: "100%" }}>
-            <p style={{ ...small, fontSize: "2.3cqw" }}>Wij gaan trouwen</p>
-            <p style={{ ...hd, fontSize: "11cqw", marginTop: "5cqw" }}>
-              Emma
-              <span className="block" style={{ fontSize: "6.4cqw", lineHeight: 1.1 }}>&amp;</span>
-              Finn
-            </p>
-            <p style={{ ...small, fontSize: "2.1cqw", marginTop: "5cqw" }}>Amsterdam</p>
-          </div>
-          <div className="absolute text-center" style={{ left: "17cqw", right: "17cqw", bottom: "5cqw", background: c.surface, borderRadius: "3cqw", padding: "2.6cqw 2cqw", boxShadow: "0 1cqw 3cqw -1.5cqw rgb(80 40 10 / 0.4)" }}>
-            <p style={{ ...small, fontSize: "2.3cqw", color: c.accent }}>12 september 2027</p>
-          </div>
+        <div
+          className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center justify-center text-center"
+          style={{ top: "4cqh", width: u(66), height: u(84), background: c.accent, color: c.surface, borderRadius: "50% / 26%" }}
+        >
+          <p style={{ ...small, fontSize: u(3.2) }}>Wij gaan trouwen</p>
+          <p style={{ ...hd, fontSize: u(15), marginTop: u(6) }}>
+            Emma
+            <span className="block" style={{ fontSize: u(8.5), lineHeight: 1.1 }}>&amp;</span>
+            Finn
+          </p>
+          <p style={{ ...small, fontSize: u(2.8), marginTop: u(6) }}>Amsterdam</p>
+        </div>
+        <div className="absolute left-1/2 -translate-x-1/2 text-center" style={{ bottom: "5cqh", width: u(54), background: c.surface, borderRadius: u(4), padding: `${u(3.4)} ${u(2)}`, boxShadow: `0 ${u(1.2)} ${u(3.6)} ${u(-1.8)} rgb(80 40 10 / 0.4)` }}>
+          <p style={{ ...small, fontSize: u(3), color: c.accent }}>12 sept 2027</p>
         </div>
       </div>
     );
