@@ -1,5 +1,6 @@
 "use client";
 
+import { STORY_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -414,7 +415,9 @@ export function InvitationView({
           {sweet && <div aria-hidden="true" className="absolute inset-0" style={SWEET_STRIPES} />}
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
-          {visibleBlocks.map((b, i) => {
+          {visibleBlocks.map((raw, i) => {
+            // Een Ons verhaal-blok waar nog niets met de foto is gedaan, toont de voorbeeldfoto; een lege foto betekent bewust geen foto.
+            const b = raw.type === "story" && raw.photo === undefined ? { ...raw, photo: STORY_PLACEHOLDER } : raw;
             const section = stijlvol ? (
               <StijlvolBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : zwartwit ? (

@@ -2,7 +2,7 @@ import { SUPABASE_URL } from "@/lib/supabase/config";
 import { normalizePhoto, parsePhoto } from "./photo-crop";
 import { normalizeRsvpQuestions } from "@/lib/rsvp-questions";
 import { normalizeLinkUrl, normalizeMapsUrl } from "./format";
-import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER } from "./placeholders";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, STORY_PLACEHOLDER } from "./placeholders";
 import type {
   Block,
   DresscodeBlock,
@@ -17,7 +17,7 @@ const PHOTO_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`
 export function photoUrl(value: unknown): string {
   if (typeof value !== "string" || value.length >= 400) return "";
   const { url } = parsePhoto(value);
-  const isPlaceholder = url === HERO_PLACEHOLDER || url === LOCATION_PLACEHOLDER;
+  const isPlaceholder = url === HERO_PLACEHOLDER || url === LOCATION_PLACEHOLDER || url === STORY_PLACEHOLDER;
   if ((!url.startsWith(PHOTO_PREFIX) && !isPlaceholder) || /[\s"'<>]/.test(url)) return "";
   return normalizePhoto(value);
 }
@@ -145,7 +145,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         eyebrow: str(raw.eyebrow, base.eyebrow, 80),
         title: str(raw.title, base.title, 120),
         text: str(raw.text, base.text),
-        photo: photoUrl(raw.photo),
+        photo: optionalPhoto(raw.photo),
         bw: typeof raw.bw === "boolean" ? raw.bw : undefined,
       };
     case "program": {

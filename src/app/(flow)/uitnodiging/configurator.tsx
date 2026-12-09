@@ -34,7 +34,7 @@ import type {
   ProgramItem,
 } from "@/lib/invitation/types";
 import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
-import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER } from "@/lib/invitation/placeholders";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, STORY_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoIsBw } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
@@ -1375,7 +1375,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
           <TextArea label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
-          <PhotoField value={block.photo ?? ""} onChange={(url) => onChange({ photo: url })} />
+          <PhotoField value={block.photo ?? STORY_PLACEHOLDER} onChange={(url) => onChange({ photo: url })} />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
         </>
       );
