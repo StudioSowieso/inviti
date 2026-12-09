@@ -1168,6 +1168,15 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
       return (
         <>
           <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          {themeStyle === "zwartwit" && (
+            <PhotoField
+              label="Foto"
+              prefix="hero"
+              value={block.photo ?? ""}
+              onChange={(url) => onChange({ photo: url })}
+              hint="Wordt in zwart-wit getoond, met de namen in handschrift over de bovenrand. Een bijna vierkante foto werkt het mooist. Vergeet niet op te slaan."
+            />
+          )}
           {themeStyle === "lago" && (
             <PhotoField
               label="Achtergrondfoto"

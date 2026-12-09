@@ -502,6 +502,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "cheers",
   },
+  {
+    slug: "zwart-wit",
+    title: "Zwart-wit",
+    description:
+      "Rustig en tijdloos: een zwart-wit foto met jullie namen in dun handschrift over de rand, kleine hoofdletters, plakband en een kalender met de trouwdag omcirkeld.",
+    colors: {
+      background: "#f5f3ef",
+      surface: "#ffffff",
+      surfaceAlt: "#e5e2dc",
+      text: "#1f1f1d",
+      muted: "#77736d",
+      line: "#d9d5ce",
+      accent: "#161614",
+      buttonBackground: "#161614",
+      buttonText: "#f5f3ef",
+      footerBackground: "#161614",
+      footerText: "#f5f3ef",
+      envelope: "#e5e2dc",
+      envelopeCard: "#f5f3ef",
+    },
+    headingFont: "Cormorant Garamond",
+    bodyFont: "Jost",
+    scriptFont: "Mrs Saint Delafield",
+    buttonShape: "square",
+    style: "zwartwit",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

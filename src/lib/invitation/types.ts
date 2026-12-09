@@ -22,9 +22,10 @@ export type ButtonShape = "pill" | "rounded" | "square";
  * - illustrated: kobaltblauw op boterkleurig papier, dikke retro-letters in kleine letters, getekende glazen, strikken en een rivier van wijn
  * - terra: terracotta op wit papier, datum onder elkaar met dunne verticale lijnen, grote hoofdletternamen met sierlijk "en" en een boog van gestreepte banen
  * - cheers: kleurrijk crèmepapier met stiftletters in felle kleur, een zwart-wit foto met golvend kader waar de namen overheen vallen en een datum in slab-kapitalen
+ * - zwartwit: rustige fotokaart in zwart-wit: dunne handschrifttitels over een zwart-wit foto, kleine hoofdletters, plakband en een kalender met de trouwdag omcirkeld
  * - modern: editorial zwart-wit met greige, extra grote letters, handschrift en witte kaarten
  */
-export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis" | "terra" | "cheers";
+export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis" | "terra" | "cheers" | "zwartwit";
 
 export type ThemeColors = {
   background: string;

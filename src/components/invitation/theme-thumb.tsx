@@ -12,6 +12,7 @@ import { FirBranch } from "./winter-art";
 import { Globe, Stamp } from "./reis-art";
 import { ArchStripes } from "./terra-art";
 import { Heart, WavyPhoto } from "./cheers-art";
+import { MonoPhoto, Tape } from "./zwartwit-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch } from "./lemon";
@@ -49,6 +50,37 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             <p className="uppercase" style={nm}>Finn</p>
             <Stamp waves top="Emma & Finn" bottom="12.09.2027" className="mx-auto" style={{ width: "36cqw", marginTop: "1cqw", rotate: "-5deg", opacity: 0.8 }} />
           </Ticket>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "zwartwit") {
+    // Zelfde opbouw als het beginscherm: kleine hoofdletters, een zwart-wit foto met de namen in handschrift eroverheen en de datum
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    const sc = { fontFamily: fontStack(scriptFontFor(theme)), color: c.accent, lineHeight: 0.95 } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.26em", textTransform: "uppercase" } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative" style={{ aspectRatio: "100 / 112", padding: "9cqw 9cqw 0" }}>
+          <p style={{ ...small, fontSize: "2.6cqw" }}>Wij gaan trouwen</p>
+          <div className="relative" style={{ marginTop: "13cqw" }}>
+            <MonoPhoto ratio="1 / 0.86" style={{ background: c.surfaceAlt }} />
+            <Tape className="absolute" style={{ top: "-1.4cqw", right: "10cqw", width: "20cqw", height: "5cqw", rotate: "4deg" }} />
+            <p className="absolute" style={{ ...sc, left: "-1cqw", top: "-11cqw", fontSize: "17cqw", rotate: "-4deg", textShadow: "0 0 3cqw " + c.background }}>
+              Emma
+              <span className="block" style={{ paddingLeft: "7cqw" }}>&amp; Finn</span>
+            </p>
+          </div>
+          <div className="flex items-end justify-between" style={{ marginTop: "4cqw" }}>
+            <div>
+              <p style={{ ...small, fontSize: "2.6cqw", letterSpacing: "0.2em" }}>Emma + Finn</p>
+              <span className="block" style={{ width: "30cqw", height: "0.25cqw", background: c.text, margin: "1.6cqw 0" }} />
+              <p style={{ ...small, fontSize: "2cqw", letterSpacing: "0.2em", color: c.muted }}>Amsterdam</p>
+            </div>
+            <p style={{ ...sc, fontSize: "6.6cqw", letterSpacing: "0.06em" }}>12.09.2027</p>
+          </div>
         </div>
       </div>
     );
