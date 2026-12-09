@@ -2,7 +2,7 @@ import { SUPABASE_URL } from "@/lib/supabase/config";
 import { normalizePhoto, parsePhoto } from "./photo-crop";
 import { normalizeRsvpQuestions } from "@/lib/rsvp-questions";
 import { normalizeLinkUrl, normalizeMapsUrl } from "./format";
-import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, STORY_PLACEHOLDER } from "./placeholders";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, NO_PHOTO, STORY_PLACEHOLDER } from "./placeholders";
 import type {
   Block,
   DresscodeBlock,
@@ -22,8 +22,9 @@ export function photoUrl(value: unknown): string {
   return normalizePhoto(value);
 }
 
-/** Voor blokken met een voorbeeldfoto: niet ingesteld blijft `undefined` (voorbeeld), een lege tekst betekent "geen foto". */
+/** Voor blokken met een voorbeeldfoto: leeg of niet ingesteld = het voorbeeld, `NO_PHOTO` = bewust geen foto. */
 function optionalPhoto(value: unknown): string | undefined {
+  if (value === NO_PHOTO) return NO_PHOTO;
   return value === undefined || value === null ? undefined : photoUrl(value);
 }
 

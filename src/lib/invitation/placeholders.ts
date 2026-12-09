@@ -1,10 +1,17 @@
 /**
- * Voorbeeldfoto's die in een blok staan zolang de gebruiker er zelf niets mee doet (`photo` is dan niet ingesteld).
- * Verwijdert de gebruiker de foto, dan wordt `photo` een lege tekst en blijft het blok zonder foto.
+ * Voorbeeldfoto's die in een blok staan zolang de gebruiker er zelf niets mee doet (`photo` is leeg of niet ingesteld).
+ * Verwijdert de gebruiker de foto bewust, dan staat er `NO_PHOTO` en blijft het blok zonder foto.
+ * (Een lege tekst kan dus niet "bewust verwijderd" betekenen: oudere uitnodigingen hebben die voor "nog niets gekozen".)
  */
 export const HERO_PLACEHOLDER = "/images/lago-hero.jpg";
 export const LOCATION_PLACEHOLDER = "/images/locatie-placeholder.jpg";
 export const STORY_PLACEHOLDER = "/images/verhaal-placeholder.jpg";
 
-/** Het voorbeeld dat bij een blok hoort: `undefined` (nog niets gekozen) geeft het voorbeeld, een lege tekst geeft geen foto. */
-export const withPlaceholder = (photo: string | undefined, placeholder: string) => photo ?? placeholder;
+/** Opgeslagen waarde voor "de gebruiker wil hier bewust geen foto". */
+export const NO_PHOTO = "none";
+
+/** De foto die getoond wordt: de voorbeeldfoto zolang er niets is gekozen, niets bij `NO_PHOTO`. */
+export const resolvePhoto = (photo: string | undefined, placeholder: string) => (photo === NO_PHOTO ? "" : photo || placeholder);
+
+/** Wat de editor opslaat als de foto verandert: een lege keuze ("Verwijderen") wordt `NO_PHOTO`. */
+export const storePhoto = (url: string) => (url === "" ? NO_PHOTO : url);

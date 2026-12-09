@@ -1,6 +1,6 @@
 "use client";
 
-import { STORY_PLACEHOLDER } from "@/lib/invitation/placeholders";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, resolvePhoto, STORY_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -416,8 +416,15 @@ export function InvitationView({
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
           {visibleBlocks.map((raw, i) => {
-            // Een Ons verhaal-blok waar nog niets met de foto is gedaan, toont de voorbeeldfoto; een lege foto betekent bewust geen foto.
-            const b = raw.type === "story" && raw.photo === undefined ? { ...raw, photo: STORY_PLACEHOLDER } : raw;
+            // Blokken met een voorbeeldfoto (hero, Ons verhaal, locatie) tonen die zolang er niets is gekozen; bewust verwijderd = geen foto.
+            const b =
+              raw.type === "hero"
+                ? { ...raw, photo: resolvePhoto(raw.photo, HERO_PLACEHOLDER) }
+                : raw.type === "story"
+                  ? { ...raw, photo: resolvePhoto(raw.photo, STORY_PLACEHOLDER) }
+                  : raw.type === "location"
+                    ? { ...raw, photo: resolvePhoto(raw.photo, LOCATION_PLACEHOLDER) }
+                    : raw;
             const section = stijlvol ? (
               <StijlvolBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : zwartwit ? (

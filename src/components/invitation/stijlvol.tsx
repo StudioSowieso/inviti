@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
-import { HERO_PLACEHOLDER, withPlaceholder } from "@/lib/invitation/placeholders";
+import { HERO_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { useCountdown } from "./use-countdown";
 import { ArchPhoto, Hair, Rule } from "./stijlvol-art";
 
@@ -152,7 +152,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
   switch (block.type) {
     case "hero": {
       const k = nameScale(7, config.partner1, config.partner2);
-      const heroPhoto = withPlaceholder(block.photo, HERO_PLACEHOLDER);
+      const heroPhoto = block.photo;
       return (
         <section data-block="hero" className="relative overflow-hidden px-8 pt-12 pb-14 text-center" style={{ background: col("background"), color: col("text"), ...sans }}>
           <InvTitle className="text-[1.9rem] leading-none" style={{ ...script, color: col("muted") }}>

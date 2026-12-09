@@ -1,4 +1,5 @@
 import { mergeBlocks, normalizeConfig } from "./defaults";
+import { NO_PHOTO } from "./placeholders";
 import type { Block, ExtraKind, InvitationAnimation, InvitationConfig } from "./types";
 
 const ANIMATIONS: InvitationAnimation[] = ["envelope", "reveal", "none"];
@@ -69,7 +70,7 @@ export function defaultExtraBlocks(kind: ExtraKind, main: InvitationConfig): Blo
       eyebrow: "Terugblik",
       title: "Wat een prachtige dag",
       text: "We genieten nog na van alle mooie woorden, de lieve cadeaus en het feest tot in de late uurtjes.",
-      photo: "",
+      photo: NO_PHOTO,
     },
     { ...footer, enabled: true, closing: "Liefs," },
   ];

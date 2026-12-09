@@ -1,6 +1,6 @@
 "use client";
 
-import { HERO_PLACEHOLDER, withPlaceholder } from "@/lib/invitation/placeholders";
+import { HERO_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -121,7 +121,7 @@ function Countdown({ date, time }: { date: string; time: string }) {
 export function LagoBlockSection({ block, config }: { block: Block; config: InvitationConfig; index?: number }) {
   const names = `${config.partner1} & ${config.partner2}`;
   const date = formatDateLong(config.date);
-  const heroPhoto = block.type === "hero" ? withPlaceholder(block.photo, LAGO_HERO_PHOTO) : "";
+  const heroPhoto = block.type === "hero" ? block.photo : "";
 
   switch (block.type) {
     case "hero":

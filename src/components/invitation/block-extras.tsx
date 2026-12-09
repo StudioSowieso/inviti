@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { textCta } from "@/lib/invitation/format";
 import type { CSSProperties } from "react";
-import { LOCATION_PLACEHOLDER, withPlaceholder } from "@/lib/invitation/placeholders";
+import { LOCATION_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import type { ImageBlock, LocationBlock, TextBlock } from "@/lib/invitation/types";
 import { parsePhoto } from "@/lib/invitation/photo-crop";
 import { CropImg } from "./story-photo";
@@ -71,7 +71,7 @@ export function LocationPhoto({
   style?: CSSProperties;
 }) {
   const arch = shape === "arch";
-  const photo = withPlaceholder(block.photo, LOCATION_PLACEHOLDER);
+  const photo = block.photo;
   if (!photo) return null;
   return (
     <div

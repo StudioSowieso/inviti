@@ -34,7 +34,7 @@ import type {
   ProgramItem,
 } from "@/lib/invitation/types";
 import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
-import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, STORY_PLACEHOLDER } from "@/lib/invitation/placeholders";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, resolvePhoto, STORY_PLACEHOLDER, storePhoto } from "@/lib/invitation/placeholders";
 import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoIsBw } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
@@ -1344,8 +1344,8 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Foto"
               prefix="hero"
-              value={block.photo ?? HERO_PLACEHOLDER}
-              onChange={(url) => onChange({ photo: url })}
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
               hint="Komt in een pilvormig kader boven de namen. Een staande foto werkt het mooist. Vergeet niet op te slaan."
             />
           )}
@@ -1353,8 +1353,8 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Foto"
               prefix="hero"
-              value={block.photo ?? HERO_PLACEHOLDER}
-              onChange={(url) => onChange({ photo: url })}
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
               hint="Komt in het golvende kader, met de namen over de onderrand. Een staande foto werkt het mooist. Vergeet niet op te slaan."
             />
           )}
@@ -1363,8 +1363,8 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Foto"
               prefix="hero"
-              value={block.photo ?? HERO_PLACEHOLDER}
-              onChange={(url) => onChange({ photo: url })}
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
               hint="Met de namen in handschrift over de bovenrand. Een bijna vierkante foto werkt het mooist. Vergeet niet op te slaan."
             />
           )}
@@ -1372,8 +1372,8 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Achtergrondfoto"
               prefix="hero"
-              value={block.photo ?? HERO_PLACEHOLDER}
-              onChange={(url) => onChange({ photo: url })}
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
               hint="Komt als achtergrond achter de namen, met een groene laag eroverheen zodat de tekst leesbaar blijft. Een liggende of staande foto past zich aan. Vergeet niet op te slaan."
             />
           )}
@@ -1396,7 +1396,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
           <TextArea label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
-          <PhotoField value={block.photo ?? STORY_PLACEHOLDER} onChange={(url) => onChange({ photo: url })} />
+          <PhotoField value={resolvePhoto(block.photo, STORY_PLACEHOLDER)} onChange={(url) => onChange({ photo: storePhoto(url) })} />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
         </>
       );
@@ -1512,8 +1512,8 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
           <PhotoField
             label="Foto van de locatie"
             prefix="locatie"
-            value={block.photo ?? LOCATION_PLACEHOLDER}
-            onChange={(url) => onChange({ photo: url })}
+            value={resolvePhoto(block.photo, LOCATION_PLACEHOLDER)}
+            onChange={(url) => onChange({ photo: storePhoto(url) })}
             hint="Dit is een voorbeeldfoto. Verwijder hem als je geen foto bij de locatie wilt. Vergeet niet op te slaan."
           />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
