@@ -14,6 +14,7 @@ import { ArchStripes } from "./terra-art";
 import { Heart, WavyPhoto } from "./cheers-art";
 import { MonoPhoto, Tape } from "./zwartwit-art";
 import { ArchPhoto } from "./stijlvol-art";
+import { STRIPES } from "./mandarijn-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch } from "./lemon";
@@ -83,6 +84,32 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
               <p style={{ ...small, fontSize: "2cqw", letterSpacing: "0.2em", color: c.muted }}>Amsterdam</p>
             </div>
             <p style={{ ...hd, fontSize: "4.6cqw", letterSpacing: "0.16em" }}>12.09.2027</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "mandarijn") {
+    // Zelfde opbouw als het beginscherm: gele banen met een grote oranje ovaal, witte hoofdletternamen en een datumkaartje
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    const hd = { fontFamily: fontStack(theme.headingFont), fontWeight: 700, lineHeight: 1.02, letterSpacing: "0.03em", textTransform: "uppercase" } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.22em", textTransform: "uppercase", fontWeight: 600 } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, ...STRIPES, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative" style={{ aspectRatio: "100 / 112", padding: "8cqw 12cqw 0" }}>
+          <div className="relative flex flex-col items-center justify-center text-center" style={{ background: c.accent, color: c.surface, borderRadius: "50% / 26%", aspectRatio: "4 / 5.1", width: "100%" }}>
+            <p style={{ ...small, fontSize: "2.3cqw" }}>Wij gaan trouwen</p>
+            <p style={{ ...hd, fontSize: "11cqw", marginTop: "5cqw" }}>
+              Emma
+              <span className="block" style={{ fontSize: "6.4cqw", lineHeight: 1.1 }}>&amp;</span>
+              Finn
+            </p>
+            <p style={{ ...small, fontSize: "2.1cqw", marginTop: "5cqw" }}>Amsterdam</p>
+          </div>
+          <div className="absolute text-center" style={{ left: "17cqw", right: "17cqw", bottom: "5cqw", background: c.surface, borderRadius: "3cqw", padding: "2.6cqw 2cqw", boxShadow: "0 1cqw 3cqw -1.5cqw rgb(80 40 10 / 0.4)" }}>
+            <p style={{ ...small, fontSize: "2.3cqw", color: c.accent }}>12 september 2027</p>
           </div>
         </div>
       </div>

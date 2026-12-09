@@ -28,6 +28,7 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   Yellowtail: { css2: "Yellowtail", kind: "script" },
   "Covered By Your Grace": { css2: "Covered+By+Your+Grace", kind: "script" },
   "Bodoni Moda": { css2: "Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400", kind: "serif" },
+  "League Spartan": { css2: "League+Spartan:wght@500;600;700", kind: "sans" },
   "Zilla Slab": { css2: "Zilla+Slab:wght@400;500;600", kind: "serif" },
   "Kaushan Script": { css2: "Kaushan+Script", kind: "script" },
 };

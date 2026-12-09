@@ -24,9 +24,10 @@ export type ButtonShape = "pill" | "rounded" | "square";
  * - cheers: kleurrijk crèmepapier met stiftletters in felle kleur, een zwart-wit foto met golvend kader waar de namen overheen vallen en een datum in slab-kapitalen
  * - zwartwit: rustige fotokaart in zwart-wit: hoge hoofdletter-titels over een zwart-wit foto, kleine hoofdletters, plakband en een kalender met de trouwdag omcirkeld
  * - stijlvol: elegante drukwerkkaart op crèmepapier: foto in een pil of boog met dun kader, namen in gespatieerde hoofdletters met een klein handschrift-"en", datum met de dag in het midden
+ * - mandarijn: vrolijke set in oranje, geel en groen: gele banen, grote oranje ovaal met witte hoofdletters, getekende bloemen en afgeronde kaarten
  * - modern: editorial zwart-wit met greige, extra grote letters, handschrift en witte kaarten
  */
-export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis" | "terra" | "cheers" | "zwartwit" | "stijlvol";
+export type ThemeStyle = "classic" | "nature" | "leaf" | "modern" | "sweet" | "lemon" | "flowers" | "sunset" | "bourgondisch" | "burgundy" | "landgoed" | "lago" | "illustrated" | "groots" | "klaproos" | "winter" | "reis" | "terra" | "cheers" | "zwartwit" | "stijlvol" | "mandarijn";
 
 export type ThemeColors = {
   background: string;

@@ -554,6 +554,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "pill",
     style: "stijlvol",
   },
+  {
+    slug: "mandarijn",
+    title: "Mandarijn",
+    description:
+      "Vrolijk en zonnig: gele banen, een grote oranje ovaal met witte hoofdletters, getekende bloemen in oranje, geel en groen en afgeronde kaarten.",
+    colors: {
+      background: "#fcf6ea",
+      surface: "#ffffff",
+      surfaceAlt: "#f4b52f",
+      text: "#3d2a1a",
+      muted: "#6b7b36",
+      line: "#f7d7b1",
+      accent: "#e8681f",
+      buttonBackground: "#e8681f",
+      buttonText: "#ffffff",
+      footerBackground: "#3f5a2b",
+      footerText: "#fdf3e1",
+      envelope: "#e8681f",
+      envelopeCard: "#fcf6ea",
+    },
+    headingFont: "League Spartan",
+    bodyFont: "Jost",
+    scriptFont: "Yellowtail",
+    buttonShape: "pill",
+    style: "mandarijn",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

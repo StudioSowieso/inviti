@@ -37,6 +37,8 @@ import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
 import { CheersBlockSection } from "./cheers";
 import { CheersEnvelope } from "./cheers-envelope";
+import { MandarijnBlockSection } from "./mandarijn";
+import { MandarijnEnvelope } from "./mandarijn-envelope";
 import { StijlvolBlockSection } from "./stijlvol";
 import { StijlvolEnvelope } from "./stijlvol-envelope";
 import { ZwartwitBlockSection } from "./zwartwit";
@@ -386,6 +388,7 @@ export function InvitationView({
   const cheers = theme.style === "cheers";
   const zwartwit = theme.style === "zwartwit";
   const stijlvol = theme.style === "stijlvol";
+  const mandarijn = theme.style === "mandarijn";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -425,7 +428,9 @@ export function InvitationView({
                   : raw.type === "location"
                     ? { ...raw, photo: resolvePhoto(raw.photo, LOCATION_PLACEHOLDER) }
                     : raw;
-            const section = stijlvol ? (
+            const section = mandarijn ? (
+              <MandarijnBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : stijlvol ? (
               <StijlvolBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : zwartwit ? (
               <ZwartwitBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -544,6 +549,8 @@ export function InvitationView({
         {stage !== "open" &&
           (config.animation === "reveal" ? (
             <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : mandarijn ? (
+            <MandarijnEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : stijlvol ? (
             <StijlvolEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : zwartwit ? (
