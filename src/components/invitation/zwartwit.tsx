@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
+import { HERO_PLACEHOLDER, withPlaceholder } from "@/lib/invitation/placeholders";
 import { useCountdown } from "./use-countdown";
 import { HandCircle, MonoPhoto, Rule, Tape } from "./zwartwit-art";
 
@@ -21,7 +22,7 @@ const serif = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 const sans = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 const CAPS = "uppercase tracking-[0.28em]";
 /** Voorbeeldfoto in het beginscherm zolang er geen eigen foto is gekozen (dezelfde als bij Lago). */
-export const ZWARTWIT_HERO_PHOTO = "/images/lago-hero.jpg";
+export const ZWARTWIT_HERO_PHOTO = HERO_PLACEHOLDER;
 const body = "text-[0.88rem] leading-[1.75] whitespace-pre-line";
 
 /** Titel in hoge hoofdletters met veel contrast, zoals op een moderne save the date. */
@@ -151,20 +152,21 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
   switch (block.type) {
     case "hero": {
       const k = nameScale(6, config.partner1, config.partner2);
+      const heroPhoto = withPlaceholder(block.photo, HERO_PLACEHOLDER);
       return (
         <section data-block="hero" className="relative overflow-hidden px-6 pt-12 pb-14" style={{ background: col("background"), color: col("text"), ...sans }}>
           <InvTitle className={`text-[0.6rem] ${CAPS}`} style={{ ...sans, color: col("text") }}>
             {block.eyebrow || "Wij gaan trouwen"}
           </InvTitle>
           <p
-            className="relative z-10 mt-9 -mb-[0.7rem] leading-[0.98] tracking-[0.01em] uppercase"
+            className={`relative z-10 mt-9 leading-[0.98] tracking-[0.01em] uppercase ${heroPhoto ? "-mb-[0.7rem]" : "mb-2"}`}
             style={{ ...serif, color: col("accent"), fontSize: `${3.4 * k}rem`, textShadow: "0 0 0.7rem var(--inv-background), 0 0 0.3rem var(--inv-background)" }}
           >
             <span className="block">{config.partner1}</span>
             <Amp size={`${3 * k}rem`} />
             <span className="block">{config.partner2}</span>
           </p>
-          <MonoPhoto src={block.photo || ZWARTWIT_HERO_PHOTO} ratio="1 / 1.04" mono={false} />
+          {heroPhoto && <MonoPhoto src={heroPhoto} ratio="1 / 1.04" mono={false} />}
           <div className="mt-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className={`text-[0.66rem] ${CAPS} tracking-[0.2em]`} style={{ ...sans, color: col("text") }}>

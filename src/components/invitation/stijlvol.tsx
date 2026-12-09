@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
+import { HERO_PLACEHOLDER, withPlaceholder } from "@/lib/invitation/placeholders";
 import { useCountdown } from "./use-countdown";
 import { ArchPhoto, Hair, Rule } from "./stijlvol-art";
 
@@ -21,7 +22,7 @@ const serif = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 const sans = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 const CAPS = "uppercase tracking-[0.28em]";
 /** Voorbeeldfoto in het beginscherm zolang er geen eigen foto is gekozen (dezelfde als bij Lago). */
-export const STIJLVOL_HERO_PHOTO = "/images/lago-hero.jpg";
+export const STIJLVOL_HERO_PHOTO = HERO_PLACEHOLDER;
 const body = "text-[0.88rem] leading-[1.8] whitespace-pre-line";
 
 /** Titel in gespatieerde hoofdletters. */
@@ -151,14 +152,21 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
   switch (block.type) {
     case "hero": {
       const k = nameScale(7, config.partner1, config.partner2);
+      const heroPhoto = withPlaceholder(block.photo, HERO_PLACEHOLDER);
       return (
         <section data-block="hero" className="relative overflow-hidden px-8 pt-12 pb-14 text-center" style={{ background: col("background"), color: col("text"), ...sans }}>
           <InvTitle className="text-[1.9rem] leading-none" style={{ ...script, color: col("muted") }}>
             {block.eyebrow || "Wij gaan trouwen"}
           </InvTitle>
-          <Hair dot="bottom" className="mt-5 h-9" />
-          <ArchPhoto src={block.photo || STIJLVOL_HERO_PHOTO} shape="pill" ratio="1 / 1.55" className="mx-auto w-[64%] max-w-[15rem]" />
-          <Hair dot="top" className="h-9" />
+          {heroPhoto ? (
+            <>
+              <Hair dot="bottom" className="mt-5 h-9" />
+              <ArchPhoto src={heroPhoto} shape="pill" ratio="1 / 1.55" className="mx-auto w-[64%] max-w-[15rem]" />
+              <Hair dot="top" className="h-9" />
+            </>
+          ) : (
+            <Hair className="mt-5 h-9" />
+          )}
           <p className="mt-6 leading-[1.2] tracking-[0.22em] uppercase" style={{ ...serif, fontWeight: 500, color: col("accent"), fontSize: `${1.9 * k}rem` }}>
             <span className="block">{config.partner1}</span>
             <And size={`${2.1 * k}rem`} />

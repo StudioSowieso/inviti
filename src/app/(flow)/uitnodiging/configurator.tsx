@@ -34,6 +34,7 @@ import type {
   ProgramItem,
 } from "@/lib/invitation/types";
 import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoIsBw } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
@@ -1322,7 +1323,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Foto"
               prefix="hero"
-              value={block.photo ?? ""}
+              value={block.photo ?? HERO_PLACEHOLDER}
               onChange={(url) => onChange({ photo: url })}
               hint="Komt in een pilvormig kader boven de namen. Een staande foto werkt het mooist. Vergeet niet op te slaan."
             />
@@ -1331,7 +1332,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Foto"
               prefix="hero"
-              value={block.photo ?? ""}
+              value={block.photo ?? HERO_PLACEHOLDER}
               onChange={(url) => onChange({ photo: url })}
               hint="Komt in het golvende kader, met de namen over de onderrand. Een staande foto werkt het mooist. Vergeet niet op te slaan."
             />
@@ -1341,7 +1342,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Foto"
               prefix="hero"
-              value={block.photo ?? ""}
+              value={block.photo ?? HERO_PLACEHOLDER}
               onChange={(url) => onChange({ photo: url })}
               hint="Met de namen in handschrift over de bovenrand. Een bijna vierkante foto werkt het mooist. Vergeet niet op te slaan."
             />
@@ -1350,7 +1351,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <PhotoField
               label="Achtergrondfoto"
               prefix="hero"
-              value={block.photo ?? ""}
+              value={block.photo ?? HERO_PLACEHOLDER}
               onChange={(url) => onChange({ photo: url })}
               hint="Komt als achtergrond achter de namen, met een groene laag eroverheen zodat de tekst leesbaar blijft. Een liggende of staande foto past zich aan. Vergeet niet op te slaan."
             />
@@ -1490,9 +1491,9 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
           <PhotoField
             label="Foto van de locatie"
             prefix="locatie"
-            value={block.photo ?? ""}
+            value={block.photo ?? LOCATION_PLACEHOLDER}
             onChange={(url) => onChange({ photo: url })}
-            hint="Laat je dit leeg, dan staat er een voorbeeldfoto. Vergeet niet op te slaan."
+            hint="Dit is een voorbeeldfoto. Verwijder hem als je geen foto bij de locatie wilt. Vergeet niet op te slaan."
           />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
           <div>

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { textCta } from "@/lib/invitation/format";
 import type { CSSProperties } from "react";
+import { LOCATION_PLACEHOLDER, withPlaceholder } from "@/lib/invitation/placeholders";
 import type { ImageBlock, LocationBlock, TextBlock } from "@/lib/invitation/types";
 import { parsePhoto } from "@/lib/invitation/photo-crop";
 import { CropImg } from "./story-photo";
 
-/** Voorbeeldfoto van de locatie zolang er geen eigen foto is gekozen. */
-export const LOCATION_PLACEHOLDER = "/images/locatie-placeholder.jpg";
+export { LOCATION_PLACEHOLDER };
 
 /**
  * De knop onder een tekstblok. Elk thema geeft zijn eigen knopstijl mee; zonder geldige link staat er niets.
@@ -71,12 +71,14 @@ export function LocationPhoto({
   style?: CSSProperties;
 }) {
   const arch = shape === "arch";
+  const photo = withPlaceholder(block.photo, LOCATION_PLACEHOLDER);
+  if (!photo) return null;
   return (
     <div
       className={`relative mx-auto overflow-hidden ${arch ? "w-[72%]" : "w-full"} ${className}`}
       style={{ aspectRatio: arch ? "4 / 5" : "4 / 3", borderRadius: arch ? "999px 999px 0 0" : "min(var(--inv-radius), 0.75rem)", ...style }}
     >
-      <CropImg src={block.photo || LOCATION_PLACEHOLDER} alt={block.title} />
+      <CropImg src={photo} alt={block.title} />
     </div>
   );
 }

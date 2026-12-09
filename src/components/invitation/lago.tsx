@@ -1,5 +1,6 @@
 "use client";
 
+import { HERO_PLACEHOLDER, withPlaceholder } from "@/lib/invitation/placeholders";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -21,7 +22,7 @@ const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 const body = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 
 /** Standaard achtergrondfoto van de beginpagina, tot iemand een eigen foto uploadt. */
-const LAGO_HERO_PHOTO = "/images/lago-hero.jpg";
+const LAGO_HERO_PHOTO = HERO_PLACEHOLDER;
 
 const CONTAINER: CSSProperties = { containerType: "inline-size" };
 
@@ -120,14 +121,15 @@ function Countdown({ date, time }: { date: string; time: string }) {
 export function LagoBlockSection({ block, config }: { block: Block; config: InvitationConfig; index?: number }) {
   const names = `${config.partner1} & ${config.partner2}`;
   const date = formatDateLong(config.date);
+  const heroPhoto = block.type === "hero" ? withPlaceholder(block.photo, LAGO_HERO_PHOTO) : "";
 
   switch (block.type) {
     case "hero":
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ ...CONTAINER }}>
-          <div className="relative flex flex-col items-center justify-center text-center" style={{ minHeight: "165cqw", padding: "16cqw 6cqw" }}>
+          <div className="relative flex flex-col items-center justify-center text-center" style={{ minHeight: "165cqw", padding: "16cqw 6cqw", background: col("footerBackground") }}>
             {/* Eigen foto (anders de standaardfoto van het thema) met een doorzichtige groene laag eroverheen, zodat de tekst leesbaar blijft */}
-            <StoryImg src={block.photo || LAGO_HERO_PHOTO} />
+            {heroPhoto && <StoryImg src={heroPhoto} />}
             <div aria-hidden="true" className="absolute inset-0" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${col("footerBackground")} 58%, transparent), color-mix(in srgb, ${col("footerBackground")} 74%, transparent))` }} />
             <InvTitle className="relative" aria-label={names} style={{ color: col("background") }}>
               <span className="block uppercase" style={{ ...heading, fontSize: `${20 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 0.98, letterSpacing: "0.02em" }}>

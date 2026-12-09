@@ -2,6 +2,7 @@ import { SUPABASE_URL } from "@/lib/supabase/config";
 import { normalizePhoto, parsePhoto } from "./photo-crop";
 import { normalizeRsvpQuestions } from "@/lib/rsvp-questions";
 import { normalizeLinkUrl, normalizeMapsUrl } from "./format";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER } from "./placeholders";
 import type {
   Block,
   DresscodeBlock,
@@ -16,8 +17,14 @@ const PHOTO_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`
 export function photoUrl(value: unknown): string {
   if (typeof value !== "string" || value.length >= 400) return "";
   const { url } = parsePhoto(value);
-  if (!url.startsWith(PHOTO_PREFIX) || /[\s"'<>]/.test(url)) return "";
+  const isPlaceholder = url === HERO_PLACEHOLDER || url === LOCATION_PLACEHOLDER;
+  if ((!url.startsWith(PHOTO_PREFIX) && !isPlaceholder) || /[\s"'<>]/.test(url)) return "";
   return normalizePhoto(value);
+}
+
+/** Voor blokken met een voorbeeldfoto: niet ingesteld blijft `undefined` (voorbeeld), een lege tekst betekent "geen foto". */
+function optionalPhoto(value: unknown): string | undefined {
+  return value === undefined || value === null ? undefined : photoUrl(value);
 }
 
 export const MAX_TEXT_BLOCKS = 10;
@@ -128,7 +135,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 
   switch (base.type) {
     case "hero":
-      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), photo: photoUrl(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
+      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
     case "countdown":
       return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), title: str(raw.title, base.title, 120) };
     case "story":
@@ -162,7 +169,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         title: str(raw.title, base.title, 120),
         address: str(raw.address, base.address),
         mapsUrl: normalizeMapsUrl(raw.mapsUrl),
-        photo: photoUrl(raw.photo),
+        photo: optionalPhoto(raw.photo),
         bw: typeof raw.bw === "boolean" ? raw.bw : undefined,
       };
     case "dresscode": {
