@@ -732,6 +732,35 @@ const EXTRA_PALETTES: Record<string, PaletteDef[]> = {
       },
     },
   ],
+  aurora: [
+    {
+      slug: "warm",
+      title: "Warm",
+      colors: {
+        accent: "#e0452e",
+        surfaceAlt: "#f7b58a",
+        line: "#f9d77a",
+        envelope: "#f2c9a8",
+        footerBackground: "#a63d2a",
+        footerText: "#fffdf8",
+      },
+    },
+    {
+      slug: "koel",
+      title: "Beige",
+      colors: {
+        background: "#f6efe4",
+        accent: "#d98a4e",
+        surfaceAlt: "#e8c9a8",
+        line: "#efd9a8",
+        envelope: "#e9dcc7",
+        footerBackground: "#9a7b55",
+        footerText: "#fffdf8",
+        muted: "#8a7360",
+        text: "#2d2620",
+      },
+    },
+  ],
   "tutti-frutti": [
     {
       slug: "framboos",
