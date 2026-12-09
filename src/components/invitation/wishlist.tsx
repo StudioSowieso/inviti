@@ -50,7 +50,7 @@ const SKINS: Record<ThemeStyle, Skin> = {
   winter: { backdrop: "background", card: { border: thin(70) }, name: caps(5.2, 0.14), button: "outline" },
   reis: { backdrop: "footerBackground", card: {}, name: caps(6.4), button: "solid" },
   zwartwit: { backdrop: "background", card: { border: thin(60) }, name: caps(5.4, 0.14), photo: { borderRadius: 0 }, button: "outline" },
-  aura: { backdrop: "background", card: { borderRadius: "0.4cqw", boxShadow: "0 2cqw 5cqw -3cqw rgb(60 30 10 / 0.35)" }, name: { ...heading, fontSize: "6.4cqw" }, photo: ARCH, button: "solid" },
+  aurora: { backdrop: "background", card: { borderRadius: "0.4cqw", boxShadow: "0 2cqw 5cqw -3cqw rgb(60 30 10 / 0.35)" }, name: { ...heading, fontSize: "6.4cqw" }, photo: ARCH, button: "solid" },
   mandarijn: { backdrop: "background", card: { borderRadius: "5cqw", boxShadow: "0 2cqw 5cqw -3cqw rgb(120 60 10 / 0.35)" }, name: { ...caps(5.6, 0.04), fontWeight: 700 }, photo: { borderRadius: "4cqw" }, button: "solid" },
   stijlvol: { backdrop: "background", card: { border: thin(60) }, name: caps(5.4, 0.2), photo: { borderRadius: "999px 999px 0 0" }, button: "outline" },
   cheers: { backdrop: "background", card: {}, name: { ...heading, fontSize: "9cqw" }, photo: { borderRadius: "1cqw" }, button: "solid" },

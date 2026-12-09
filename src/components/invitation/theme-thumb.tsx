@@ -15,7 +15,7 @@ import { Heart, WavyPhoto } from "./cheers-art";
 import { MonoPhoto, Tape } from "./zwartwit-art";
 import { ArchPhoto } from "./stijlvol-art";
 import { STRIPES } from "./mandarijn-art";
-import { AuraField } from "./aura-art";
+import { AuroraField } from "./aurora-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch } from "./lemon";
@@ -91,7 +91,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
     );
   }
 
-  if (theme.style === "aura") {
+  if (theme.style === "aurora") {
     const vars = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v])), "--u": "min(1.2cqw, 0.88cqh)" };
     const u = (n: number) => `calc(var(--u) * ${n})`;
     const hd = { fontFamily: fontStack(theme.headingFont), lineHeight: 1.05 } as CSSProperties;
@@ -99,8 +99,8 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
     return (
       <div className="relative overflow-hidden rounded-xl" style={{ ...vars, color: c.text, containerType: "size" } as CSSProperties}>
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
-        <AuraField className="h-full [&>div:last-child]:h-full">
-          <div className="absolute left-1/2 -translate-x-1/2 text-center" style={{ top: "9cqh", bottom: "9cqh", width: u(70), background: c.surface, boxShadow: "0 2cqw 4cqw -2cqw rgb(40 20 10 / 0.5)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+        <AuroraField className="h-full [&>div:last-child]:h-full">
+          <div className="absolute left-1/2 -translate-x-1/2 text-center" style={{ top: "15cqh", bottom: "13cqh", width: u(62), background: c.surface, boxShadow: "0 2cqw 4cqw -2cqw rgb(40 20 10 / 0.5)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
             <p style={{ ...small, fontSize: u(2.8), color: c.muted }}>Wij gaan trouwen</p>
             <p style={{ ...hd, fontSize: u(11.5), marginTop: u(6) }}>
               Emma
@@ -110,7 +110,7 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             <span style={{ display: "block", width: u(9), height: 1, background: c.text, opacity: 0.6, marginTop: u(7) }} />
             <p style={{ ...hd, fontSize: u(4.6), marginTop: u(5) }}>12 september 2027</p>
           </div>
-        </AuraField>
+        </AuroraField>
       </div>
     );
   }

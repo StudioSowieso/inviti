@@ -581,18 +581,18 @@ const THEMES: ThemeInput[] = [
     style: "mandarijn",
   },
   {
-    slug: "aura",
-    title: "Aura",
+    slug: "aurora",
+    title: "Aurora",
     description:
-      "Zachte, korrelige kleurverlopen in oranje, perzik, hemelsblauw en diepgroen met een lichte papieren kaart in het midden, fijne serifnamen en dunne lijnen.",
+      "Grote, zachte, korrelige kleurverlopen in oranje, roze, geel, hemelsblauw en diepgroen waar dun wit serif direct op staat, met lichte papieren kaarten en een gloeiende bol.",
     colors: {
       background: "#f7f0e6",
       surface: "#fffdf8",
-      surfaceAlt: "#f6b8a0",
+      surfaceAlt: "#f4a3b8",
       text: "#2b2420",
       muted: "#8a6f62",
-      line: "#e8d9cb",
-      accent: "#e8661f",
+      line: "#f6d36a",
+      accent: "#f0612a",
       buttonBackground: "#2b2420",
       buttonText: "#fffdf8",
       footerBackground: "#3f6f3a",
@@ -602,9 +602,9 @@ const THEMES: ThemeInput[] = [
     },
     headingFont: "Gloock",
     bodyFont: "Jost",
-    scriptFont: "Yellowtail",
+    scriptFont: "Cormorant Garamond",
     buttonShape: "square",
-    style: "aura",
+    style: "aurora",
   },
 ];
 
