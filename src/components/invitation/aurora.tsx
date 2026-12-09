@@ -187,18 +187,18 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
 
     case "program":
       return (
-        <AuroraField shade variant={2} className="px-7 py-20 text-center" style={{ color: col("surface"), ...sans }}>
+        <AuroraField shade={0.36} variant={2} className="px-7 py-20 text-center" style={{ color: col("surface"), ...sans }}>
           <Eyebrow color="surface">{block.eyebrow}</Eyebrow>
           <Light size="2.7rem">{block.title}</Light>
-          <ul className="mx-auto mt-10 max-w-[20rem] text-left" style={glow}>
+          <ul className="mx-auto mt-10 max-w-[20rem] text-left" style={{ textShadow: "0 0 1rem rgb(70 25 10 / 0.5), 0 1px 2px rgb(70 25 10 / 0.35)" }}>
             {block.items.map((item, i) => (
               <li key={i} className="flex gap-5 py-5" style={{ borderTop: "1px solid color-mix(in srgb, currentColor 60%, transparent)", borderBottom: i === block.items.length - 1 ? "1px solid color-mix(in srgb, currentColor 60%, transparent)" : "none" }}>
-                <p className="w-12 shrink-0 pt-2 text-[0.62rem] font-medium tracking-[0.12em]">{item.time}</p>
+                <p className="w-12 shrink-0 pt-2 text-[0.66rem] font-semibold tracking-[0.12em]">{item.time}</p>
                 <div className="min-w-0">
-                  <p className="text-[1.5rem] leading-[1.1]" style={thin}>
+                  <p className="text-[1.5rem] leading-[1.1]" style={{ ...thin, fontWeight: 600 }}>
                     {item.title}
                   </p>
-                  {item.subtitle && <p className="mt-1.5 text-[0.78rem] leading-[1.6] opacity-90">{item.subtitle}</p>}
+                  {item.subtitle && <p className="mt-1.5 text-[0.8rem] leading-[1.6] font-medium">{item.subtitle}</p>}
                 </div>
               </li>
             ))}

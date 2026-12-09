@@ -52,11 +52,11 @@ export function Grain({ opacity = 0.55 }: { opacity?: number }) {
 }
 
 /** Vlak met kleurverloop en korrel; kinderen komen erboven. */
-export function AuroraField({ children, className = "", style, variant = 0, shade = false }: { children?: ReactNode; className?: string; style?: CSSProperties; variant?: 0 | 1 | 2; shade?: boolean }) {
+export function AuroraField({ children, className = "", style, variant = 0, shade = false }: { children?: ReactNode; className?: string; style?: CSSProperties; variant?: 0 | 1 | 2; shade?: boolean | number }) {
   return (
     <div className={`relative isolate overflow-hidden ${className}`} style={{ backgroundImage: auroraGradient(variant), ...style }}>
       <Grain />
-      {shade && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "rgb(90 40 20 / 0.18)" }} />}
+      {shade && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `rgb(90 40 20 / ${typeof shade === "number" ? shade : 0.18})` }} />}
       <div className="relative">{children}</div>
     </div>
   );
