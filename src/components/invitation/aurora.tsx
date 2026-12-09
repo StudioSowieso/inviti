@@ -187,7 +187,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
 
     case "program":
       return (
-        <AuroraField shade={0.36} variant={2} className="px-7 py-20 text-center" style={{ color: col("surface"), ...sans }}>
+        <AuroraField shade={0.12} variant={2} className="px-7 py-20 text-center" style={{ color: col("surface"), ...sans }}>
           <Eyebrow color="surface">{block.eyebrow}</Eyebrow>
           <Light size="2.7rem">{block.title}</Light>
           <ul className="mx-auto mt-10 max-w-[20rem] text-left" style={{ textShadow: "0 0 1rem rgb(70 25 10 / 0.5), 0 1px 2px rgb(70 25 10 / 0.35)" }}>

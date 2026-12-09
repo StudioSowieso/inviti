@@ -56,7 +56,7 @@ export function AuroraField({ children, className = "", style, variant = 0, shad
   return (
     <div className={`relative isolate overflow-hidden ${className}`} style={{ backgroundImage: auroraGradient(variant), ...style }}>
       <Grain />
-      {shade && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `rgb(90 40 20 / ${typeof shade === "number" ? shade : 0.18})` }} />}
+      {shade && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `rgb(90 40 20 / ${typeof shade === "number" ? shade : 0.07})` }} />}
       <div className="relative">{children}</div>
     </div>
   );
