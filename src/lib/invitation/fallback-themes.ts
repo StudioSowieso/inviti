@@ -602,7 +602,7 @@ const THEMES: ThemeInput[] = [
     },
     headingFont: "Gloock",
     bodyFont: "Jost",
-    scriptFont: "Cormorant Garamond",
+    scriptFont: "Playfair Display",
     buttonShape: "square",
     style: "aurora",
   },

@@ -24,7 +24,7 @@ const FONTS = [
 ];
 
 // Sierlettertypes voor namen en afsluiting (alleen zichtbaar bij de stijlen "Landschap", "Blad", "Strak", "Zoet" en "Limoen").
-const SCRIPT_FONTS = ["Cormorant Garamond", "Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock", "Covered By Your Grace"];
+const SCRIPT_FONTS = ["Playfair Display", "Cormorant Garamond", "Great Vibes", "Pinyon Script", "Allura", "Mrs Saint Delafield", "Yellowtail", "Kaushan Script", "Young Serif", "Gloock", "Covered By Your Grace"];
 
 const colorField = (name: string, title: string, description: string) =>
   defineField({
