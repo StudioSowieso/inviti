@@ -6,6 +6,7 @@ import { InvHeading } from "./inv-title";
 import { fontStack, googleFontsHref, themeFonts, scriptFontFor } from "@/lib/invitation/fonts";
 import {
   formatDateLong,
+  photoIsBw,
   blockKey,
   formatDateUpper,
   mapsHref,
@@ -457,11 +458,21 @@ export function InvitationView({
             ) : (
               <BlockSection key={blockKey(b)} block={b} config={config} />
             );
-            if (!extra || b.type !== "footer") return section;
+            // Foto's in zwart-wit: de wrapper heeft geen eigen vak (display: contents), globals.css maakt de foto's erin grijs.
+            const bw = (b.type === "hero" || b.type === "story" || b.type === "location" || b.type === "image") && photoIsBw(b, theme.style);
+            const shown =
+              b.type === "hero" || b.type === "story" || b.type === "location" || b.type === "image" ? (
+                <div key={blockKey(b)} className="contents" data-bw={bw ? "" : undefined}>
+                  {section}
+                </div>
+              ) : (
+                section
+              );
+            if (!extra || b.type !== "footer") return shown;
             return (
               <Fragment key="extra">
                 {extra}
-                {section}
+                {shown}
               </Fragment>
             );
           })}

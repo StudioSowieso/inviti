@@ -164,7 +164,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
             <Amp size={`${3 * k}rem`} />
             <span className="block">{config.partner2}</span>
           </p>
-          <MonoPhoto src={block.photo || ZWARTWIT_HERO_PHOTO} ratio="1 / 1.04" />
+          <MonoPhoto src={block.photo || ZWARTWIT_HERO_PHOTO} ratio="1 / 1.04" mono={false} />
           <div className="mt-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className={`text-[0.66rem] ${CAPS} tracking-[0.2em]`} style={{ ...sans, color: col("text") }}>
@@ -205,7 +205,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
           {block.photo && (
             <div className="relative mx-auto mt-8 w-[84%]">
               <Tape className="absolute -top-3 left-1/2 z-10 w-[38%] -translate-x-1/2 -rotate-3" />
-              <MonoPhoto src={block.photo} ratio="4 / 5" />
+              <MonoPhoto src={block.photo} ratio="4 / 5" mono={false} />
             </div>
           )}
           <p className={`mt-8 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
@@ -217,7 +217,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
     case "image":
       return (
         <Sec type={blockKey(block)}>
-          <BlockImage block={block} mono />
+          <BlockImage block={block} />
         </Sec>
       );
 
@@ -271,7 +271,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
             {block.title}
           </Script>
           <Rule className="mt-6" />
-          <LocationPhoto block={block} mono className="mt-6" />
+          <LocationPhoto block={block} className="mt-6" />
           <p className={`mt-5 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
             {block.address}
           </p>

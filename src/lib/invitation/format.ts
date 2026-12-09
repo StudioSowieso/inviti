@@ -139,3 +139,11 @@ export function nameScale(fits: number, ...names: string[]) {
   const longest = Math.max(1, ...names.map((n) => n.trim().length));
   return Math.max(0.4, Math.min(1, fits / longest));
 }
+
+/** Thema's waarin foto's standaard in zwart-wit staan (de gebruiker kan altijd zelf kiezen). */
+const BW_DEFAULT_STYLES = ["zwartwit", "modern", "reis", "cheers"];
+
+/** Staat de foto van dit blok in zwart-wit? Een eigen keuze gaat voor, anders geldt de standaard van het thema. */
+export function photoIsBw(block: { bw?: boolean }, style: string) {
+  return typeof block.bw === "boolean" ? block.bw : BW_DEFAULT_STYLES.includes(style);
+}

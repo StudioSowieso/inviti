@@ -297,7 +297,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
           <Text>{block.text}</Text>
           <div className="relative overflow-hidden" style={{ aspectRatio: "6 / 5", borderRadius: "4cqw", background: mix(CREAM, 12), marginTop: "8cqw" }}>
             {block.photo ? (
-              <StoryImg src={block.photo} className="grayscale" />
+              <StoryImg src={block.photo} />
             ) : (
               <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
                 <Plane style={{ width: "16cqw", color: mix(CREAM, 55), rotate: "45deg" }} />

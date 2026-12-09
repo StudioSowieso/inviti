@@ -34,7 +34,7 @@ import type {
   ProgramItem,
 } from "@/lib/invitation/types";
 import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
-import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl } from "@/lib/invitation/format";
+import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoIsBw } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
@@ -1063,6 +1063,35 @@ function Row({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2">{children}</div>;
 }
 
+// ---------- Kleur of zwart-wit ----------
+
+/** Schakelaar onder een foto: in kleur laten staan of door de tool in zwart-wit laten omzetten. */
+function PhotoTone({ block, themeStyle, onChange }: { block: { bw?: boolean }; themeStyle?: string; onChange: (p: Record<string, unknown>) => void }) {
+  const bw = photoIsBw(block, themeStyle ?? "");
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-medium">Kleur van de foto</p>
+      <div role="radiogroup" aria-label="Kleur van de foto" className="inline-flex rounded-full border border-line p-0.5 text-sm">
+        {[
+          { id: false, label: "Kleur" },
+          { id: true, label: "Zwart-wit" },
+        ].map((o) => (
+          <button
+            key={String(o.id)}
+            type="button"
+            role="radio"
+            aria-checked={bw === o.id}
+            onClick={() => onChange({ bw: o.id })}
+            className={`rounded-full px-4 py-1.5 transition ${bw === o.id ? "bg-forest text-paper" : "text-muted hover:text-forest"}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ---------- Foto uploaden ----------
 
 function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }: { value: string; onChange: (url: string) => void; label?: string; hint?: string; prefix?: string }) {
@@ -1177,13 +1206,14 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
               hint="Komt in een pilvormig kader boven de namen. Een staande foto werkt het mooist. Vergeet niet op te slaan."
             />
           )}
+          {(themeStyle === "stijlvol" || themeStyle === "zwartwit" || themeStyle === "lago") && <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />}
           {themeStyle === "zwartwit" && (
             <PhotoField
               label="Foto"
               prefix="hero"
               value={block.photo ?? ""}
               onChange={(url) => onChange({ photo: url })}
-              hint="Wordt in zwart-wit getoond, met de namen in handschrift over de bovenrand. Een bijna vierkante foto werkt het mooist. Vergeet niet op te slaan."
+              hint="Met de namen in handschrift over de bovenrand. Een bijna vierkante foto werkt het mooist. Vergeet niet op te slaan."
             />
           )}
           {themeStyle === "lago" && (
@@ -1215,6 +1245,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
           </Row>
           <TextArea label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
           <PhotoField value={block.photo ?? ""} onChange={(url) => onChange({ photo: url })} />
+          <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
         </>
       );
 
@@ -1263,6 +1294,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             onChange={(url) => onChange({ photo: url })}
             hint="De hele afbeelding wordt getoond, zonder bijsnijden. Zonder afbeelding zien gasten dit blok niet. Vergeet niet op te slaan."
           />
+          <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
           <Input label="Bijschrift" hint="Optioneel" value={block.caption} onChange={(v) => onChange({ caption: v.slice(0, 200) })} />
         </>
       );
@@ -1331,6 +1363,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             onChange={(url) => onChange({ photo: url })}
             hint="Laat je dit leeg, dan staat er een voorbeeldfoto. Vergeet niet op te slaan."
           />
+          <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
           <div>
             <Input
               label="Google Maps-link"

@@ -654,3 +654,8 @@ summary::-webkit-details-marker {
     }
   }
 }
+
+/* Foto's in een uitnodiging-blok dat op zwart-wit staat (zie photoIsBw in lib/invitation/format.ts). */
+[data-bw] img {
+  filter: grayscale(1) contrast(1.06);
+}

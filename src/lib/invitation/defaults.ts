@@ -124,7 +124,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 
   switch (base.type) {
     case "hero":
-      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), photo: photoUrl(raw.photo) };
+      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), photo: photoUrl(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
     case "countdown":
       return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), title: str(raw.title, base.title, 120) };
     case "story":
@@ -135,6 +135,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         title: str(raw.title, base.title, 120),
         text: str(raw.text, base.text),
         photo: photoUrl(raw.photo),
+        bw: typeof raw.bw === "boolean" ? raw.bw : undefined,
       };
     case "program": {
       const items = Array.isArray(raw.items)
@@ -158,6 +159,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         address: str(raw.address, base.address),
         mapsUrl: normalizeMapsUrl(raw.mapsUrl),
         photo: photoUrl(raw.photo),
+        bw: typeof raw.bw === "boolean" ? raw.bw : undefined,
       };
     case "dresscode": {
       const colors = Array.isArray(raw.colors)
@@ -224,7 +226,7 @@ export function mergeBlocks(rawList: unknown, base: Block[]): Block[] {
               buttonLabel: str(rb.buttonLabel, "", 40),
               buttonUrl: normalizeLinkUrl(rb.buttonUrl),
             }
-          : { type: "image", id, enabled, photo: photoUrl(rb.photo), caption: str(rb.caption, "", 200) },
+          : { type: "image", id, enabled, photo: photoUrl(rb.photo), caption: str(rb.caption, "", 200), bw: typeof rb.bw === "boolean" ? rb.bw : undefined },
       );
       continue;
     }

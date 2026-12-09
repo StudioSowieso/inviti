@@ -71,10 +71,11 @@ export type InvitationTheme = {
 export type ProgramItem = { time: string; title: string; subtitle: string };
 
 /** `photo` (optioneel) is de achtergrondfoto van het beginscherm in thema's die dat ondersteunen (zoals "lago"). */
-export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; photo?: string };
+/** `bw` (optioneel) bij blokken met een foto: true = zwart-wit, false = kleur, leeg = de standaard van het thema. */
+export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; photo?: string; bw?: boolean };
 export type CountdownBlock = { type: "countdown"; enabled: boolean; eyebrow: string; title: string };
 /** `photo` is de openbare URL van een geüploade foto in de bucket "invitation-photos" (leeg = geen foto). */
-export type StoryBlock = { type: "story"; enabled: boolean; eyebrow: string; title: string; text: string; photo?: string };
+export type StoryBlock = { type: "story"; enabled: boolean; eyebrow: string; title: string; text: string; photo?: string; bw?: boolean };
 export type ProgramBlock = {
   type: "program";
   enabled: boolean;
@@ -92,6 +93,7 @@ export type LocationBlock = {
   mapsUrl?: string;
   /** Openbare URL van een geüploade foto van de locatie (leeg = voorbeeldfoto). */
   photo?: string;
+  bw?: boolean;
 };
 export type DresscodeBlock = {
   type: "dresscode";
@@ -115,7 +117,7 @@ export type RsvpBlock = {
  */
 export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string };
 /** Een extra afbeelding (foto uit de eigen bucket) met een optioneel bijschrift. Er kunnen er meerdere zijn. */
-export type ImageBlock = { type: "image"; id: string; enabled: boolean; photo: string; caption: string };
+export type ImageBlock = { type: "image"; id: string; enabled: boolean; photo: string; caption: string; bw?: boolean };
 export type FooterBlock = { type: "footer"; enabled: boolean; closing: string; contactEmail: string };
 
 export type Block =

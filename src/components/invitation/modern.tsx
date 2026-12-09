@@ -280,7 +280,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           <div className="relative -mx-6 mb-10 h-[23rem]">
             {block.photo ? (
               <div className="absolute top-0 left-[1.6rem] h-[21rem] w-[14.5rem] overflow-hidden">
-                <StoryImg src={block.photo} className="grayscale" />
+                <StoryImg src={block.photo} />
               </div>
             ) : (
               <>

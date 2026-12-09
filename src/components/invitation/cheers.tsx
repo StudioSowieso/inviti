@@ -89,7 +89,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
             {block.eyebrow || "Jullie zijn uitgenodigd"}
           </InvTitle>
           <div className="relative mt-5">
-            <WavyPhoto src={block.photo} className="mx-auto w-[82%]" />
+            <WavyPhoto src={block.photo} mono={false} className="mx-auto w-[82%]" />
             {/* de namen vallen over de onderrand van het kader */}
             <p
               className="absolute -bottom-[3.2rem] left-[-1%] leading-[0.98] -rotate-[5deg]"
@@ -144,7 +144,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
           <Marker size="2.8rem" className="-rotate-2">
             {block.title}
           </Marker>
-          {block.photo && <WavyPhoto src={block.photo} className="mx-auto mt-6 w-[78%]" />}
+          {block.photo && <WavyPhoto src={block.photo} mono={false} className="mx-auto mt-6 w-[78%]" />}
           <p className={`mt-6 ml-auto max-w-[19rem] text-right ${body}`} style={{ color: col("text") }}>
             {block.text}
           </p>

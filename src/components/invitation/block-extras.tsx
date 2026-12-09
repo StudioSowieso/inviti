@@ -19,7 +19,7 @@ export function TextCta({ block, children }: { block: TextBlock; children: (cta:
  * Zonder foto staat er een leeg kader; dat is alleen in de editor te zien (zie InvitationView).
  * Het bijschrift neemt de tekstkleur van het omringende vlak over.
  */
-export function BlockImage({ block, mono = false }: { block: ImageBlock; mono?: boolean }) {
+export function BlockImage({ block }: { block: ImageBlock }) {
   return (
     <figure className="relative">
       {block.photo ? (
@@ -30,7 +30,7 @@ export function BlockImage({ block, mono = false }: { block: ImageBlock; mono?: 
           loading="lazy"
           decoding="async"
           className="block h-auto w-full"
-          style={{ borderRadius: "min(var(--inv-radius), 0.75rem)", ...(mono ? { filter: "grayscale(1) contrast(1.06)" } : {}) }}
+          style={{ borderRadius: "min(var(--inv-radius), 0.75rem)" }}
         />
       ) : (
         <div className="grid aspect-[4/3] w-full place-items-center border border-dashed border-current text-[0.65rem] opacity-60">
@@ -48,18 +48,16 @@ export function BlockImage({ block, mono = false }: { block: ImageBlock; mono?: 
 
 /**
  * De foto van de locatie. Zonder eigen foto staat er een voorbeeldfoto. Elk thema bepaalt zelf de marge
- * (className of style) en kan kiezen voor een rechthoek of een boog; `mono` maakt de foto zwart-wit.
+ * (className of style) en kan kiezen voor een rechthoek of een boog.
  */
 export function LocationPhoto({
   block,
   shape = "rect",
-  mono = false,
   className = "",
   style,
 }: {
   block: LocationBlock;
   shape?: "rect" | "arch";
-  mono?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -76,7 +74,6 @@ export function LocationPhoto({
         loading="lazy"
         decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
-        style={mono ? { filter: "grayscale(1) contrast(1.06)" } : undefined}
       />
     </div>
   );
