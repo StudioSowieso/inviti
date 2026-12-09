@@ -555,8 +555,8 @@ const THEMES: ThemeInput[] = [
     style: "stijlvol",
   },
   {
-    slug: "mandarijn",
-    title: "Mandarijn",
+    slug: "tutti-frutti",
+    title: "Tutti Frutti",
     description:
       "Vrolijk en zonnig: gele banen, een grote oranje ovaal met witte hoofdletters, getekende bloemen in oranje, geel en groen en afgeronde kaarten.",
     colors: {

@@ -129,7 +129,7 @@ export const invitationTheme = defineType({
           { title: "Reis (reisticket op donkerblauw, wereldbol, vluchtroutes, stempels, kalender met hartje)", value: "reis" },
           { title: "Terra (terracotta op wit papier, datum onder elkaar, dunne lijnen, hoofdletternamen met sierlijk 'en', gestreepte boog)", value: "terra" },
           { title: "Zwart-wit (rustige fotokaart: hoge hoofdletter-titels over een zwart-wit foto, kleine hoofdletters, plakband, kalender met omcirkelde trouwdag)", value: "zwartwit" },
-          { title: "Mandarijn (vrolijk oranje, geel en groen: gele banen, grote oranje ovaal met witte hoofdletters, getekende bloemen, afgeronde kaarten)", value: "mandarijn" },
+          { title: "Tutti Frutti (vrolijk oranje, geel en groen: gele banen, grote oranje ovaal met witte hoofdletters, getekende bloemen, afgeronde kaarten)", value: "mandarijn" },
           { title: "Stijlvol (elegante kaart op crèmepapier: foto in een pil of boog met dun kader, gespatieerde hoofdletternamen met handschrift-'en', datum met de dag in het midden)", value: "stijlvol" },
           { title: "Lang leve (crèmepapier, stiftletters in felle kleur, zwart-wit foto met golvend kader, datum in slab-kapitalen)", value: "cheers" },
           { title: "Groots (enorme handschriftnamen, kleine hoofdletters, dunne lijnen, één inktkleur)", value: "groots" },

@@ -12,7 +12,7 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
   { id: "modern", title: "Modern", slugs: ["modern", "zwart-wit", "stijlvol", "creme-taupe", "lago", "groots"] },
   { id: "kleurrijk", title: "Kleurrijk", slugs: ["sweet", "sunset", "cheers", "lemon", "burgundy"] },
   { id: "natuur", title: "Natuur", slugs: ["nature", "leaf", "flowers", "landgoed", "klaproos", "winter"] },
-  { id: "feestelijk", title: "Feestelijk", slugs: ["bourgondisch", "illustrated", "terra", "mandarijn", "jullie-reis"] },
+  { id: "feestelijk", title: "Feestelijk", slugs: ["bourgondisch", "illustrated", "terra", "tutti-frutti", "jullie-reis"] },
 ];
 
 /** Categorie die bij het openen van het scherm openstaat. */
