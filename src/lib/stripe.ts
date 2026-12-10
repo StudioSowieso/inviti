@@ -99,7 +99,7 @@ function checkoutParams(opts: { userId: string; email: string | null; origin: st
   // Onder de betaalknop: verwijzing naar de voorwaarden en het herroepingsrecht (Stripe toont markdown-links).
   p.set(
     "custom_text[submit][message]",
-    `Door te betalen ga je akkoord met onze [algemene voorwaarden](${opts.origin}/voorwaarden). Je kunt binnen 14 dagen zonder opgaaf van reden je geld terugvragen.`,
+    `Door te betalen ga je akkoord met onze [algemene voorwaarden](${opts.origin}/voorwaarden). Je kunt binnen 14 dagen zonder opgaaf van reden je geld terugvragen, zolang je nog niets hebt verstuurd.`,
   );
   p.set("metadata[user_id]", opts.userId);
   p.set("payment_intent_data[metadata][user_id]", opts.userId);
