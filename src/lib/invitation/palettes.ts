@@ -732,7 +732,7 @@ const EXTRA_PALETTES: Record<string, PaletteDef[]> = {
       },
     },
   ],
-  groovy: [
+  funky: [
     {
       slug: "mint",
       title: "Roze en framboos",

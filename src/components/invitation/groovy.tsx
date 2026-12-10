@@ -197,7 +197,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
     case "location":
       return (
         <Sec type="location" bg={col("background")}>
-          <WavyCard wide className="mx-auto max-w-[22rem]" fill={col("envelope")} stroke="#fff" strokeWidth={10}>
+          <WavyCard className="mx-auto max-w-[22rem]" fill={col("envelope")} stroke="#fff" strokeWidth={10}>
             <div className="px-7 py-12 text-center">
               <Eyebrow color={col("text")}>{block.eyebrow}</Eyebrow>
               <Title>{block.title}</Title>

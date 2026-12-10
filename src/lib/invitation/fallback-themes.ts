@@ -607,8 +607,8 @@ const THEMES: ThemeInput[] = [
     style: "aurora",
   },
   {
-    slug: "groovy",
-    title: "Groovy",
+    slug: "funky",
+    title: "Funky",
     description:
       "Jaren-zeventigdrukwerk: kaarten met een vloeiende golvende lila rand, grote gestapelde letters op rood-oranje, madeliefjes en een mix van lila, roze en mintgroen.",
     colors: {
