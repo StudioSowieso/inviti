@@ -237,16 +237,17 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
 
     case "rsvp":
       return (
-        <AuroraField shade className="px-7 py-24 text-center" style={{ color: col("surface"), ...sans }}>
-          <Eyebrow color="surface">{block.eyebrow}</Eyebrow>
-          <Light size="3.3rem" className="mx-auto max-w-[17rem]">
-            {block.title}
-          </Light>
-          <p className={`mx-auto mt-7 max-w-[16rem] ${body}`} style={glow}>
-            {block.text}
-          </p>
-          <div className="mt-10">
-            <Button light>{block.buttonLabel}</Button>
+        <AuroraField variant={2} className="px-[12%] pt-[16%] pb-[12%]" style={{ color: col("text"), ...sans }}>
+          <div className="flex flex-col items-center px-5 py-14 text-center" style={{ background: col("surface"), boxShadow: "0 1rem 2rem -1.2rem rgb(40 20 10 / 0.5)" }}>
+            <Eyebrow>{block.eyebrow}</Eyebrow>
+            <Title size="2.6rem" className="mx-auto max-w-[14rem]">
+              {block.title}
+            </Title>
+            <span aria-hidden="true" className="mt-7 block h-px w-9" style={{ background: "currentColor" }} />
+            <p className={`mx-auto mt-7 max-w-[14rem] ${body}`}>{block.text}</p>
+            <div className="mt-9">
+              <Button>{block.buttonLabel}</Button>
+            </div>
           </div>
         </AuroraField>
       );
