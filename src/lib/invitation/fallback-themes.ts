@@ -606,6 +606,32 @@ const THEMES: ThemeInput[] = [
     buttonShape: "square",
     style: "aurora",
   },
+  {
+    slug: "groovy",
+    title: "Groovy",
+    description:
+      "Jaren-zeventigdrukwerk: kaarten met een golvende lila rand, grote gestapelde letters op klaproosrood, madeliefjes en een mix van lila, flamingo, olijf en babyblauw.",
+    colors: {
+      background: "#fdf5ee",
+      surface: "#ffffff",
+      surfaceAlt: "#d9add1",
+      text: "#3a1a2e",
+      muted: "#8a4a6e",
+      line: "#f69593",
+      accent: "#e26728",
+      buttonBackground: "#e26728",
+      buttonText: "#ffffff",
+      footerBackground: "#aea434",
+      footerText: "#3a1a2e",
+      envelope: "#cbcadc",
+      envelopeCard: "#fdf5ee",
+    },
+    headingFont: "Caprasimo",
+    bodyFont: "Jost",
+    scriptFont: "Yellowtail",
+    buttonShape: "pill",
+    style: "groovy",
+  },
 ];
 
 export const FALLBACK_THEMES: InvitationTheme[] = THEMES.map((t) => ({

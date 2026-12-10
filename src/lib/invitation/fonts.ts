@@ -12,6 +12,7 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   "DM Serif Display": { css2: "DM+Serif+Display:ital@0;1", kind: "serif" },
   "EB Garamond": { css2: "EB+Garamond:ital,wght@0,400;0,500;0,600;1,400", kind: "serif" },
   Italiana: { css2: "Italiana", kind: "serif" },
+  Caprasimo: { css2: "Caprasimo", kind: "serif" },
   Gloock: { css2: "Gloock", kind: "serif" },
   "Young Serif": { css2: "Young+Serif", kind: "serif" },
   Oranienbaum: { css2: "Oranienbaum", kind: "serif" },

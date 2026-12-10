@@ -16,6 +16,7 @@ import { MonoPhoto, Tape } from "./zwartwit-art";
 import { ArchPhoto } from "./stijlvol-art";
 import { STRIPES } from "./mandarijn-art";
 import { AuroraField } from "./aurora-art";
+import { WavyCard as GroovyCard } from "./groovy-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
 import { LemonBranch } from "./lemon";
@@ -86,6 +87,29 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             </div>
             <p style={{ ...hd, fontSize: "4.6cqw", letterSpacing: "0.16em" }}>12.09.2027</p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "groovy") {
+    const vars = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v])), "--u": "min(1.2cqw, 0.88cqh)" };
+    const u = (n: number) => `calc(var(--u) * ${n})`;
+    const hd = { fontFamily: fontStack(theme.headingFont), lineHeight: 1 } as CSSProperties;
+    const sc = { fontFamily: fontStack(theme.scriptFont), lineHeight: 1 } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: `color-mix(in srgb, ${c.line} 22%, ${c.background})`, color: c.text, containerType: "size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="absolute left-1/2 -translate-x-1/2" style={{ top: "9cqh", bottom: "9cqh", width: u(66) }}>
+        <GroovyCard full className="h-full" strokeWidth={5}>
+          <div className="flex h-full flex-col items-center justify-center text-center">
+            <p style={{ fontFamily: fontStack(theme.bodyFont), fontSize: u(2.6), color: c.muted, letterSpacing: "0.06em" }}>Wij gaan trouwen</p>
+            <p style={{ ...hd, fontSize: u(11), color: c.accent, marginTop: u(5) }}>Emma</p>
+            <p style={{ ...sc, fontSize: u(9), color: c.accent }}>&amp;</p>
+            <p style={{ ...hd, fontSize: u(11), color: c.accent }}>Finn</p>
+            <p style={{ ...hd, fontSize: u(4), color: c.muted, marginTop: u(6) }}>12 september 2027</p>
+          </div>
+        </GroovyCard>
         </div>
       </div>
     );

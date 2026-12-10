@@ -732,6 +732,38 @@ const EXTRA_PALETTES: Record<string, PaletteDef[]> = {
       },
     },
   ],
+  groovy: [
+    {
+      slug: "mint",
+      title: "Mint en roze",
+      colors: {
+        background: "#f7fbf6",
+        surfaceAlt: "#c2e3cc",
+        line: "#f6a6b3",
+        accent: "#e8553c",
+        envelope: "#e7d6ef",
+        footerBackground: "#e4a8c4",
+        footerText: "#26302a",
+        muted: "#4f7a62",
+        text: "#26302a",
+      },
+    },
+    {
+      slug: "zon",
+      title: "Zonnig geel",
+      colors: {
+        background: "#fff8e8",
+        surfaceAlt: "#f8d55a",
+        line: "#f3a9a0",
+        accent: "#c8372d",
+        envelope: "#f2e3b8",
+        footerBackground: "#7f8a2e",
+        footerText: "#fff8e8",
+        muted: "#8a5a1c",
+        text: "#3a2210",
+      },
+    },
+  ],
   aurora: [
     {
       slug: "warm",

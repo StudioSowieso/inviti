@@ -37,6 +37,8 @@ import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
 import { CheersBlockSection } from "./cheers";
 import { CheersEnvelope } from "./cheers-envelope";
+import { GroovyBlockSection } from "./groovy";
+import { GroovyEnvelope } from "./groovy-envelope";
 import { AuroraBlockSection } from "./aurora";
 import { AuroraEnvelope } from "./aurora-envelope";
 import { MandarijnBlockSection } from "./mandarijn";
@@ -392,6 +394,7 @@ export function InvitationView({
   const stijlvol = theme.style === "stijlvol";
   const mandarijn = theme.style === "mandarijn";
   const aurora = theme.style === "aurora";
+  const groovy = theme.style === "groovy";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -431,7 +434,9 @@ export function InvitationView({
                   : raw.type === "location"
                     ? { ...raw, photo: resolvePhoto(raw.photo, LOCATION_PLACEHOLDER) }
                     : raw;
-            const section = aurora ? (
+            const section = groovy ? (
+              <GroovyBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : aurora ? (
               <AuroraBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : mandarijn ? (
               <MandarijnBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -554,6 +559,8 @@ export function InvitationView({
         {stage !== "open" &&
           (config.animation === "reveal" ? (
             <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : groovy ? (
+            <GroovyEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : aurora ? (
             <AuroraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
           ) : mandarijn ? (
