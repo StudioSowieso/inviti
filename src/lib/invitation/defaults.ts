@@ -50,6 +50,11 @@ export function newImageBlock(id = makeBlockId()): Block {
   return { type: "image", id, enabled: true, photo: "", caption: "" };
 }
 
+/** Optionele tekst: een niet-lege tekst (bijgesneden) of undefined, zodat de standaardtekst van het thema geldt. */
+function optStr(v: unknown, max: number): string | undefined {
+  return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
+}
+
 export const MOVABLE_TYPES = ["countdown", "story", "program", "location", "dresscode", "rsvp"] as const;
 
 export type Prefill = { partner1?: string; partner2?: string; date?: string };
@@ -136,7 +141,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 
   switch (base.type) {
     case "hero":
-      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: typeof raw.tagline === "string" && raw.tagline.trim() ? raw.tagline.trim().slice(0, 60) : undefined, photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
+      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: optStr(raw.tagline, 60), label: optStr(raw.label, 40), detail: optStr(raw.detail, 30), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
     case "countdown":
       return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), title: str(raw.title, base.title, 120) };
     case "story":
@@ -170,6 +175,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         title: str(raw.title, base.title, 120),
         address: str(raw.address, base.address),
         mapsUrl: normalizeMapsUrl(raw.mapsUrl),
+        routeLabel: optStr(raw.routeLabel, 30),
         photo: optionalPhoto(raw.photo),
         bw: typeof raw.bw === "boolean" ? raw.bw : undefined,
       };
@@ -199,7 +205,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
     case "image":
       return base;
     case "footer":
-      return { ...base, enabled, closing: str(raw.closing, base.closing, 40), contactEmail: str(raw.contactEmail, base.contactEmail, 120) };
+      return { ...base, enabled, closing: str(raw.closing, base.closing, 40), contactEmail: str(raw.contactEmail, base.contactEmail, 120), contactLabel: optStr(raw.contactLabel, 40) };
   }
 }
 

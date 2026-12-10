@@ -336,7 +336,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
           <LocationPhoto block={block} className="mt-6" />
           <Body className="mt-5">{block.address}</Body>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </Section>
       );
@@ -390,7 +390,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
             <p className="mt-3 text-[0.82rem] tracking-[0.26em] uppercase" style={heading}>
               {names}
             </p>
-            {block.contactEmail && <p className="mt-5 text-[0.72rem] opacity-80">Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p className="mt-5 text-[0.72rem] opacity-80">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             <p className="mt-3 text-[0.58rem] tracking-[0.24em] uppercase opacity-70">
               {[dateDots, config.city].filter(Boolean).join(" · ")}
             </p>

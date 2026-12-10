@@ -322,7 +322,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
           <LocationPhoto block={block} shape="arch" className="mt-6" />
           <Body className="mt-5">{block.address}</Body>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </ArchCard>
       );
@@ -370,7 +370,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
               {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.8rem] tracking-[0.3em]">{names}</p>
-            {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-75">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             <p className="mt-3 text-[0.58rem] tracking-[0.24em] uppercase opacity-60">
               {[`${day} ${month} ${yy}`, config.city].filter(Boolean).join(" · ")}
             </p>

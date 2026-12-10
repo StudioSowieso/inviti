@@ -359,7 +359,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           <Muted className="mx-auto mt-4 max-w-[16rem]">{block.address}</Muted>
           <LocationPhoto block={block} className="mt-6" />
           <div className="mt-5">
-            <SquareButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Open kaart</SquareButton>
+            <SquareButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Open kaart"}</SquareButton>
           </div>
         </Card>
       );
@@ -404,7 +404,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           <p className="mt-3 text-[1.1rem] tracking-[0.2em]" style={{ ...sans, fontWeight: 400 }}>
             {names}
           </p>
-          {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-70">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-70">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className="mt-3 text-[0.6rem] tracking-[0.2em] uppercase opacity-55">
             {[formatDateDots(config.date), config.city].filter(Boolean).join(" · ")}
           </p>

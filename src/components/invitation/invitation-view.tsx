@@ -792,7 +792,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
           <p className="mt-5 text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
             {block.address}
           </p>
-          <LinkButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</LinkButton>
+          <LinkButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</LinkButton>
         </Section>
       );
     }
@@ -842,7 +842,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
             {[block.closing, `${config.partner1} & ${config.partner2}`].filter(Boolean).join(" ")}
           </p>
           {block.contactEmail && (
-            <p className="mt-3 text-[0.58rem] opacity-70">Vragen? mail naar {block.contactEmail}</p>
+            <p className="mt-3 text-[0.58rem] opacity-70">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>
           )}
           <p className="mt-2 text-[0.52rem] opacity-55">
             {[formatDateLong(config.date), config.city].filter(Boolean).join(" · ")}

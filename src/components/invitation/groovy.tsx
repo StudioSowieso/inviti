@@ -206,7 +206,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
                 {block.address}
               </p>
               <div className="mt-7">
-                <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</Button>
+                <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</Button>
               </div>
             </div>
           </WavyCard>
@@ -258,7 +258,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
             <span className="block text-[0.8em]" style={script}>&amp;</span>
             <span className="block">{config.partner2}</span>
           </p>
-          {block.contactEmail && <p className="mt-6 text-[0.75rem]">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-6 text-[0.75rem]">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
         </section>
       );
   }

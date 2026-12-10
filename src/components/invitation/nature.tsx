@@ -531,7 +531,7 @@ export function NatureBlockSection({
             {block.address}
           </p>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </NSection>
       );
@@ -590,7 +590,7 @@ export function NatureBlockSection({
             {config.partner1}{" "}
             <span className="whitespace-nowrap">&amp; {config.partner2}</span>
           </p>
-          {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className="mt-2 text-[0.64rem] tracking-[0.12em] uppercase opacity-60">
             {[formatDateLong(config.date), config.city].filter(Boolean).join(" · ")}
           </p>

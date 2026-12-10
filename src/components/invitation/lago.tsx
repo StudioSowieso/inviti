@@ -254,7 +254,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
           <Text tone="cream" className="mt-[7cqw]">{block.address}</Text>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="cream" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </Button>
           </div>
         </Wrap>
@@ -309,7 +309,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
             <p className="uppercase" style={{ ...heading, fontSize: "9cqw", lineHeight: 1.1, marginTop: "5cqw", letterSpacing: "0.04em" }}>
               {names}
             </p>
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             <p className="uppercase" style={{ ...heading, fontSize: "3.2cqw", letterSpacing: "0.24em", marginTop: "4cqw", opacity: 0.7 }}>
               {[date, config.city].filter(Boolean).join(" · ")}
             </p>

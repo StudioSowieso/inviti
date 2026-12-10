@@ -258,7 +258,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
             </div>
             {!config.kind && (
               <p className={`mx-auto mt-7 max-w-[13rem] text-[0.5rem] leading-relaxed ${CAPS}`}>
-                Nodigen je uit om hun bruiloft te vieren
+                {block.tagline || "Nodigen je uit om hun bruiloft te vieren"}
               </p>
             )}
             {p && (
@@ -374,7 +374,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
             {block.address}
           </p>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </FSection>
       );
@@ -419,7 +419,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
               {block.closing ? `${block.closing} ` : ""}
               {config.partner1} <span className="whitespace-nowrap">&amp; {config.partner2}</span>
             </p>
-            {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             <p className={`mt-3 text-[0.5rem] opacity-65 ${CAPS}`}>{[formatDateLong(config.date), config.city].filter(Boolean).join(" · ")}</p>
           </div>
         </section>

@@ -241,7 +241,7 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
           </p>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="paper" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </Button>
           </div>
           <Poppy className="absolute inv-sway-soft" style={{ right: "4cqw", bottom: "-4cqw", width: "20cqw", color: col("accent") }} />
@@ -284,7 +284,7 @@ export function KlaproosBlockSection({ block, config }: { block: Block; config: 
           <div style={{ padding: "18cqw 8cqw 30cqw" }}>
             <p style={{ ...script, fontSize: "17cqw", lineHeight: 1 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
             <p className="uppercase" style={{ ...heading, fontSize: "6cqw", letterSpacing: "0.08em", marginTop: "7cqw" }}>{names}</p>
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.8, 0.24), marginTop: "4cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}
           </div>
         </section>

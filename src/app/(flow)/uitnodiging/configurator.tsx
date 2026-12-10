@@ -1006,6 +1006,16 @@ function ToolButton({
 
 // ---------- Formulierdelen ----------
 
+/** Thema's met een extra zin of label onder of boven de namen in de hero (bewerkbaar via het veld `tagline`). */
+const HERO_TAGLINES: Partial<Record<string, { label: string; fallback: string }>> = {
+  reis: { label: "Tekst onderaan het ticket", fallback: "Instappen voor de liefde" },
+  groovy: { label: "Slotregel onderaan de kaart", fallback: "good times to follow" },
+  burgundy: { label: "Slotregel onder de gegevens", fallback: "graag tot dan" },
+  flowers: { label: "Zin onder de namen", fallback: "Nodigen je uit om hun bruiloft te vieren" },
+  aurora: { label: "Zin onder de namen", fallback: "Nodigen jullie uit voor hun bruiloft" },
+  sunset: { label: "Tekst onderaan het beginscherm", fallback: "Scroll voor de details" },
+};
+
 function Input({
   label,
   value,
@@ -1336,15 +1346,19 @@ function PhotoField({
 
 function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: (p: Record<string, unknown>) => void; themeStyle?: string }) {
   switch (block.type) {
-    case "hero":
+    case "hero": {
+      const tag = themeStyle ? HERO_TAGLINES[themeStyle] : undefined;
       return (
         <>
           <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
           {themeStyle === "reis" && (
-            <Input label="Tekst onderaan het ticket" value={block.tagline ?? ""} hint="Leeg laten voor de standaardtekst: Instappen voor de liefde." onChange={(v) => onChange({ tagline: v })} />
+            <>
+              <Input label="Kleine titel bovenaan het ticket" value={block.label ?? ""} hint="Leeg laten voor de standaardtekst: Huwelijksticket." onChange={(v) => onChange({ label: v })} />
+              <Input label="Tekst achter Klasse" value={block.detail ?? ""} hint="Leeg laten voor de standaardtekst: Eerste klas." onChange={(v) => onChange({ detail: v })} />
+            </>
           )}
-          {themeStyle === "groovy" && (
-            <Input label="Slotregel onderaan de kaart" value={block.tagline ?? ""} hint="Leeg laten voor de standaardtekst: good times to follow." onChange={(v) => onChange({ tagline: v })} />
+          {tag && (
+            <Input label={tag.label} value={block.tagline ?? ""} hint={`Leeg laten voor de standaardtekst: ${tag.fallback}.`} onChange={(v) => onChange({ tagline: v })} />
           )}
           {themeStyle === "stijlvol" && (
             <PhotoField
@@ -1385,6 +1399,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
           )}
         </>
       );
+    }
 
     case "countdown":
       return (
@@ -1523,6 +1538,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             hint="Dit is een voorbeeldfoto. Verwijder hem als je geen foto bij de locatie wilt. Vergeet niet op te slaan."
           />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
+          <Input label="Tekst op de routeknop" value={block.routeLabel ?? ""} hint="Leeg laten voor de standaardtekst: Bekijk route." onChange={(v) => onChange({ routeLabel: v })} />
           <div>
             <Input
               label="Google Maps-link"
@@ -1613,6 +1629,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             value={block.contactEmail}
             onChange={(v) => onChange({ contactEmail: v })}
           />
+          <Input label="Tekst voor het e-mailadres" hint="Leeg laten voor: Vragen? mail naar" value={block.contactLabel ?? ""} onChange={(v) => onChange({ contactLabel: v })} />
         </Row>
       );
   }

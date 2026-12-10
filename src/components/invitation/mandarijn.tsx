@@ -214,7 +214,7 @@ export function MandarijnBlockSection({ block, config }: { block: Block; config:
               {block.address}
             </p>
             <div className="mt-7">
-              <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</Button>
+              <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</Button>
             </div>
           </div>
         </Sec>
@@ -269,7 +269,7 @@ export function MandarijnBlockSection({ block, config }: { block: Block; config:
             <span className="block text-[0.7em]">&amp;</span>
             <span className="block">{config.partner2}</span>
           </p>
-          {block.contactEmail && <p className="mt-6 text-[0.75rem] opacity-85">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-6 text-[0.75rem] opacity-85">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
         </section>
       );
   }

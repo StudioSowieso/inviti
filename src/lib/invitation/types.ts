@@ -75,7 +75,7 @@ export type ProgramItem = { time: string; title: string; subtitle: string };
 
 /** `photo` (optioneel) is de achtergrondfoto van het beginscherm in thema's die dat ondersteunen (zoals "lago"). */
 /** `bw` (optioneel) bij blokken met een foto: true = zwart-wit, false = kleur, leeg = de standaard van het thema. */
-export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; /** Slotregel onderaan de hero (ticket bij "Jullie reis", "good times to follow" bij "Funky"); leeg of afwezig = standaardtekst. */ tagline?: string; photo?: string; bw?: boolean };
+export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; /** Slotregel onderaan de hero (ticket bij "Jullie reis", "good times to follow" bij "Funky"); leeg of afwezig = standaardtekst. */ tagline?: string; /** Kleine titel bovenaan het ticket van "Jullie reis"; leeg = standaardtekst. */ label?: string; /** Tekst achter "Klasse" op het ticket van "Jullie reis"; leeg = standaardtekst. */ detail?: string; photo?: string; bw?: boolean };
 export type CountdownBlock = { type: "countdown"; enabled: boolean; eyebrow: string; title: string };
 /** `photo` is de openbare URL van een geüploade foto in de bucket "invitation-photos" (leeg = geen foto). */
 export type StoryBlock = { type: "story"; enabled: boolean; eyebrow: string; title: string; text: string; photo?: string; bw?: boolean };
@@ -94,6 +94,8 @@ export type LocationBlock = {
   address: string;
   /** Google Maps-link voor de knop "Bekijk route"; leeg = zoeken op naam en plaats. */
   mapsUrl?: string;
+  /** Tekst op de routeknop; leeg = "Bekijk route". */
+  routeLabel?: string;
   /** Openbare URL van een geüploade foto van de locatie (leeg = voorbeeldfoto). */
   photo?: string;
   bw?: boolean;
@@ -121,7 +123,7 @@ export type RsvpBlock = {
 export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string };
 /** Een extra afbeelding (foto uit de eigen bucket) met een optioneel bijschrift. Er kunnen er meerdere zijn. */
 export type ImageBlock = { type: "image"; id: string; enabled: boolean; photo: string; caption: string; bw?: boolean };
-export type FooterBlock = { type: "footer"; enabled: boolean; closing: string; contactEmail: string };
+export type FooterBlock = { type: "footer"; enabled: boolean; closing: string; contactEmail: string; /** Tekst voor het e-mailadres; leeg = "Vragen? mail naar". */ contactLabel?: string };
 
 export type Block =
   | HeroBlock

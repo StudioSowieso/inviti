@@ -186,7 +186,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
             )}
           </HalfCard>
           <p className={`mt-10 text-center text-[0.5rem] opacity-85 ${CAPS}`} style={{ color: col("buttonText") }}>
-            Scroll voor de details
+            {block.tagline || "Scroll voor de details"}
           </p>
         </section>
       );
@@ -309,7 +309,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
               {block.address}
             </p>
             <div className="mt-6">
-              <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</Button>
+              <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</Button>
             </div>
           </Card>
         </section>
@@ -362,7 +362,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
           <p className="mt-3 text-[2rem] leading-[1.12] text-balance" style={heading}>
             {config.partner1} <span className="whitespace-nowrap">&amp; {config.partner2}</span>
           </p>
-          {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-80">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-80">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className={`mt-3 text-[0.5rem] opacity-75 ${CAPS}`}>{[formatDateLong(config.date), config.city].filter(Boolean).join(" · ")}</p>
         </section>
       );

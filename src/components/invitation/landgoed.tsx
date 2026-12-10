@@ -298,7 +298,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
           <Text tone="green" className="mt-[4cqw]">{block.address}</Text>
           <div style={{ marginTop: "7cqw" }}>
             <PillButton tone="green" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </PillButton>
           </div>
         </Green>
@@ -348,7 +348,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
                 <p className="uppercase" style={{ ...heading, fontSize: "5.2cqw", letterSpacing: "0.16em", marginTop: "5cqw", lineHeight: 1.4 }}>
                   {names}
                 </p>
-                {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "6cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+                {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "6cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
                 <p className="uppercase" style={{ ...heading, fontSize: "3.2cqw", letterSpacing: "0.16em", marginTop: "4cqw", opacity: 0.75 }}>
                   {[date, config.city].filter(Boolean).join(" · ")}
                 </p>

@@ -38,7 +38,7 @@ export function defaultExtraBlocks(kind: ExtraKind, main: InvitationConfig): Blo
 
   if (kind === "save_the_date") {
     return [
-      { ...hero, enabled: true, eyebrow: "Save the date", tagline: undefined },
+      { ...hero, enabled: true, eyebrow: "Save the date", tagline: undefined, label: undefined, detail: undefined },
       { ...fromMain("countdown"), enabled: true, eyebrow: "Nog even", title: "Zet de datum in je agenda" },
       {
         type: "text",
@@ -56,7 +56,7 @@ export function defaultExtraBlocks(kind: ExtraKind, main: InvitationConfig): Blo
   }
 
   return [
-    { ...hero, enabled: true, eyebrow: "Wij zijn getrouwd", tagline: undefined },
+    { ...hero, enabled: true, eyebrow: "Wij zijn getrouwd", tagline: undefined, label: undefined, detail: undefined },
     {
       type: "text",
       id: "bedankt",

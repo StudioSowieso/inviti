@@ -262,7 +262,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
           </p>
           <div className="mt-7">
             <Button href={mapsHref(block.mapsUrl, block.title, config.city)} outline>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </Button>
           </div>
         </Sec>
@@ -313,7 +313,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
             <span className="block">{config.partner2}</span>
           </p>
           <Rule className="mt-7" style={{ background: col("footerText") }} />
-          {block.contactEmail && <p className="mt-6 text-[0.75rem] opacity-85">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-6 text-[0.75rem] opacity-85">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className={`mt-3 text-[0.58rem] opacity-80 ${CAPS}`}>{dotDate(config.date)}</p>
         </section>
       );

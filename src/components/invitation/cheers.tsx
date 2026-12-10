@@ -220,7 +220,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
             {block.address}
           </p>
           <div className="mt-6">
-            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</Button>
+            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</Button>
           </div>
         </Sec>
       );
@@ -276,7 +276,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
           <p className="mt-3 text-[2.6rem] leading-[1.05] text-balance" style={marker}>
             {config.partner1} <span className="whitespace-nowrap">&amp; {config.partner2}</span>
           </p>
-          {block.contactEmail && <p className="mt-5 text-[0.75rem] opacity-85">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-5 text-[0.75rem] opacity-85">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className={`mt-3 text-[0.55rem] opacity-80 ${CAPS}`}>{dateLines(config.date).dots}</p>
         </section>
       );

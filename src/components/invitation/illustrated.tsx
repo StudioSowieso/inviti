@@ -288,7 +288,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
           <Text tone="paper" className="mt-[7cqw]">{block.address}</Text>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="paper" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              bekijk route
+              {block.routeLabel || "bekijk route"}
             </Button>
           </div>
           <SignPost className="inv-sway-soft absolute" style={{ right: "5cqw", bottom: "3cqw", width: "14cqw", color: col("text") }} />
@@ -336,7 +336,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
             <p className="lowercase" style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1.1, marginTop: "5cqw", opacity: 0.9 }}>
               {names}
             </p>
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             {(date || config.city) && (
               <p className="lowercase" style={{ ...body, fontSize: "3.6cqw", marginTop: "4cqw", opacity: 0.75 }}>
                 {[date, config.city].filter(Boolean).join(" · ")}

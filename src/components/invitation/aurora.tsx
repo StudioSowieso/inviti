@@ -127,7 +127,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
               <span className="block text-[0.5em] leading-[1.5]">&amp;</span>
               <span className="block">{config.partner2}</span>
             </p>
-            <p className="mt-9 max-w-[12rem] text-[0.78rem] leading-[1.7]">Nodigen jullie uit voor hun bruiloft</p>
+            <p className="mt-9 max-w-[12rem] text-[0.78rem] leading-[1.7]">{block.tagline || "Nodigen jullie uit voor hun bruiloft"}</p>
             <span aria-hidden="true" className="mt-8 block h-px w-9" style={{ background: "currentColor" }} />
             <p className="mt-5 text-[1.05rem]" style={display}>
               {formatDateLong(config.date)}
@@ -214,7 +214,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
           <LocationPhoto block={block} className="mx-auto mt-8 max-w-[21rem]" />
           <p className={`mx-auto mt-7 max-w-[16rem] ${body}`}>{block.address}</p>
           <div className="mt-8">
-            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</Button>
+            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</Button>
           </div>
         </Sec>
       );
@@ -261,7 +261,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
             <span className="block text-[0.5em] leading-[1.6]">&amp;</span>
             <span className="block">{config.partner2}</span>
           </Light>
-          {block.contactEmail && <p className="mt-8 text-[0.75rem]" style={glow}>Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-8 text-[0.75rem]" style={glow}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
         </AuroraField>
       );
   }

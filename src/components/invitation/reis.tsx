@@ -243,7 +243,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <TicketBlock type="hero" pad="9cqw 6cqw 8cqw">
           <Ticket>
-            <p style={{ ...caps(3, 0.34), padding: "8cqw 5cqw 1cqw" }}>{config.kind ? "Reisticket" : "Huwelijksticket"}</p>
+            <p style={{ ...caps(3, 0.34), padding: "8cqw 5cqw 1cqw" }}>{block.label || (config.kind ? "Reisticket" : "Huwelijksticket")}</p>
             <Perforation />
             <div className="relative" style={{ padding: "2cqw 8cqw 3cqw" }}>
               <p aria-hidden="true" className="absolute flex items-center" style={{ ...caps(2.4, 0.4), left: "2.6cqw", top: "18cqw", writingMode: "vertical-rl", transform: "rotate(180deg)", opacity: 0.7 }}>
@@ -266,7 +266,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
                 <Fields
                   rows={[
                     [["Datum", date || "Volgt"], ["Tijd", config.time ? `${config.time} uur` : "Volgt"]],
-                    [["Bestemming", config.city || "Volgt"], ["Klasse", "Eerste klas"]],
+                    [["Bestemming", config.city || "Volgt"], ["Klasse", block.detail || "Eerste klas"]],
                   ]}
                 />
               </div>
@@ -377,7 +377,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
               </p>
               <div style={{ marginTop: "7cqw" }}>
                 <Button solid href={mapsHref(block.mapsUrl, block.title, config.city)}>
-                  Bekijk route
+                  {block.routeLabel || "Bekijk route"}
                 </Button>
               </div>
             </div>
@@ -441,7 +441,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
               {names}
             </p>
             <Heart className="mx-auto" style={{ width: "4.6cqw", marginTop: "5cqw", color: CREAM }} />
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.6cqw", marginTop: "7cqw", opacity: 0.85 }}>Vragen? Mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.6cqw", marginTop: "7cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? Mail naar"} {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.6, 0.24), marginTop: "5cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}
           </div>
         </section>

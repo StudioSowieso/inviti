@@ -270,7 +270,7 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
           </p>
           <div style={{ marginTop: "8cqw" }}>
             <Button tone="paper" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </Button>
           </div>
         </Wrap>
@@ -311,7 +311,7 @@ export function TerraBlockSection({ block, config }: { block: Block; config: Inv
             <p style={{ ...heading, ...BIG, letterSpacing: "0.14em", fontSize: "5.4cqw", marginTop: "7cqw", fontWeight: 500 }}>
               {config.partner1} + {config.partner2}
             </p>
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             {(config.date || config.city) && <p style={{ ...caps(3, 0.18), marginTop: "4cqw", opacity: 0.8 }}>{[formatDateUpper(config.date), config.city].filter(Boolean).join("  ·  ")}</p>}
           </div>
         </section>

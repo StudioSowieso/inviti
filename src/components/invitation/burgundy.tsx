@@ -163,7 +163,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
               </div>
               {config.kind !== "after_wedding" && (
                 <p className="text-center" style={{ ...script, color: col("text"), fontSize: "10cqw", lineHeight: 1, marginTop: "9cqw" }}>
-                  graag tot dan
+                  {block.tagline || "graag tot dan"}
                 </p>
               )}
             </div>
@@ -238,7 +238,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
           <LocationPhoto block={block} className="mt-6" />
           <Body className="mt-5">{block.address}</Body>
           <div className="mt-6">
-            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</Button>
+            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</Button>
           </div>
         </Striped>
       );
@@ -284,7 +284,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
           </p>
           {block.contactEmail && (
             <p className="mt-5 text-[0.66rem]" style={mono}>
-              Vragen? mail naar {block.contactEmail}
+              {block.contactLabel || "Vragen? mail naar"} {block.contactEmail}
             </p>
           )}
           <p className="mt-2 text-[0.58rem] tracking-[0.14em] uppercase opacity-70" style={mono}>

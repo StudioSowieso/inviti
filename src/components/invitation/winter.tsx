@@ -247,7 +247,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
           </p>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="paper" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </Button>
           </div>
           <FirBranch className="absolute inv-sway-soft" style={{ right: "-6cqw", bottom: "4cqw", width: "46cqw", color: col("accent"), transform: "rotate(-20deg)" }} />
@@ -290,7 +290,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
           <div style={{ padding: "34cqw 8cqw 28cqw" }}>
             <p style={{ ...script, fontSize: "17cqw", lineHeight: 1 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
             <p className="uppercase" style={{ ...heading, fontSize: "5.6cqw", letterSpacing: "0.18em", marginTop: "7cqw" }}>{names}</p>
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.8, 0.24), marginTop: "4cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}
           </div>
         </section>
