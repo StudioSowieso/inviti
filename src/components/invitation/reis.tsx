@@ -273,7 +273,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
               <Stamp waves top={stampNames(config.partner1, config.partner2)} bottom={date} className="mx-auto" style={{ width: "54cqw", marginTop: "5cqw", color: mix(INK, 80), rotate: "-5deg" }} />
             </div>
             <Perforation />
-            <p style={{ ...caps(2.8, 0.34), padding: "1cqw 5cqw 8cqw" }}>{config.kind ? "Bewaar dit ticket" : "Instappen voor de liefde"}</p>
+            <p style={{ ...caps(2.8, 0.34), padding: "1cqw 5cqw 8cqw" }}>{block.tagline || (config.kind ? "Bewaar dit ticket" : "Instappen voor de liefde")}</p>
           </Ticket>
         </TicketBlock>
       );

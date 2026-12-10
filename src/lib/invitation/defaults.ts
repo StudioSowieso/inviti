@@ -136,7 +136,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 
   switch (base.type) {
     case "hero":
-      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
+      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: typeof raw.tagline === "string" && raw.tagline.trim() ? raw.tagline.trim().slice(0, 60) : undefined, photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
     case "countdown":
       return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), title: str(raw.title, base.title, 120) };
     case "story":

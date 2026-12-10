@@ -74,7 +74,7 @@ export type ProgramItem = { time: string; title: string; subtitle: string };
 
 /** `photo` (optioneel) is de achtergrondfoto van het beginscherm in thema's die dat ondersteunen (zoals "lago"). */
 /** `bw` (optioneel) bij blokken met een foto: true = zwart-wit, false = kleur, leeg = de standaard van het thema. */
-export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; photo?: string; bw?: boolean };
+export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; /** Slotregel onderaan het ticket van "Jullie reis"; leeg of afwezig = standaardtekst. */ tagline?: string; photo?: string; bw?: boolean };
 export type CountdownBlock = { type: "countdown"; enabled: boolean; eyebrow: string; title: string };
 /** `photo` is de openbare URL van een geüploade foto in de bucket "invitation-photos" (leeg = geen foto). */
 export type StoryBlock = { type: "story"; enabled: boolean; eyebrow: string; title: string; text: string; photo?: string; bw?: boolean };

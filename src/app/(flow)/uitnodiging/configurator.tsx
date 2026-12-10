@@ -1340,6 +1340,9 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
       return (
         <>
           <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          {themeStyle === "reis" && (
+            <Input label="Tekst onderaan het ticket" value={block.tagline ?? ""} hint="Leeg laten voor de standaardtekst: Instappen voor de liefde." onChange={(v) => onChange({ tagline: v })} />
+          )}
           {themeStyle === "stijlvol" && (
             <PhotoField
               label="Foto"
