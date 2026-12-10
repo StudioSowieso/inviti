@@ -401,14 +401,6 @@ export function NatureBlockSection({
               className="absolute inset-0"
               style={{ background: "linear-gradient(to top, rgb(34 38 22 / .66), rgb(34 38 22 / .14) 58%, transparent)" }}
             />
-            <span className="absolute top-3.5 right-4 flex items-center gap-1.5 text-[0.45rem] tracking-[0.2em] uppercase opacity-70">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <circle cx="9" cy="10" r="1.6" />
-                <path d="m21 16-5-5-9 9" />
-              </svg>
-              Editorial portret
-            </span>
             <div className="relative" style={{ textShadow: "0 1px 16px rgb(0 0 0 / .35)" }}>
               <p className="text-[0.58rem] tracking-[0.32em] uppercase opacity-90">{block.eyebrow}</p>
               <div className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2.5">
