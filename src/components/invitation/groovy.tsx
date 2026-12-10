@@ -115,7 +115,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
                 </p>
               )}
               <p className="mt-auto pt-8 text-[1rem]" style={{ ...script, color: col("accent") }}>
-                good times to follow
+                {block.tagline || "good times to follow"}
               </p>
             </div>
           </WavyCard>

@@ -1343,6 +1343,9 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
           {themeStyle === "reis" && (
             <Input label="Tekst onderaan het ticket" value={block.tagline ?? ""} hint="Leeg laten voor de standaardtekst: Instappen voor de liefde." onChange={(v) => onChange({ tagline: v })} />
           )}
+          {themeStyle === "groovy" && (
+            <Input label="Slotregel onderaan de kaart" value={block.tagline ?? ""} hint="Leeg laten voor de standaardtekst: good times to follow." onChange={(v) => onChange({ tagline: v })} />
+          )}
           {themeStyle === "stijlvol" && (
             <PhotoField
               label="Foto"
