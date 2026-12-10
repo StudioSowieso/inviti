@@ -215,13 +215,11 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
 
     case "dresscode":
       return (
-        <Sec type="dresscode" bg={col("footerBackground")} color={col("text")}>
+        <Sec type="dresscode" bg={`color-mix(in srgb, ${col("line")} 45%, #fff)`} color={col("text")}>
           <Daisy className="absolute -top-3 -left-4 w-20 rotate-12" />
-          <Daisy className="absolute right-4 bottom-5 w-12 -rotate-6" petal="#fff" />
-          <Eyebrow color={col("text")}>{block.eyebrow}</Eyebrow>
-          <Title color="white" size="2.5rem">
-            {block.title}
-          </Title>
+          <Daisy className="absolute right-4 bottom-5 w-12 -rotate-6" />
+          <Eyebrow color={col("muted")}>{block.eyebrow}</Eyebrow>
+          <Title size="2.5rem">{block.title}</Title>
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`}>{block.text}</p>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-3">
@@ -252,10 +250,10 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
 
     case "footer":
       return (
-        <section data-block="footer" className="relative overflow-hidden px-7 pt-14 pb-24 text-center" style={{ background: col("line"), color: col("text"), ...sans }}>
+        <section data-block="footer" className="relative overflow-hidden px-7 pt-14 pb-24 text-center" style={{ background: col("footerBackground"), color: col("footerText"), ...sans }}>
           <Daisy className="mx-auto mb-5 w-10" />
-          {block.closing && <p className="text-[1.5rem] leading-none" style={{ ...script, color: col("text") }}>{block.closing}</p>}
-          <p className="mt-4 text-[1.9rem] leading-[1.05]" style={{ ...display, color: "#fff" }}>
+          {block.closing && <p className="text-[1.5rem] leading-none" style={{ ...script, color: col("surfaceAlt") }}>{block.closing}</p>}
+          <p className="mt-4 text-[1.9rem] leading-[1.05]" style={display}>
             <span className="block">{config.partner1}</span>
             <span className="block text-[0.8em]" style={script}>&amp;</span>
             <span className="block">{config.partner2}</span>
