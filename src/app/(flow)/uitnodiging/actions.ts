@@ -8,6 +8,7 @@ import { validPalette } from "@/lib/invitation/palettes";
 import { getThemes } from "@/lib/invitation/themes";
 import { createClient } from "@/lib/supabase/server";
 import { logError } from "@/lib/log-error";
+import { cleanupInvitationPhotos } from "@/lib/invitation/photo-cleanup";
 
 /** Slaat de allereerste uitnodiging op met wat er in de editor staat en opent daarna het gevraagde onderdeel. */
 export async function createInvitation(themeSlug: string, rawConfig: unknown, tab: string): Promise<{ ok: false; error: string }> {
@@ -93,6 +94,7 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
       .eq("id", o.id as string);
   }
 
+  await cleanupInvitationPhotos(supabase, user.id);
   revalidatePath("/uitnodiging", "layout");
   return { ok: true, savedAt: data.updated_at as string };
 }
@@ -193,6 +195,7 @@ export async function deleteVariant(id: string): Promise<VariantResult> {
 
   // De uitnodiging verdwijnt mee met de groep.
   await supabase.from("guest_groups").delete().eq("id", inv.group_id);
+  await cleanupInvitationPhotos(supabase, user.id);
   revalidateVariants();
   return { ok: true };
 }
@@ -210,6 +213,7 @@ export async function deleteInvitation(): Promise<{ ok: false; error: string }> 
     await logError("deleteInvitation", error.message, { detail: { code: error.code } });
     return { ok: false, error: "Verwijderen is niet gelukt." };
   }
+  await cleanupInvitationPhotos(supabase, user.id);
   revalidatePath("/", "layout");
   redirect("/uitnodiging/trouwuitnodiging");
 }
@@ -244,6 +248,7 @@ export async function saveExtraInvitation(kind: string, rawBlocks: unknown, rawA
     return { ok: false, error: "Opslaan is niet gelukt. Probeer het opnieuw." };
   }
 
+  await cleanupInvitationPhotos(supabase, user.id);
   revalidatePath("/uitnodiging", "layout");
   return { ok: true, savedAt: data.updated_at as string };
 }

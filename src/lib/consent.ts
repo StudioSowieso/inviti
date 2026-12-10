@@ -7,7 +7,7 @@ export type ConsentChoice = "granted" | "denied";
 export const CONSENT_COOKIE = "pm_consent";
 
 /** Verhoog dit als de doelen of ontvangers veranderen: bezoekers krijgen de vraag dan opnieuw. */
-const CONSENT_VERSION = 1;
+const CONSENT_VERSION = 2;
 
 /** Na ongeveer 6 maanden vragen we het opnieuw. */
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 182;

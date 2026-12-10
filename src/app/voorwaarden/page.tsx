@@ -63,7 +63,8 @@ export default function TermsPage() {
       <LegalSection title="3. De dienst">
         <p>
           {COMPANY.tradeName} is een webapp waarmee je online bruiloftsuitnodigingen ontwerpt, een gastenlijst bijhoudt,
-          uitnodigingen verstuurt, reacties (RSVP) verzamelt en een wensenlijst met cadeaus deelt.
+          uitnodigingen, een Save the Date en een After Wedding verstuurt, reacties (RSVP) verzamelt en een wensenlijst
+          met cadeaus deelt.
         </p>
         <LegalList>
           <li>
@@ -157,7 +158,8 @@ export default function TermsPage() {
           </li>
           <li>
             <strong>Heb je al uitnodigingen verstuurd?</strong> Op het moment dat je voor het eerst uitnodigingen
-            verstuurt, begint de uitvoering van de dienst. Wij vragen je dan om uitdrukkelijk te bevestigen dat de
+            verstuurt, begint de uitvoering van de dienst. Het eerste versturen van een Save the Date of After Wedding
+            telt hierbij ook als het versturen van je eerste uitnodiging. Wij vragen je dan om uitdrukkelijk te bevestigen dat de
             dienst daarmee is uitgevoerd en dat je daardoor je herroepingsrecht verliest. Na die bevestiging kun je de
             aankoop niet meer herroepen.
           </li>

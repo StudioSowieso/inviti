@@ -147,6 +147,10 @@ export default function PrivacyPage() {
         <p>We werken met de volgende partijen die gegevens voor ons verwerken. Met hen hebben we afspraken over de verwerking en beveiliging:</p>
         <LegalList>
           <li>Supabase: database, inloggen en opslag van foto&apos;s. De gegevens staan in de EU (Frankfurt).</li>
+          <li>
+            Resend: het versturen van e-mails van ons aan jou, zoals je inlogcode of inloglink, en het doorsturen van
+            berichten via ons contactformulier. De e-mails worden verstuurd vanuit de EU (Ierland).
+          </li>
           <li>Vercel: hosting van de website, uitgevoerd vanuit de EU (Frankfurt).</li>
           <li>Stripe: het verwerken van betalingen. Stripe is voor de betaling zelf ook zelf verantwoordelijk, zie de privacyverklaring van Stripe.</li>
           <li>
@@ -164,7 +168,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="6. Doorgifte buiten de EU">
         <p>
-          Sommige partijen, zoals Stripe, Vercel en Google, zijn of hebben onderdelen gevestigd buiten de EU, bijvoorbeeld
+          Sommige partijen, zoals Stripe, Vercel, Resend en Google, zijn of hebben onderdelen gevestigd buiten de EU, bijvoorbeeld
           in de Verenigde Staten. Wij sluiten alleen gegevens door als daar passende waarborgen voor zijn, zoals een
           adequaatheidsbesluit van de Europese Commissie (waaronder het EU-US Data Privacy Framework) of de
           standaardcontractbepalingen.
@@ -271,6 +275,12 @@ export default function PrivacyPage() {
           <li>
             De database is zo ingesteld dat je alleen je eigen gegevens kunt zien. Je logt in zonder wachtwoord, met een
             code of link per e-mail.
+          </li>
+          <li>
+            Alleen beheerders van {COMPANY.tradeName} kunnen gegevens van accounts inzien, en alleen als dat nodig is
+            voor ondersteuning, het oplossen van storingen of het tegengaan van misbruik. Ze zien dan je
+            accountgegevens, je uitnodigingen en de namen van je gasten met hun reactie, maar geen contactgegevens of
+            dieetwensen van je gasten.
           </li>
           <li>Medewerkers en partijen met toegang tot gegevens zijn gebonden aan geheimhouding.</li>
           <li>
