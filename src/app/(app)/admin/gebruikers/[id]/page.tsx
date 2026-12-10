@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fmtDate, fmtDateTime } from "@/lib/admin";
+import { accountAge, fmtDate, fmtDateTime, isPast, retentionUntil } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
+import { deleteAccount } from "../actions";
+
+const DELETE_MSG: Record<string, string> = {
+  bevestiging: "Het ingetypte e-mailadres klopt niet. Er is niets verwijderd.",
+  admin: "Een beheerdersaccount kan hier niet worden verwijderd.",
+  zelf: "Je kunt je eigen account hier niet verwijderen.",
+  sleutel: "De service role-sleutel ontbreekt in Vercel. Er is niets verwijderd.",
+  fotos: "De foto's konden niet worden verwijderd. Het account bestaat nog; probeer het opnieuw.",
+  fout: "Het account kon niet worden verwijderd. De foto's zijn mogelijk al weg; probeer het opnieuw.",
+};
 
 type Detail = {
   user: { id: string; email: string; created_at: string; last_sign_in_at: string | null; confirmed: boolean; is_admin: boolean };
@@ -25,8 +35,16 @@ type Err = { id: string; created_at: string; source: string; message: string; pa
 const RSVP: Record<string, string> = { attending: "Komt", declined: "Komt niet", pending: "Geen reactie" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function UserDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ verwijderen?: string }>;
+}) {
   const { id } = await params;
+  const { verwijderen } = await searchParams;
+  const deleteMsg = verwijderen ? DELETE_MSG[verwijderen] : undefined;
   if (!UUID.test(id)) notFound();
 
   const supabase = await createClient();
@@ -44,6 +62,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   if (!d) notFound();
 
   const c = d.guest_counts;
+  const keepUntil = retentionUntil(d.profile?.wedding_date);
   return (
     <div className="space-y-8">
       <div>
@@ -55,6 +74,18 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
         <p className="text-sm text-muted">
           {d.user.email} · aangemeld {fmtDate(d.user.created_at)} · laatst ingelogd {fmtDateTime(d.user.last_sign_in_at)}
           {d.profile?.wedding_date ? ` · trouwdatum ${fmtDate(d.profile.wedding_date)}` : ""}
+        </p>
+        <p className="mt-1 text-sm">
+          Account bestaat <strong>{accountAge(d.user.created_at)}</strong>
+          {" · "}
+          {keepUntil ? (
+            <span className={isPast(keepUntil) ? "font-medium text-clay" : ""}>
+              bewaren tot {fmtDate(keepUntil)}
+              {isPast(keepUntil) ? " (termijn voorbij: verwijder het account)" : ""}
+            </span>
+          ) : (
+            <span className="text-muted">geen trouwdatum, dus geen vaste bewaartermijn</span>
+          )}
         </p>
       </div>
 
@@ -136,6 +167,42 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="verwijderen" className="rounded-2xl border border-clay/40 bg-paper p-5">
+        <h3 className="font-serif text-xl">Account definitief verwijderen</h3>
+        {d.user.is_admin ? (
+          <p className="mt-2 text-sm text-muted">Dit is een beheerdersaccount en kan hier niet worden verwijderd.</p>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-muted">
+              Verwijdert het account met alle uitnodigingen, Save the Date en After Wedding, gasten en hun reacties,
+              to-do&apos;s, de wensenlijst en alle foto&apos;s. Gastlinks werken daarna niet meer. Dit kan niet ongedaan
+              worden gemaakt. Een aankoop blijft bewaard zonder koppeling aan het account, voor de fiscale bewaarplicht.
+            </p>
+            {deleteMsg && (
+              <p role="alert" className="mt-3 text-sm font-medium text-clay">
+                {deleteMsg}
+              </p>
+            )}
+            <form action={deleteAccount} className="mt-4 flex flex-wrap items-end gap-2">
+              <input type="hidden" name="user_id" value={d.user.id} />
+              <label className="min-w-[16rem] flex-1 text-sm">
+                <span className="mb-1 block">
+                  Typ ter bevestiging het e-mailadres <strong>{d.user.email}</strong>
+                </span>
+                <input
+                  name="confirm"
+                  type="email"
+                  required
+                  autoComplete="off"
+                  className="w-full rounded-xl border border-line bg-paper px-3 py-2"
+                />
+              </label>
+              <button className="rounded-full bg-clay px-4 py-2 text-sm text-white">Definitief verwijderen</button>
+            </form>
+          </>
+        )}
       </section>
     </div>
   );
