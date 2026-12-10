@@ -254,7 +254,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
 
     case "footer":
       return (
-        <AuroraField shade variant={1} className="px-7 pt-20 pb-28 text-center" style={{ color: col("surface"), ...sans }}>
+        <AuroraField block="footer" shade variant={1} className="px-7 pt-20 pb-28 text-center" style={{ color: col("surface"), ...sans }}>
           {block.closing && <p className={`text-[0.58rem] font-medium ${CAPS}`}>{block.closing}</p>}
           <Light size="2.6rem" className="mt-6">
             <span className="block">{config.partner1}</span>
