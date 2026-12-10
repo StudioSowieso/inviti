@@ -28,6 +28,43 @@ export async function deleteTodo(id: string) {
   revalidatePath("/todo");
 }
 
+export type TodoChange = { title: string; dueDate: string; assignee: string };
+
+export async function updateTodo(id: string, change: TodoChange): Promise<{ error: string | null }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/inloggen");
+
+  const title = clean(String(change.title));
+  const assignee = clean(String(change.assignee));
+  const dueRaw = clean(String(change.dueDate));
+  const dueDate = dueRaw && /^\d{4}-\d{2}-\d{2}$/.test(dueRaw) ? dueRaw : null;
+  const failed = "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.";
+
+  const { data: item } = await supabase.from("todos").select("system_key").eq("id", id).maybeSingle();
+  if (!item) return { error: "Deze to-do bestaat niet meer. Ververs de pagina." };
+  // De titel van een automatisch item ligt vast; wie het oppakt en wanneer mag wel.
+  if (!item.system_key) {
+    if (!title) return { error: "Geef je to-do een titel." };
+    if (title.length > 160) return { error: "Houd de titel onder de 160 tekens." };
+  }
+
+  const { data, error } = await supabase
+    .from("todos")
+    .update({ ...(item.system_key ? {} : { title: title! }), due_date: dueDate, assignee: assignee?.slice(0, 80) ?? null })
+    .eq("id", id)
+    .select("id");
+  if (error || !data?.length) {
+    if (error) await logError("updateTodo", error.message, { detail: { code: error.code } });
+    return { error: failed };
+  }
+  revalidatePath("/dashboard");
+  revalidatePath("/todo");
+  return { error: null };
+}
+
 export type TodoFormState = { error: string | null; saved: number };
 
 export async function addTodo(
@@ -373,5 +410,24 @@ export async function createGroup(rawName: string): Promise<GroupResult> {
     return { ok: false, error: "De groep kon niet worden aangemaakt." };
   }
   revalidateGroups();
+  return { ok: true };
+}
+
+/** Zet de gekozen gasten in een groep. Een gast die al in een andere groep zit, wordt verplaatst. */
+export async function addGuestsToGroup(groupId: string, guestIds: string[]): Promise<GroupResult> {
+  const ids = Array.from(new Set(guestIds)).slice(0, 1000);
+  if (ids.length === 0) return { ok: false, error: "Kies minstens één gast." };
+  const supabase = await createClient();
+  const { data: group } = await supabase.from("guest_groups").select("id").eq("id", groupId).maybeSingle();
+  if (!group) return { ok: false, error: "Deze groep bestaat niet meer." };
+  const { error } = await supabase.from("guests").update({ group_id: groupId }).in("id", ids);
+  if (error) {
+    await logError("addGuestsToGroup", error.message, { detail: { code: error.code } });
+    return { ok: false, error: "De gasten konden niet aan de groep worden toegevoegd." };
+  }
+  // Een groep waar niemand meer in zit (en die niet handmatig is aangemaakt) wordt opgeruimd.
+  await pruneEmptyGroups(supabase);
+  revalidateGroups();
+  revalidatePath("/dashboard");
   return { ok: true };
 }

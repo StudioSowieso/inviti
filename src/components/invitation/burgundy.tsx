@@ -1,12 +1,12 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref, formatDateLong } from "@/lib/invitation/format";
+import { blockKey, mapsHref, formatDateLong, nameScale } from "@/lib/invitation/format";
 import { BurgStripes, WavyCard, WavyFrame } from "./burgundy-art";
 
 /**
@@ -142,13 +142,13 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
             </p>
 
             <InvTitle className="text-center break-words" aria-label={names}>
-              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "21cqw", lineHeight: 1.02 }}>
+              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${21 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 1.02 }}>
                 {config.partner1}
               </span>
               <span className="block" style={{ ...script, color: col("text"), fontSize: "11cqw", lineHeight: 1.2, margin: "1cqw 0" }}>
                 en
               </span>
-              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "21cqw", lineHeight: 1.02 }}>
+              <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${21 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 1.02 }}>
                 {config.partner2}
               </span>
             </InvTitle>
@@ -163,7 +163,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
               </div>
               {config.kind !== "after_wedding" && (
                 <p className="text-center" style={{ ...script, color: col("text"), fontSize: "10cqw", lineHeight: 1, marginTop: "9cqw" }}>
-                  graag tot dan
+                  {block.tagline || "graag tot dan"}
                 </p>
               )}
             </div>
@@ -235,9 +235,10 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <Striped type="location">
           <Head eyebrow={block.eyebrow} title={block.title} />
+          <LocationPhoto block={block} className="mt-6" />
           <Body className="mt-5">{block.address}</Body>
           <div className="mt-6">
-            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</Button>
+            <Button href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</Button>
           </div>
         </Striped>
       );
@@ -283,7 +284,7 @@ export function BurgBlockSection({ block, config }: { block: Block; config: Invi
           </p>
           {block.contactEmail && (
             <p className="mt-5 text-[0.66rem]" style={mono}>
-              Vragen? mail naar {block.contactEmail}
+              {block.contactLabel || "Vragen? mail naar"} {block.contactEmail}
             </p>
           )}
           <p className="mt-2 text-[0.58rem] tracking-[0.14em] uppercase opacity-70" style={mono}>

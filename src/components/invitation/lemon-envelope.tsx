@@ -3,6 +3,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { BigLemon, Frame, LEMON_STRIPES, LemonBranch, LemonSprig } from "./lemon";
+import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress, fitScale } from "./address";
 
 /**
  * Animaties voor het thema "lemon":
@@ -34,24 +36,14 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 
 function Hint({ opening, label }: { opening: boolean; label: string }) {
   return (
-    <span
-      className="inline-flex items-center px-6 py-3 text-[0.6rem] font-medium tracking-[0.18em] whitespace-nowrap uppercase"
-      style={{
-        background: col("buttonBackground"),
-        color: col("buttonText"),
-        borderRadius: "var(--inv-radius)",
-        opacity: opening ? 0 : 1,
-        transition: "opacity 300ms ease",
-      }}
-    >
-      {label}
-    </span>
+    <OpenButton opening={opening} label={label} />
   );
 }
 
 // ---------- Envelop met citroen ----------
 
 export function LemonEnvelope({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
   const base = col("envelope");
   const hair = "rgb(60 70 90 / .22)";
 
@@ -96,12 +88,13 @@ export function LemonEnvelope({ config, opening, onOpen }: Props) {
           className="pointer-events-none absolute inset-x-0 z-[2] flex flex-col items-center px-6 text-center"
           style={{ top: `${FLAP + 15}%`, opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
+          <AddressEyebrow className="mb-2 !text-[0.55rem]" style={{ color: col("text") }}>
+            {to.eyebrow}
+          </AddressEyebrow>
           <p className="text-[2.2rem] leading-none" style={{ ...script, color: col("accent") }}>
-            {config.partner1} &amp; {config.partner2}
+            {joinNames(to)}
           </p>
-          <p className="mt-3 text-[0.58rem] tracking-[0.3em] uppercase" style={{ color: col("text") }}>
-            Tik op de citroen
-          </p>
+          <OpenButton className="mt-4" />
         </div>
 
         {/* Klep */}
@@ -215,6 +208,8 @@ function BranchLayer({ layer, opening }: { layer: Layer; opening: boolean }) {
 }
 
 export function LemonReveal({ config, opening, onOpen }: Props): ReactNode {
+  const to = useAddress(config);
+  const nameSize = `${(1.9 * fitScale(to, 7.5)).toFixed(2)}rem`;
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
       <div
@@ -236,19 +231,23 @@ export function LemonReveal({ config, opening, onOpen }: Props): ReactNode {
           <Frame padding="px-6 pt-10 pb-10">
             <LemonSprig className="mx-auto" width={64} />
             <p className="mt-3 text-[0.55rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
-              Wij gaan trouwen
+              {to.eyebrow}
             </p>
-            <p className="mt-2 text-[1.9rem] leading-[1.05] tracking-[0.12em] uppercase" style={{ ...heading, color: col("text") }}>
-              {config.partner1}
+            <p className="mt-2 leading-[1.05] tracking-[0.12em] uppercase" style={{ ...heading, color: col("text"), fontSize: nameSize }}>
+              {to.first}
             </p>
-            <p className="text-[2rem] leading-[0.9]" style={{ ...script, color: col("accent") }}>
-              &amp;
-            </p>
-            <p className="text-[1.9rem] leading-[1.05] tracking-[0.12em] uppercase" style={{ ...heading, color: col("text") }}>
-              {config.partner2}
-            </p>
+            {to.second && (
+              <>
+                <p className="text-[2rem] leading-[0.9]" style={{ ...script, color: col("accent") }}>
+                  &amp;
+                </p>
+                <p className="leading-[1.05] tracking-[0.12em] uppercase" style={{ ...heading, color: col("text"), fontSize: nameSize }}>
+                  {to.second}
+                </p>
+              </>
+            )}
             <div className="mt-6">
-              <Hint opening={opening} label="Ga naar binnen" />
+              <Hint opening={opening} label="Klik om te openen" />
             </div>
           </Frame>
         </div>

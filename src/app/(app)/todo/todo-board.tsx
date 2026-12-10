@@ -1,9 +1,10 @@
 "use client";
 
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
-import { CheckIcon, ChevronDownIcon, PlusIcon, Sparkle, TrashIcon, UserIcon } from "@/components/icons";
+import { CheckIcon, ChevronDownIcon, PenIcon, PlusIcon, Sparkle, TrashIcon, UserIcon } from "@/components/icons";
 import { dueLabel } from "@/lib/format";
-import { addTodo, deleteTodo, toggleTodo, type TodoFormState } from "../actions";
+import { addTodo, deleteTodo, toggleTodo, updateTodo, type TodoFormState } from "../actions";
 
 export type Todo = {
   id: string;
@@ -15,10 +16,23 @@ export type Todo = {
   createdAt: string;
 };
 
+const DEADLINE_QUESTION = "Wat is de deadline van deze taak?";
+
+const ROW_BUTTON =
+  "grid size-8 shrink-0 place-items-center rounded-full text-muted/60 transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100";
+
 /** Eén regel van het lijstje: vakje om af te vinken, de tekst en rechts wie het doet en de deadline. */
 function TodoRow({ todo }: { todo: Todo }) {
   const [optimisticDone, setOptimisticDone] = useOptimistic(todo.done);
   const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
+
+  function closeEditor() {
+    setEditing(false);
+    // Terug naar het potlood, zodat je met het toetsenbord verder kunt.
+    requestAnimationFrame(() => editButton.current?.focus());
+  }
 
   function onToggle() {
     startTransition(async () => {
@@ -33,6 +47,8 @@ function TodoRow({ todo }: { todo: Todo }) {
       await deleteTodo(todo.id);
     });
   }
+
+  if (editing) return <TodoEditor todo={todo} onClose={closeEditor} />;
 
   return (
     <li className={`group flex items-start gap-3.5 border-b border-line/80 px-4 py-3.5 transition last:border-b-0 sm:px-6 ${pending ? "opacity-60" : ""}`}>
@@ -76,17 +92,106 @@ function TodoRow({ todo }: { todo: Todo }) {
         </p>
       </div>
 
+      <button
+        ref={editButton}
+        type="button"
+        onClick={() => setEditing(true)}
+        disabled={pending}
+        aria-label={`${todo.title} wijzigen`}
+        className={`${ROW_BUTTON} hover:bg-sage/60 hover:text-forest`}
+      >
+        <PenIcon width={15} height={15} />
+      </button>
+
       {!todo.system && (
         <button
           type="button"
           onClick={onDelete}
           disabled={pending}
           aria-label={`${todo.title} verwijderen`}
-          className="grid size-8 shrink-0 place-items-center rounded-full text-muted/60 transition hover:bg-blush/60 hover:text-clay sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          className={`${ROW_BUTTON} -ml-2 hover:bg-blush/60 hover:text-clay`}
         >
           <TrashIcon width={15} height={15} />
         </button>
       )}
+    </li>
+  );
+}
+
+/** Dezelfde regel, maar dan om titel, wie en wanneer aan te passen. */
+function TodoEditor({ todo, onClose }: { todo: Todo; onClose: () => void }) {
+  const [form, setForm] = useState({ title: todo.title, assignee: todo.assignee ?? "", dueDate: todo.dueDate ?? "" });
+  const [error, setError] = useState<string | null>(null);
+  const [saving, startSaving] = useTransition();
+  const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    startSaving(async () => {
+      try {
+        const result = await updateTodo(todo.id, form);
+        if (result.error) setError(result.error);
+        else onClose();
+      } catch (e) {
+        setError(
+          unstable_isUnrecognizedActionError(e)
+            ? "Er staat een nieuwe versie online. Ververs de pagina en probeer het opnieuw."
+            : "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+        );
+      }
+    });
+  }
+
+  return (
+    <li className="border-b border-line/80 bg-cream/40 px-4 py-4 last:border-b-0 sm:px-6">
+      <form onSubmit={onSubmit} onKeyDown={(e) => e.key === "Escape" && onClose()} className="space-y-3">
+        {todo.system ? (
+          <p className="font-medium">
+            {todo.title} <span className="text-xs font-normal text-muted">· de titel van een automatisch item ligt vast</span>
+          </p>
+        ) : (
+          <input
+            className="field"
+            value={form.title}
+            onChange={(e) => set({ title: e.target.value })}
+            required
+            maxLength={160}
+            autoFocus
+            aria-label="Titel"
+          />
+        )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted">Wie pakt het op?</span>
+            <input className="field" value={form.assignee} onChange={(e) => set({ assignee: e.target.value })} maxLength={80} autoFocus={todo.system} placeholder="Optioneel" />
+          </label>
+          <div>
+            <span className="mb-1 flex justify-between gap-2 text-xs text-muted">
+              <label htmlFor={`deadline-${todo.id}`}>{DEADLINE_QUESTION}</label>
+              {form.dueDate && (
+                <button type="button" onClick={() => set({ dueDate: "" })} className="underline underline-offset-4 hover:text-ink">
+                  Wissen
+                </button>
+              )}
+            </span>
+            <input id={`deadline-${todo.id}`} className="field" type="date" value={form.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
+          </div>
+        </div>
+        {error && (
+          <p role="alert" className="rounded-xl bg-blush/60 px-4 py-2.5 text-sm text-clay">
+            {error}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <button type="submit" disabled={saving} className="rounded-full bg-forest px-5 py-2 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-60">
+            {saving ? "Opslaan…" : "Opslaan"}
+          </button>
+          <button type="button" onClick={onClose} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium hover:bg-sage/60">
+            Annuleren
+          </button>
+        </div>
+      </form>
     </li>
   );
 }
@@ -137,6 +242,8 @@ export function TodoBoard({ todos }: { todos: Todo[] }) {
             required
             maxLength={160}
             aria-label="Nieuwe to-do"
+            onFocus={() => setMore(true)}
+            onChange={() => setMore(true)}
             placeholder="Nieuwe to-do toevoegen, bijvoorbeeld: Fotograaf boeken"
             className="min-w-0 flex-1 bg-transparent py-1.5 outline-none placeholder:text-muted/70"
           />
@@ -165,8 +272,14 @@ export function TodoBoard({ todos }: { todos: Todo[] }) {
         </button>
 
         <div className={`${more ? "mt-3 grid" : "hidden"} gap-3 sm:ml-9 sm:grid-cols-2`}>
-          <input name="assignee" maxLength={80} aria-label="Wie pakt het op?" placeholder="Wie pakt het op? (optioneel)" className="field" />
-          <input name="due_date" type="date" aria-label="Deadline" className="field" />
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted">Wie pakt het op?</span>
+            <input name="assignee" maxLength={80} placeholder="Optioneel" className="field" />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted">{DEADLINE_QUESTION}</span>
+            <input name="due_date" type="date" className="field" />
+          </label>
         </div>
 
         {state.error && (

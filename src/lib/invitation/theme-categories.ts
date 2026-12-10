@@ -8,11 +8,11 @@ import type { InvitationTheme } from "./types";
 export type ThemeCategory = { id: string; title: string; slugs: string[] };
 
 export const THEME_CATEGORIES: ThemeCategory[] = [
-  { id: "meest-gekozen", title: "Meest gekozen", slugs: ["leaf", "sweet", "creme-taupe"] },
-  { id: "modern", title: "Modern", slugs: ["modern", "terra", "creme-taupe", "lago", "groots"] },
-  { id: "kleurrijk", title: "Kleurrijk", slugs: ["sweet", "sunset", "lemon", "burgundy"] },
+  { id: "meest-gekozen", title: "Meest gekozen", slugs: ["sweet", "tutti-frutti", "leaf"] },
+  { id: "modern", title: "Modern", slugs: ["modern", "zwart-wit", "stijlvol", "creme-taupe", "lago", "groots"] },
+  { id: "kleurrijk", title: "Kleurrijk", slugs: ["sweet", "sunset", "cheers", "lemon", "burgundy", "aurora"] },
   { id: "natuur", title: "Natuur", slugs: ["nature", "leaf", "flowers", "landgoed", "klaproos", "winter"] },
-  { id: "feestelijk", title: "Feestelijk", slugs: ["bourgondisch", "illustrated", "jullie-reis"] },
+  { id: "feestelijk", title: "Feestelijk", slugs: ["bourgondisch", "illustrated", "terra", "tutti-frutti", "funky", "jullie-reis"] },
 ];
 
 /** Categorie die bij het openen van het scherm openstaat. */
@@ -20,6 +20,15 @@ export const DEFAULT_OPEN_CATEGORY = "meest-gekozen";
 
 /** Categorie voor thema's (bijvoorbeeld nieuw in Sanity) die in geen enkele categorie hierboven staan. */
 const OTHER_CATEGORY = { id: "overig", title: "Overige thema's" };
+
+/**
+ * Categorie waar een thema echt bij hoort. "Meest gekozen" is een selectie bovenop de andere categorieën
+ * en telt daarom niet mee, tenzij het thema nergens anders staat.
+ */
+export function homeCategoryId(groups: ThemeGroup[], slug: string): string | null {
+  const has = (g: ThemeGroup) => g.themes.some((t) => t.slug === slug);
+  return (groups.find((g) => g.id !== DEFAULT_OPEN_CATEGORY && has(g)) ?? groups.find(has))?.id ?? null;
+}
 
 export type ThemeGroup = { id: string; title: string; themes: InvitationTheme[] };
 

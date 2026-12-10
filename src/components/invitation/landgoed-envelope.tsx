@@ -3,6 +3,8 @@
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Vine } from "./landgoed-art";
+import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Animatie voor het thema "landgoed": een crème envelop met een olijfgroen hart als zegel. De klep klapt open,
@@ -20,7 +22,8 @@ const HEART = "M50 86C10 56 2 34 12 18C22 4 42 6 50 24C58 6 78 4 88 18C98 34 90 
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
 export function LandgoedEnvelope({ config, opening, onOpen }: Props) {
-  const names = `${config.partner1} & ${config.partner2}`;
+  const to = useAddress(config);
+  const names = joinNames(to);
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
       <div
@@ -46,10 +49,9 @@ export function LandgoedEnvelope({ config, opening, onOpen }: Props) {
           className="absolute inset-x-0 z-[2] text-center"
           style={{ top: `${FLAP + 9}%`, color: col("text"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
+          <AddressEyebrow style={{ marginBottom: "3cqw" }}>{to.eyebrow}</AddressEyebrow>
           <p style={{ ...script, fontSize: "15cqw", lineHeight: 1.1 }}>{names}</p>
-          <p className="uppercase" style={{ ...heading, fontSize: "3.6cqw", letterSpacing: "0.24em", marginTop: "6cqw", opacity: 0.7 }}>
-            Tik om te openen
-          </p>
+          <OpenButton style={{ marginTop: "6cqw" }} />
         </div>
 
         {/* Klep met hartzegel */}

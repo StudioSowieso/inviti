@@ -4,14 +4,17 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { monogram } from "@/lib/invitation/format";
 import { scriptSize } from "./groots";
+import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
- * Animatie voor het thema "groots": een diepe envelop met een rond zegel met de beginletters in handschrift.
+ * Animatie voor het thema "groots": een diepe envelop met een rond zegel met de beginletters in de titelletter.
  * De klep klapt open, de envelop schuift omlaag en de uitnodiging verschijnt.
  */
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
 const body = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 
 const FLAP = 50;
@@ -20,7 +23,8 @@ const EASE = "cubic-bezier(.6,0,.2,1)";
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
 export function GrootsEnvelope({ config, opening, onOpen }: Props) {
-  const size = scriptSize(config.partner1, config.partner2) * 0.7;
+  const to = useAddress(config);
+  const size = scriptSize(to.first, to.second) * 0.7;
   const short = monogram(config.partner1, config.partner2, "&");
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
@@ -45,13 +49,14 @@ export function GrootsEnvelope({ config, opening, onOpen }: Props) {
           className="absolute inset-x-0 z-[2] text-center"
           style={{ top: `${FLAP + 8}%`, color: col("envelopeCard"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
-          <p aria-label={`${config.partner1} & ${config.partner2}`} style={{ ...script, fontSize: `${size}cqw`, lineHeight: 1 }}>
-            <span className="block">{config.partner1}</span>
+          <AddressEyebrow style={{ marginBottom: "4cqw" }}>{to.eyebrow}</AddressEyebrow>
+          <p aria-label={joinNames(to)} style={{ ...script, fontSize: `${size}cqw`, lineHeight: 1 }}>
+            <span className="block">{to.first}</span>
             <span className="block" style={{ marginTop: "-1cqw" }}>
-              {config.partner2}
+              {to.second}
             </span>
           </p>
-          <p style={{ ...body, fontSize: "3cqw", letterSpacing: "0.26em", textTransform: "uppercase", marginTop: "8cqw", opacity: 0.8 }}>Tik om te openen</p>
+          <OpenButton background={col("envelopeCard")} color={col("envelope")} style={{ marginTop: "8cqw" }} />
         </div>
 
         <div
@@ -84,8 +89,8 @@ export function GrootsEnvelope({ config, opening, onOpen }: Props) {
               color: col("envelope"),
               backfaceVisibility: "hidden",
               boxShadow: `0 0 0 1cqw ${col("envelopeCard")}, 0 6px 10px rgb(0 0 0 / .3)`,
-              ...script,
-              fontSize: "9cqw",
+              ...heading,
+              fontSize: "8cqw",
               lineHeight: 1,
             }}
           >

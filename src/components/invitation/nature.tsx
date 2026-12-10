@@ -1,10 +1,10 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { formatDateDots, formatDateLong } from "@/lib/invitation/format";
+import { formatDateDots, formatDateLong, nameScale } from "@/lib/invitation/format";
 import { useCountdown } from "./use-countdown";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { blockKey, mapsHref } from "@/lib/invitation/format";
@@ -401,24 +401,16 @@ export function NatureBlockSection({
               className="absolute inset-0"
               style={{ background: "linear-gradient(to top, rgb(34 38 22 / .66), rgb(34 38 22 / .14) 58%, transparent)" }}
             />
-            <span className="absolute top-3.5 right-4 flex items-center gap-1.5 text-[0.45rem] tracking-[0.2em] uppercase opacity-70">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <circle cx="9" cy="10" r="1.6" />
-                <path d="m21 16-5-5-9 9" />
-              </svg>
-              Editorial portret
-            </span>
             <div className="relative" style={{ textShadow: "0 1px 16px rgb(0 0 0 / .35)" }}>
               <p className="text-[0.58rem] tracking-[0.32em] uppercase opacity-90">{block.eyebrow}</p>
               <div className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2.5">
-                <span className="text-[2.9rem] leading-[1.15]" style={script}>
+                <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.9 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                   {config.partner1}
                 </span>
                 <span className="text-[1.4rem] italic opacity-90" style={heading}>
                   &amp;
                 </span>
-                <span className="text-[2.9rem] leading-[1.15]" style={script}>
+                <span className="leading-[1.15]" style={{ ...script, fontSize: `${2.9 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                   {config.partner2}
                 </span>
               </div>
@@ -534,11 +526,12 @@ export function NatureBlockSection({
           <div className="mt-5">
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
           </div>
+          <LocationPhoto block={block} className="mt-6" />
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
             {block.address}
           </p>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </NSection>
       );
@@ -597,7 +590,7 @@ export function NatureBlockSection({
             {config.partner1}{" "}
             <span className="whitespace-nowrap">&amp; {config.partner2}</span>
           </p>
-          {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className="mt-2 text-[0.64rem] tracking-[0.12em] uppercase opacity-60">
             {[formatDateLong(config.date), config.city].filter(Boolean).join(" · ")}
           </p>

@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { startTransition, useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ClockIcon,
-  CopyIcon,
   ExpandIcon,
-  ExternalIcon,
   GripIcon,
   HomeIcon,
   ImageIcon,
@@ -36,14 +34,17 @@ import type {
   ProgramItem,
 } from "@/lib/invitation/types";
 import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
-import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl } from "@/lib/invitation/format";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, resolvePhoto, STORY_PLACEHOLDER, storePhoto } from "@/lib/invitation/placeholders";
+import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoIsBw } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
-import { DEFAULT_OPEN_CATEGORY, groupThemes } from "@/lib/invitation/theme-categories";
+import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
 import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions";
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
 import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
 import { preparePhoto } from "@/lib/prepare-photo";
+import { buildPhoto, CROP_RATIOS, isDefaultCrop, parsePhoto, type PhotoCrop } from "@/lib/invitation/photo-crop";
+import { PhoneFrame } from "./phone-frame";
 import { RsvpEditor } from "./rsvp-editor";
 import { VariantSwitcher, type VariantItem } from "./variant-switcher";
 import { Logo } from "@/components/logo";
@@ -95,6 +96,8 @@ export function Configurator({
   const [tab, setTab] = useState<Tab>(kind ? "blokken" : initialTab);
   const [openBlock, setOpenBlock] = useState<string | null>(null);
   const themeGroups = useMemo(() => groupThemes(themes), [themes]);
+  // De tag "Jouw keuze" staat alleen bij de categorie waar het gekozen thema echt thuishoort.
+  const chosenCategory = homeCategoryId(themeGroups, themeSlug);
   // Accordeon: er staat maximaal één themacategorie tegelijk open.
   const [openCategory, setOpenCategory] = useState<string | null>(() => {
     const groups = groupThemes(themes);
@@ -106,8 +109,11 @@ export function Configurator({
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [replayKey, setReplayKey] = useState(0);
   const [playKey, setPlayKey] = useState(0);
+  const [openKey, setOpenKey] = useState(0);
   const [viewStage, setViewStage] = useState<"closed" | "opening" | "open">("open");
   const [fullPreview, setFullPreview] = useState(false);
+  // Alleen om in het voorbeeld de persoonlijke variant te zien; wordt niet opgeslagen.
+  const [example, setExample] = useState({ first: "", second: "" });
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<{ kind: "idle" | "saved" | "error"; message?: string }>({ kind: "idle" });
 
@@ -307,16 +313,19 @@ export function Configurator({
     else setTab(next);
   }
 
-  function save() {
+  /** Met `close` ga je na een geslaagde opslag terug naar het overzicht. */
+  function save({ close = false }: { close?: boolean } = {}) {
     if (isFirst) return startTransition(() => createFirst(tab));
+    if (close && !dirty) return router.push("/uitnodiging");
     startTransition(async () => {
       const res = kind
-        ? await saveExtraInvitation(kind, config.blocks)
+        ? await saveExtraInvitation(kind, config.blocks, config.animation)
         : await saveInvitation(invitationId, themeSlug, config);
       if (res.ok) {
         savedSnapshot.current = snapshot(themeSlug, config);
         setUnsaved(false);
         setStatus({ kind: "saved" });
+        if (close) router.push("/uitnodiging");
       } else {
         setStatus({ kind: "error", message: res.error });
       }
@@ -350,10 +359,22 @@ export function Configurator({
   const revealText =
     theme.style === "leaf"
       ? "Gasten gaan door de takken heen en zien dan de uitnodiging."
+      : theme.style === "lago"
+        ? "Een rustig uitzicht over het meer; na een tik verschijnt de uitnodiging in een rimpel op het water."
+      : theme.style === "cheers"
+        ? "Beige hartjes schuiven aan de kant en je gaat door een groot hart naar de uitnodiging."
+      : theme.style === "landgoed"
+        ? "Een tuinpoort in een bloeiende haag zwaait open en je loopt zo de uitnodiging in."
       : theme.style === "reis"
         ? "Een instapkaart scheurt open en onthult de uitnodiging."
       : theme.style === "nature"
         ? "Gescheurde pagina's gaan open en onthullen de uitnodiging."
+      : theme.style === "burgundy"
+        ? "De kersen vallen en gasten gaan door het golvende venster de uitnodiging in."
+      : theme.style === "terra"
+        ? "Gasten gaan onder de grote boog door en zien dan de uitnodiging."
+      : theme.style === "sunset"
+        ? "Twee bogen schuiven opzij en onthullen de uitnodiging."
         : "Deuren in de kleuren van het thema slaan open.";
 
   /** Terug naar het beginscherm van de uitnodiging, zonder af te spelen. */
@@ -362,11 +383,34 @@ export function Configurator({
     setMobileView("preview");
   }
 
+  // Bij de stap Animatie staat het voorbeeld klaar op het beginscherm, nog te openen. Bij het verlaten van
+  // die stap tonen we weer de inhoud. Werkt ook als de editor direct op deze stap laadt.
+  const previousTab = useRef(tab);
+  useEffect(() => {
+    if (tab === "animatie") setReplayKey((k) => k + 1);
+    else if (previousTab.current === "animatie") setOpenKey((k) => k + 1);
+    previousTab.current = tab;
+  }, [tab]);
+
   /** Staat het voorbeeld al op het beginscherm, dan speelt de animatie af; anders gaan we eerst daarheen. */
   function replay() {
     setMobileView("preview");
     if (viewStage === "closed") setPlayKey((k) => k + 1);
     else setReplayKey((k) => k + 1);
+  }
+
+  const showExample = tab === "animatie" && config.animation !== "none";
+  // Net als bij een echte persoonlijke link: de naam van de gast, met van de introducé alleen de voornaam.
+  const [exampleFirst, exampleSecond] = [example.first.trim(), example.second.trim().split(/\s+/)[0]];
+  const exampleGuest =
+    showExample && (exampleFirst || exampleSecond)
+      ? { firstName: exampleFirst || exampleSecond, plusOne: exampleFirst ? exampleSecond : "" }
+      : null;
+
+  /** De namen staan op het beginscherm, dus daar gaat het voorbeeld tijdens het typen naartoe. */
+  function changeExample(p: Partial<typeof example>) {
+    setExample((e) => ({ ...e, ...p }));
+    if (viewStage !== "closed") setReplayKey((k) => k + 1);
   }
 
   const stepNumber = TABS.findIndex((t) => t.id === tab) + 1;
@@ -407,7 +451,7 @@ export function Configurator({
           </p>
           <button
             type="button"
-            onClick={save}
+            onClick={() => save()}
             disabled={pending || !dirty}
             className="btn-primary w-auto shrink-0 px-6 py-2.5"
           >
@@ -419,12 +463,33 @@ export function Configurator({
 
       <main className="mx-auto w-full max-w-[90rem] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
         {kind ? (
+          <div className="space-y-3">
           <p className="rounded-2xl bg-sage/70 px-5 py-3.5 text-sm leading-relaxed text-forest">
-            Thema, kleuren, namen, datum en plaats komen uit jullie trouwuitnodiging en er is geen openingsanimatie.{" "}
+            Thema, kleuren, namen, datum en plaats komen uit jullie trouwuitnodiging.{" "}
             <Link href="/uitnodiging/trouwuitnodiging?tab=details" className="font-semibold underline underline-offset-4">
               Aanpassen in de trouwuitnodiging
             </Link>
           </p>
+          <div className="rounded-full bg-sage/70 p-1.5">
+            <div className="flex gap-1" role="tablist" aria-label={`Onderdelen van de ${pageTitle}`}>
+              {[TABS.find((t) => t.id === "blokken")!, TABS.find((t) => t.id === "animatie")!].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => goToTab(t.id)}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-full px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition sm:px-5 ${
+                    tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {t.label}
+                  {t.badge !== undefined && <span className="rounded-full bg-forest px-1.5 text-[0.7rem] leading-5 text-paper sm:text-xs">{t.badge}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+          </div>
         ) : (
           <div className="rounded-full bg-sage/70 p-1.5">
             <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Onderdelen van de uitnodiging">
@@ -435,14 +500,18 @@ export function Configurator({
                   role="tab"
                   aria-selected={tab === t.id}
                   disabled={isFirst && pending}
-                  onClick={() => goToTab(t.id)}
-                  className={`flex min-w-fit flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition ${
+                  onClick={(e) => {
+                    goToTab(t.id);
+                    // Op smalle schermen kan de rij scrollen: zorg dat het gekozen onderdeel zichtbaar blijft.
+                    e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+                  }}
+                  className={`flex min-w-fit flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-medium whitespace-nowrap transition min-[400px]:px-3.5 min-[400px]:text-sm sm:gap-2 sm:px-5 ${
                     tab === t.id ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"
                   }`}
                 >
                   {t.label}
                   {t.badge !== undefined && (
-                    <span className="rounded-full bg-forest px-1.5 text-xs leading-5 text-paper">{t.badge}</span>
+                    <span className="rounded-full bg-forest px-1.5 text-[0.7rem] leading-5 text-paper sm:text-xs">{t.badge}</span>
                   )}
                 </button>
               ))}
@@ -480,7 +549,7 @@ export function Configurator({
               <div>
                 <h2 className="font-serif text-3xl leading-tight font-medium">{sectionTitle[tab].title}</h2>
                 <p className="mt-1 text-sm text-muted">
-                  {kind ? `Bepaal welke onderdelen er op jullie ${pageTitle} staan en in welke volgorde.` : sectionTitle[tab].text}
+                  {kind && tab === "blokken" ? `Bepaal welke onderdelen er op jullie ${pageTitle} staan en in welke volgorde.` : kind ? "Zo begint de pagina voor je gasten." : sectionTitle[tab].text}
                 </p>
               </div>
             </div>
@@ -490,7 +559,7 @@ export function Configurator({
                 <div className="space-y-3">
                   {themeGroups.map((g) => {
                     const open = openCategory === g.id;
-                    const hasSelected = g.themes.some((t) => t.slug === themeSlug);
+                    const hasSelected = g.id === chosenCategory;
                     return (
                       <section
                         key={g.id}
@@ -585,6 +654,28 @@ export function Configurator({
                   >
                     <RefreshIcon width={16} height={16} /> Animatie afspelen in voorbeeld
                   </button>
+
+                  <section className="mt-8 border-t border-line pt-7" aria-labelledby="namen-bij-animatie">
+                    <h3 id="namen-bij-animatie" className="font-serif text-2xl leading-snug font-medium">
+                      Welke namen zien je gasten bij de animatie?
+                    </h3>
+                    {/* Bewust gewone tekst, zonder vlakken: het zijn geen keuzes om op te klikken. */}
+                    <dl className="mt-3 space-y-3 text-sm leading-relaxed">
+                      <div>
+                        <dt className="inline font-semibold">Persoonlijke uitnodiging: </dt>
+                        <dd className="inline text-muted">gasten zien hun eigen naam bij de animatie, met die van hun introducé als die bekend is.</dd>
+                      </div>
+                      <div>
+                        <dt className="inline font-semibold">Groepsuitnodiging: </dt>
+                        <dd className="inline text-muted">gasten zien “Wij gaan trouwen” en jullie namen.</dd>
+                      </div>
+                    </dl>
+                    <p className="mt-4 text-sm text-muted">
+                      {config.animation === "none"
+                        ? "Bij Direct openen is er geen animatie, dus ook geen beginscherm met namen."
+                        : "Vul bij het voorbeeld twee gastnamen in om de persoonlijke variant te bekijken."}
+                    </p>
+                  </section>
                 </div>
               )}
 
@@ -629,22 +720,38 @@ export function Configurator({
                         return (
                           <li
                             key={key}
-                            draggable={!fixed && !open}
-                            onDragStart={() => !fixed && setDragging(key)}
                             onDragOver={(e) => {
                               if (dragging && !fixed) e.preventDefault();
                             }}
                             onDrop={(e) => {
+                              // Alleen bij het verslepen van een blok; tekst slepen binnen de velden blijft gewoon werken.
+                              if (!dragging) return;
                               e.preventDefault();
-                              if (dragging) moveTo(dragging, key);
+                              moveTo(dragging, key);
                               setDragging(null);
                             }}
-                            onDragEnd={() => setDragging(null)}
                             className={`overflow-hidden rounded-2xl border bg-paper transition ${
                               dragging === key ? "border-clay opacity-50" : "border-line"
                             }`}
                           >
-                            <div className="flex items-center gap-2 p-2.5 pr-3 sm:gap-3">
+                            {/* Alleen de kop is sleepbaar, zodat je in een geopend blok gewoon tekst kunt selecteren. */}
+                            <div
+                              draggable={!fixed}
+                              onDragStart={(e) => {
+                                if (fixed) return;
+                                e.dataTransfer.setData("text/plain", key);
+                                e.dataTransfer.effectAllowed = "move";
+                                const card = e.currentTarget.parentElement;
+                                if (card) {
+                                  const r = card.getBoundingClientRect();
+                                  // Het hele blok beweegt mee; bij een geopend blok alleen de kop, dat blijft overzichtelijk.
+                                  e.dataTransfer.setDragImage(open ? e.currentTarget : card, e.clientX - r.left, e.clientY - r.top);
+                                }
+                                setDragging(key);
+                              }}
+                              onDragEnd={() => setDragging(null)}
+                              className="flex items-center gap-2 p-2.5 pr-3 sm:gap-3"
+                            >
                               <span
                                 className={`grid size-8 shrink-0 place-items-center ${fixed ? "text-line" : "cursor-grab text-muted"}`}
                                 aria-hidden="true"
@@ -768,58 +875,81 @@ export function Configurator({
                 >
                   Vorige
                 </button>
+                {/* Na de laatste stap is er niets meer om heen te gaan: dan sla je op en ga je terug naar het overzicht. */}
                 <button
                   type="button"
-                  disabled={stepNumber === TABS.length || (isFirst && pending)}
-                  onClick={() => goToTab(TABS[stepNumber].id)}
+                  disabled={pending}
+                  onClick={() => (stepNumber === TABS.length ? save({ close: true }) : goToTab(TABS[stepNumber].id))}
                   className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
                 >
-                  {isFirst && pending ? "Opslaan…" : "Volgende"}
+                  {stepNumber === TABS.length
+                    ? pending
+                      ? "Opslaan…"
+                      : "Opslaan en afsluiten"
+                    : isFirst && pending
+                      ? "Opslaan…"
+                      : "Volgende"}
                 </button>
               </div>
             )}
           </div>
 
           {/* ---------- Live voorbeeld ---------- */}
-          <aside className={`lg:self-stretch ${mobileView === "edit" ? "hidden lg:block" : ""}`}>
+          <aside className={`min-w-0 lg:self-stretch ${mobileView === "edit" ? "hidden lg:block" : ""}`}>
             <div className="card overflow-hidden lg:sticky lg:top-[calc(5.25rem_+_var(--banner-h,0px))]">
-              <div className="flex items-center justify-between border-b border-line px-5 py-3">
-                <p className="eyebrow text-clay">Live voorbeeld{activeVariant ? ` · ${activeVariant.name}` : ""}</p>
-                <div className="flex items-center gap-0.5">
-                  {!kind && (
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line py-3 pr-3 pl-5">
+                <p className="eyebrow line-clamp-2 min-w-[8.75rem] flex-1 !tracking-[0.14em] text-clay">Live voorbeeld{activeVariant ? ` · ${activeVariant.name}` : ""}</p>
+                <div className="ml-auto flex shrink-0 items-center gap-0.5">
+                  {(!kind || tab === "animatie") && (
                     <ToolButton label="Animatie opnieuw afspelen" disabled={config.animation === "none"} onClick={replay}>
                       <RefreshIcon width={17} height={17} />
                     </ToolButton>
                   )}
-                  <ToolButton label="Volledig voorbeeld" onClick={() => setFullPreview(true)}>
-                    <ExpandIcon width={17} height={17} />
-                  </ToolButton>
-                  <ToolButton label="Link kopiëren (beschikbaar na publiceren)" disabled onClick={() => {}}>
-                    <CopyIcon width={17} height={17} />
-                  </ToolButton>
-                  <ToolButton label="Openen in nieuw tabblad (beschikbaar na publiceren)" disabled onClick={() => {}}>
-                    <ExternalIcon width={17} height={17} />
-                  </ToolButton>
+                  <button
+                    type="button"
+                    onClick={() => setFullPreview(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-muted transition hover:bg-cream hover:text-ink"
+                  >
+                    <ExpandIcon width={17} height={17} /> Volledig voorbeeld
+                  </button>
                 </div>
               </div>
-              <div className="bg-sage/40 p-5">
-                <div className="no-scrollbar relative mx-auto h-[min(42rem,calc(100dvh-14rem))] min-h-[28rem] w-full max-w-[21rem] overflow-hidden rounded-[2rem] border-[7px] border-ink/90 shadow-[0_24px_60px_-24px_rgb(31_36_32/0.5)]">
-                  <InvitationView
-                    config={config}
-                    theme={theme}
-                    startOpen
-                    replayKey={replayKey}
-                    playKey={playKey}
-                    onStageChange={setViewStage}
-                    focusBlock={tab === "blokken" ? openBlock : null}
-                    showEmptyImages
-                    className="h-full"
-                  />
-                  {tab === "rsvp" && !kind && (
-                    <RsvpSheet preview token="" theme={theme} questions={config.rsvpQuestions ?? []} onClose={noop} />
-                  )}
-                </div>
-              </div>
+              {showExample && (
+                <fieldset className="border-b border-line px-5 py-3">
+                  <legend className="sr-only">Voorbeeldgasten voor de persoonlijke uitnodiging</legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block min-w-0">
+                      <span className="mb-1 block text-xs text-muted">Voorbeeldgast 1</span>
+                      <input className="field !py-2 lg:text-sm" value={example.first} maxLength={30} placeholder="Sanne" autoComplete="off" onChange={(e) => changeExample({ first: e.target.value })} />
+                    </label>
+                    <label className="block min-w-0">
+                      <span className="mb-1 block text-xs text-muted">Voorbeeldgast 2</span>
+                      <input className="field !py-2 lg:text-sm" value={example.second} maxLength={30} placeholder="Tom" autoComplete="off" onChange={(e) => changeExample({ second: e.target.value })} />
+                    </label>
+                  </div>
+                  <p className="mt-2 text-xs text-muted" role="status">
+                    {exampleGuest ? "Persoonlijke uitnodiging." : "Leeg: groepsuitnodiging."} Namen worden niet opgeslagen.
+                  </p>
+                </fieldset>
+              )}
+              <PhoneFrame>
+                <InvitationView
+                  config={config}
+                  theme={theme}
+                  guest={exampleGuest}
+                  startOpen
+                  replayKey={replayKey}
+                  playKey={playKey}
+                  openKey={openKey}
+                  onStageChange={setViewStage}
+                  focusBlock={tab === "blokken" ? openBlock : null}
+                  showEmptyImages
+                  className="h-full"
+                />
+                {tab === "rsvp" && !kind && (
+                  <RsvpSheet preview token="" theme={theme} questions={config.rsvpQuestions ?? []} onClose={noop} />
+                )}
+              </PhoneFrame>
             </div>
           </aside>
         </div>
@@ -841,7 +971,7 @@ export function Configurator({
             <XIcon />
           </button>
           <div className="no-scrollbar h-dvh w-full overflow-hidden sm:h-[min(52rem,92dvh)] sm:max-w-[26rem] sm:rounded-[2rem]">
-            <InvitationView config={config} theme={theme} className="h-full" />
+            <InvitationView config={config} theme={theme} guest={exampleGuest} className="h-full" />
           </div>
         </div>
       )}
@@ -875,6 +1005,16 @@ function ToolButton({
 }
 
 // ---------- Formulierdelen ----------
+
+/** Thema's met een extra zin of label onder of boven de namen in de hero (bewerkbaar via het veld `tagline`). */
+const HERO_TAGLINES: Partial<Record<string, { label: string; fallback: string }>> = {
+  reis: { label: "Tekst onderaan het ticket", fallback: "Instappen voor de liefde" },
+  groovy: { label: "Slotregel onderaan de kaart", fallback: "good times to follow" },
+  burgundy: { label: "Slotregel onder de gegevens", fallback: "graag tot dan" },
+  flowers: { label: "Zin onder de namen", fallback: "Nodigen je uit om hun bruiloft te vieren" },
+  aurora: { label: "Zin onder de namen", fallback: "Nodigen jullie uit voor hun bruiloft" },
+  sunset: { label: "Tekst onderaan het beginscherm", fallback: "Scroll voor de details" },
+};
 
 function Input({
   label,
@@ -952,14 +1092,153 @@ function MoveButton({ dir, disabled, onClick }: { dir: -1 | 1; disabled: boolean
   );
 }
 
+/** Bijsnijden: tik of sleep op de foto om het belangrijkste punt te kiezen, en zoom eventueel in. De uitnodiging ernaast past direct mee. */
+function CropPanel({ url, crop, ratios, onChange }: { url: string; crop: PhotoCrop; ratios: boolean; onChange: (c: PhotoCrop) => void }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+
+  function setPoint(e: React.PointerEvent) {
+    const r = frame.current?.getBoundingClientRect();
+    if (!r || !r.width || !r.height) return;
+    const x = Math.round(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)));
+    const y = Math.round(Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)));
+    onChange({ ...crop, x, y });
+  }
+
+  return (
+    <div className="mt-3 rounded-2xl border border-line bg-cream/60 p-4">
+      <p className="mb-2 text-sm font-medium">Welk deel moet in beeld blijven?</p>
+      <div
+        ref={frame}
+        role="group"
+        aria-label="Kies het belangrijkste punt van de foto"
+        className="relative mx-auto w-fit max-w-full cursor-crosshair touch-none select-none overflow-hidden rounded-xl"
+        onPointerDown={(e) => {
+          dragging.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setPoint(e);
+        }}
+        onPointerMove={(e) => dragging.current && setPoint(e)}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="" draggable={false} className="block max-h-64 max-w-full" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgb(0_0_0/0.45)]"
+          style={{ left: `${crop.x}%`, top: `${crop.y}%` }}
+        />
+      </div>
+      <p className="mt-2 text-center text-xs text-muted">Tik of sleep op de foto. Dit punt blijft altijd zichtbaar.</p>
+
+      <label className="mt-4 block text-sm font-medium">
+        Inzoomen
+        <input
+          type="range"
+          min={1}
+          max={3}
+          step={0.1}
+          value={crop.zoom}
+          onChange={(e) => onChange({ ...crop, zoom: Number(e.target.value) })}
+          className="mt-1 block w-full accent-forest"
+        />
+      </label>
+
+      {ratios && (
+        <div className="mt-4">
+          <span className="mb-1.5 block text-sm font-medium">Vorm</span>
+          <div className="flex flex-wrap gap-2">
+            {CROP_RATIOS.map((r) => (
+              <button
+                key={r.value}
+                type="button"
+                aria-pressed={crop.ratio === r.value}
+                onClick={() => onChange({ ...crop, ratio: r.value })}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                  crop.ratio === r.value ? "border-forest bg-forest text-white" : "border-line bg-paper hover:bg-cream"
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!isDefaultCrop(crop) && (
+        <button
+          type="button"
+          onClick={() => onChange({ x: 50, y: 50, zoom: 1, ratio: "" })}
+          className="mt-4 text-sm font-medium text-forest underline-offset-4 hover:underline"
+        >
+          Terug naar standaard
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Row({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2">{children}</div>;
 }
 
+// ---------- Kleur of zwart-wit ----------
+
+/** Schakelaar onder een foto: in kleur laten staan of door de tool in zwart-wit laten omzetten. */
+function PhotoTone({ block, themeStyle, onChange }: { block: { bw?: boolean }; themeStyle?: string; onChange: (p: Record<string, unknown>) => void }) {
+  // De knop springt meteen om; het zware werk (het hele voorbeeld opnieuw tekenen) gebeurt daarna als achtergrondtaak.
+  const [bw, setBw] = useOptimistic(photoIsBw(block, themeStyle ?? ""));
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-medium">Kleur van de foto</p>
+      <div role="radiogroup" aria-label="Kleur van de foto" className="inline-flex rounded-full border border-line p-0.5 text-sm">
+        {[
+          { id: false, label: "Kleur" },
+          { id: true, label: "Zwart-wit" },
+        ].map((o) => (
+          <button
+            key={String(o.id)}
+            type="button"
+            role="radio"
+            aria-checked={bw === o.id}
+            onClick={() =>
+              startTransition(() => {
+                setBw(o.id);
+                onChange({ bw: o.id });
+              })
+            }
+            className={`rounded-full px-4 py-1.5 transition ${bw === o.id ? "bg-forest text-paper" : "text-muted hover:text-forest"}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ---------- Foto uploaden ----------
 
-function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }: { value: string; onChange: (url: string) => void; label?: string; hint?: string; prefix?: string }) {
+function PhotoField({
+  value,
+  onChange,
+  label = "Foto",
+  hint,
+  prefix = "story",
+  ratios = false,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  label?: string;
+  hint?: string;
+  prefix?: string;
+  /** Laat ook de vorm (beeldverhouding) van de foto kiezen; voor losse afbeeldingen. */
+  ratios?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
+  const [cropOpen, setCropOpen] = useState(false);
+  const { url: baseUrl, crop } = parsePhoto(value);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -1011,7 +1290,7 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
       {value ? (
         <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Gekozen foto" className="h-20 w-28 shrink-0 rounded-xl object-cover" />
+          <img src={baseUrl} alt="Gekozen foto" className="h-20 w-28 shrink-0 rounded-xl object-cover" />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -1020,6 +1299,15 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
               className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium hover:bg-cream disabled:opacity-50"
             >
               {busy ? "Uploaden…" : "Andere foto"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              aria-expanded={cropOpen}
+              onClick={() => setCropOpen((o) => !o)}
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium hover:bg-cream disabled:opacity-50"
+            >
+              Bijsnijden
             </button>
             <button
               type="button"
@@ -1041,6 +1329,7 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
           <PlusIcon width={16} height={16} /> {busy ? "Uploaden…" : "Foto uploaden"}
         </button>
       )}
+      {value && cropOpen && <CropPanel url={baseUrl} crop={crop} ratios={ratios} onChange={(c) => onChange(buildPhoto(baseUrl, c))} />}
       <p className="mt-2 text-xs text-muted">
         {hint ?? 'Verschijnt in het blok "Ons verhaal". Vergeet niet op te slaan; een foto in liggend of staand formaat past zich aan.'}
       </p>
@@ -1057,21 +1346,60 @@ function PhotoField({ value, onChange, label = "Foto", hint, prefix = "story" }:
 
 function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: (p: Record<string, unknown>) => void; themeStyle?: string }) {
   switch (block.type) {
-    case "hero":
+    case "hero": {
+      const tag = themeStyle ? HERO_TAGLINES[themeStyle] : undefined;
       return (
         <>
           <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          {themeStyle === "reis" && (
+            <>
+              <Input label="Kleine titel bovenaan het ticket" value={block.label ?? ""} hint="Leeg laten voor de standaardtekst: Huwelijksticket." onChange={(v) => onChange({ label: v })} />
+              <Input label="Tekst achter Klasse" value={block.detail ?? ""} hint="Leeg laten voor de standaardtekst: Eerste klas." onChange={(v) => onChange({ detail: v })} />
+            </>
+          )}
+          {tag && (
+            <Input label={tag.label} value={block.tagline ?? ""} hint={`Leeg laten voor de standaardtekst: ${tag.fallback}.`} onChange={(v) => onChange({ tagline: v })} />
+          )}
+          {themeStyle === "stijlvol" && (
+            <PhotoField
+              label="Foto"
+              prefix="hero"
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
+              hint="Komt in een pilvormig kader boven de namen. Een staande foto werkt het mooist. Vergeet niet op te slaan."
+            />
+          )}
+          {themeStyle === "cheers" && (
+            <PhotoField
+              label="Foto"
+              prefix="hero"
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
+              hint="Komt in het golvende kader, met de namen over de onderrand. Een staande foto werkt het mooist. Vergeet niet op te slaan."
+            />
+          )}
+          {(themeStyle === "stijlvol" || themeStyle === "zwartwit" || themeStyle === "lago" || themeStyle === "cheers") && <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />}
+          {themeStyle === "zwartwit" && (
+            <PhotoField
+              label="Foto"
+              prefix="hero"
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
+              hint="Met de namen in handschrift over de bovenrand. Een bijna vierkante foto werkt het mooist. Vergeet niet op te slaan."
+            />
+          )}
           {themeStyle === "lago" && (
             <PhotoField
               label="Achtergrondfoto"
               prefix="hero"
-              value={block.photo ?? ""}
-              onChange={(url) => onChange({ photo: url })}
+              value={resolvePhoto(block.photo, HERO_PLACEHOLDER)}
+              onChange={(url) => onChange({ photo: storePhoto(url) })}
               hint="Komt als achtergrond achter de namen, met een groene laag eroverheen zodat de tekst leesbaar blijft. Een liggende of staande foto past zich aan. Vergeet niet op te slaan."
             />
           )}
         </>
       );
+    }
 
     case "countdown":
       return (
@@ -1089,7 +1417,8 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
           <TextArea label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
-          <PhotoField value={block.photo ?? ""} onChange={(url) => onChange({ photo: url })} />
+          <PhotoField value={resolvePhoto(block.photo, STORY_PLACEHOLDER)} onChange={(url) => onChange({ photo: storePhoto(url) })} />
+          <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
         </>
       );
 
@@ -1132,12 +1461,14 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
       return (
         <>
           <PhotoField
+            ratios
             label="Afbeelding"
             prefix="image"
             value={block.photo}
             onChange={(url) => onChange({ photo: url })}
-            hint="De hele afbeelding wordt getoond, zonder bijsnijden. Zonder afbeelding zien gasten dit blok niet. Vergeet niet op te slaan."
+            hint="Standaard wordt de hele afbeelding getoond. Via Bijsnijden kies je een andere vorm en welk deel in beeld blijft. Zonder afbeelding zien gasten dit blok niet. Vergeet niet op te slaan."
           />
+          <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
           <Input label="Bijschrift" hint="Optioneel" value={block.caption} onChange={(v) => onChange({ caption: v.slice(0, 200) })} />
         </>
       );
@@ -1199,6 +1530,15 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             value={block.address}
             onChange={(v) => onChange({ address: v })}
           />
+          <PhotoField
+            label="Foto van de locatie"
+            prefix="locatie"
+            value={resolvePhoto(block.photo, LOCATION_PLACEHOLDER)}
+            onChange={(url) => onChange({ photo: storePhoto(url) })}
+            hint="Dit is een voorbeeldfoto. Verwijder hem als je geen foto bij de locatie wilt. Vergeet niet op te slaan."
+          />
+          <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
+          <Input label="Tekst op de routeknop" value={block.routeLabel ?? ""} hint="Leeg laten voor de standaardtekst: Bekijk route." onChange={(v) => onChange({ routeLabel: v })} />
           <div>
             <Input
               label="Google Maps-link"
@@ -1289,6 +1629,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             value={block.contactEmail}
             onChange={(v) => onChange({ contactEmail: v })}
           />
+          <Input label="Tekst voor het e-mailadres" hint="Leeg laten voor: Vragen? mail naar" value={block.contactLabel ?? ""} onChange={(v) => onChange({ contactLabel: v })} />
         </Row>
       );
   }

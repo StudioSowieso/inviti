@@ -4,6 +4,8 @@ import { useId, type CSSProperties } from "react";
 import { formatDateDots, monogram } from "@/lib/invitation/format";
 import type { InvitationConfig } from "@/lib/invitation/types";
 import { NaturePhoto, PAPER_NOISE, Sprig } from "./nature";
+import { OpenButton } from "./open-button";
+import { joinNames, useAddress } from "./address";
 
 /**
  * Envelop-animatie van het thema "nature": een penseelstreken-achtergrond als gips, een
@@ -116,6 +118,7 @@ export function NatureEnvelope({
   opening: boolean;
   onOpen: () => void;
 }) {
+  const to = useAddress(config);
   const id = useId().replace(/:/g, "");
   const short = monogram(config.partner1, config.partner2, " ");
   const pair = monogram(config.partner1, config.partner2, " & ");
@@ -134,10 +137,10 @@ export function NatureEnvelope({
 
       <div className="relative">
         <p className="text-[0.52rem] tracking-[0.3em] uppercase" style={{ color: col("muted") }}>
-          Een liefdesbrief van
+          {to.eyebrow}
         </p>
         <p className="mt-1.5 text-[1.8rem] leading-[1.1]" style={{ ...script, color: col("text") }}>
-          {config.partner1} &amp; {config.partner2}
+          {joinNames(to)}
         </p>
       </div>
 
@@ -309,10 +312,9 @@ export function NatureEnvelope({
         <button
           type="button"
           onClick={onOpen}
-          className="text-[0.56rem] tracking-[0.32em] uppercase"
-          style={{ color: col("muted") }}
+          className="cursor-pointer"
         >
-          Open de uitnodiging
+          <OpenButton />
         </button>
       </div>
     </div>

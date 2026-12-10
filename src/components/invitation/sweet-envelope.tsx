@@ -3,6 +3,8 @@
 import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Bow, SWEET_STRIPES } from "./sweet";
+import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Animaties voor het thema "sweet":
@@ -35,30 +37,20 @@ function TapArea({ opening, onOpen }: { opening: boolean; onOpen: () => void }) 
 
 /** Een kleine kaart met dubbele rand voor namen en knop. */
 function NameCard({ config, opening, label }: { config: InvitationConfig; opening: boolean; label: string }) {
+  const to = useAddress(config);
   return (
     <div style={{ background: col("surface"), padding: "0.45rem", borderRadius: "0.9rem", boxShadow: "0 12px 24px -14px rgb(30 50 40 / .5)" }}>
       <div
-        className="px-5 py-5 text-center"
+        className="px-2 py-5 text-center"
         style={{ border: `0.28rem solid ${col("surfaceAlt")}`, borderRadius: "0.6rem", background: col("surface") }}
       >
         <p className="text-[0.78rem] tracking-[0.3em] uppercase" style={{ color: col("text") }}>
-          {config.partner1} &amp; {config.partner2}
+          {to.personal ? to.eyebrow : joinNames(to)}
         </p>
         <p className="mt-1 text-[1.9rem] leading-none" style={{ ...script, color: col("text") }}>
-          Wij gaan trouwen
+          {to.personal ? joinNames(to) : to.eyebrow}
         </p>
-        <span
-          className="mt-4 inline-flex items-center px-6 py-2.5 text-[0.58rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
-          style={{
-            background: col("buttonBackground"),
-            color: col("buttonText"),
-            borderRadius: "var(--inv-radius)",
-            opacity: opening ? 0 : 1,
-            transition: "opacity 300ms ease",
-          }}
-        >
-          {label}
-        </span>
+        <OpenButton opening={opening} label={label} className="mt-4" />
       </div>
     </div>
   );
@@ -108,7 +100,7 @@ export function SweetEnvelope({ config, opening, onOpen }: Props) {
           style={{ top: `${FLAP + 7}%`, opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
           <div className="w-full max-w-[17rem]">
-            <NameCard config={config} opening={opening} label="Tik om te openen" />
+            <NameCard config={config} opening={opening} label="Klik om te openen" />
           </div>
         </div>
 
@@ -175,6 +167,7 @@ export function SweetEnvelope({ config, opening, onOpen }: Props) {
 const COLUMNS = 9;
 
 export function SweetReveal({ config, opening, onOpen }: Props) {
+  const to = useAddress(config);
   const mid = (COLUMNS - 1) / 2;
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
@@ -228,31 +221,37 @@ export function SweetReveal({ config, opening, onOpen }: Props) {
           }}
         >
           <div
-            className="px-5 pt-[16cqw] pb-9 text-center"
+            className="px-1 pt-[16cqw] pb-9 text-center"
             style={{
               border: `0.4rem solid ${col("surfaceAlt")}`,
               borderRadius: "50% 50% 0.3rem 0.3rem / calc(37cqw - 0.7rem) calc(37cqw - 0.7rem) 0.3rem 0.3rem",
             }}
           >
             <Bow size={34} className="mx-auto" />
+            {to.personal && (
+              <AddressEyebrow className="mt-4 !text-[0.55rem]" style={{ color: col("text") }}>
+                {to.eyebrow}
+              </AddressEyebrow>
+            )}
             <p className="mt-4 text-[0.8rem] tracking-[0.3em] uppercase" style={{ ...heading, color: col("text") }}>
-              {config.partner1}
+              {to.first}
             </p>
-            <p className="text-[0.8rem] tracking-[0.3em]" style={{ color: col("accent") }}>
-              &amp;
-            </p>
-            <p className="text-[0.8rem] tracking-[0.3em] uppercase" style={{ ...heading, color: col("text") }}>
-              {config.partner2}
-            </p>
-            <p className="mt-2 text-[1.9rem] leading-none" style={{ ...script, color: col("text") }}>
-              Wij gaan trouwen
-            </p>
-            <span
-              className="mt-5 inline-flex items-center px-6 py-2.5 text-[0.58rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase"
-              style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
-            >
-              Ga naar binnen
-            </span>
+            {to.second && (
+              <>
+                <p className="text-[0.8rem] tracking-[0.3em]" style={{ color: col("accent") }}>
+                  &amp;
+                </p>
+                <p className="text-[0.8rem] tracking-[0.3em] uppercase" style={{ ...heading, color: col("text") }}>
+                  {to.second}
+                </p>
+              </>
+            )}
+            {!to.personal && (
+              <p className="mt-2 text-[1.9rem] leading-none" style={{ ...script, color: col("text") }}>
+                {to.eyebrow}
+              </p>
+            )}
+            <OpenButton className="mt-5" />
           </div>
         </div>
       </div>

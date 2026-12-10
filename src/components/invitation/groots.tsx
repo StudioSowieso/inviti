@@ -1,6 +1,6 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
@@ -39,7 +39,7 @@ function numericDate(date: string) {
 /** Lettergrootte (in cqw) van een handschriftnaam, zodat de langste naam net binnen het blad blijft. */
 export function scriptSize(...names: string[]) {
   const longest = Math.max(4, ...names.map((n) => n.length));
-  return Math.min(31, 98 / (longest * 0.44));
+  return Math.min(27, 78 / (longest * 0.44));
 }
 
 function Wrap({ type, tone, children, className = "", pad = "14cqw 9cqw" }: { type: string; tone: Tone; children: ReactNode; className?: string; pad?: string }) {
@@ -113,25 +113,26 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
     case "hero": {
       const size = scriptSize(config.partner1, config.partner2);
       // De tweede naam deelt zijn regel met "en" en houdt rechts ruimte over voor de uithalen van het handschrift.
-      const secondSize = Math.min(size, 68 / (Math.max(4, config.partner2.length) * 0.44));
+      const secondSize = Math.min(size, 56 / (Math.max(4, config.partner2.length) * 0.44));
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ background: col("background"), color: col("text"), ...CONTAINER }}>
-          <div className="relative" style={{ aspectRatio: "100 / 128" }}>
+          {/* Alles staat onder elkaar, zodat de ruimte meeschaalt met de grootte van de namen. */}
+          <div className="relative" style={{ padding: "10cqw 0 15cqw" }}>
             {block.eyebrow && (
-              <p className="absolute inset-x-0 text-center" style={{ ...caps(3.4, 0.24), top: "10cqw" }}>
+              <p className="text-center" style={caps(3.4, 0.24)}>
                 {block.eyebrow}
               </p>
             )}
-            <InvTitle className="absolute inset-x-0" aria-label={names} style={{ top: "17cqw" }}>
-              <span className="block" style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, marginLeft: "-1.5cqw", paddingLeft: "3cqw", whiteSpace: "nowrap" }}>
+            <InvTitle aria-label={names} style={{ marginTop: block.eyebrow ? "4cqw" : 0 }}>
+              <span className="block" style={{ ...script, fontSize: `${size}cqw`, lineHeight: 0.95, paddingLeft: "10cqw", whiteSpace: "nowrap" }}>
                 {config.partner1}
               </span>
-              <span className="flex items-end justify-between" style={{ marginTop: "-2cqw", padding: "0 3cqw 0 6cqw" }}>
-                <span style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1, textTransform: "uppercase", marginBottom: "6cqw", letterSpacing: "0.04em" }}>en</span>
-                <span style={{ ...script, fontSize: `${secondSize}cqw`, lineHeight: 0.95, whiteSpace: "nowrap", marginRight: "5cqw" }}>{config.partner2}</span>
+              <span className="flex items-end justify-between" style={{ marginTop: "-2cqw", padding: "0 11cqw 0 10cqw" }}>
+                <span style={{ ...heading, fontSize: "7.4cqw", lineHeight: 1, textTransform: "uppercase", marginBottom: `${Math.max(2.5, size * 0.22)}cqw`, letterSpacing: "0.04em" }}>en</span>
+                <span style={{ ...script, fontSize: `${secondSize}cqw`, lineHeight: 0.95, whiteSpace: "nowrap" }}>{config.partner2}</span>
               </span>
             </InvTitle>
-            <div className="absolute inset-x-0 text-center" style={{ top: "78cqw" }}>
+            <div className="text-center" style={{ marginTop: "12cqw" }}>
               <Rule h={11} />
               {date && (
                 <p className="tabular-nums" style={{ ...heading, fontSize: "9cqw", lineHeight: 1, marginTop: "6cqw", letterSpacing: "0.06em" }}>
@@ -233,12 +234,13 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
       return (
         <Wrap type="location" tone="paper" pad="10cqw 9cqw 16cqw">
           <Title title={block.title} eyebrow={block.eyebrow} tone="paper" />
+          <LocationPhoto block={block} style={{ marginTop: "7cqw" }} />
           <p className="mx-auto whitespace-pre-line" style={{ ...caps(3.6, 0.16), lineHeight: 1.9, marginTop: "8cqw", maxWidth: "70cqw" }}>
             {block.address}
           </p>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="paper" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </Button>
           </div>
         </Wrap>
@@ -276,7 +278,7 @@ export function GrootsBlockSection({ block, config }: { block: Block; config: In
           <div style={{ padding: "16cqw 8cqw 30cqw" }}>
             <p style={{ ...heading, fontSize: "12cqw", lineHeight: 1.05 }}>{block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}</p>
             <p style={{ ...caps(3.8, 0.26), marginTop: "7cqw" }}>{names}</p>
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.8, 0.24), marginTop: "4cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}
           </div>
         </section>

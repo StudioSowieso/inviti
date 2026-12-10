@@ -1,6 +1,8 @@
 import { SUPABASE_URL } from "@/lib/supabase/config";
+import { normalizePhoto, parsePhoto } from "./photo-crop";
 import { normalizeRsvpQuestions } from "@/lib/rsvp-questions";
 import { normalizeLinkUrl, normalizeMapsUrl } from "./format";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, NO_PHOTO, STORY_PLACEHOLDER } from "./placeholders";
 import type {
   Block,
   DresscodeBlock,
@@ -13,7 +15,17 @@ const PHOTO_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`
 
 /** Alleen foto's uit onze eigen bucket worden geaccepteerd; al het andere wordt leeg. */
 export function photoUrl(value: unknown): string {
-  return typeof value === "string" && value.startsWith(PHOTO_PREFIX) && value.length < 400 && !/[\s"'<>]/.test(value) ? value : "";
+  if (typeof value !== "string" || value.length >= 400) return "";
+  const { url } = parsePhoto(value);
+  const isPlaceholder = url === HERO_PLACEHOLDER || url === LOCATION_PLACEHOLDER || url === STORY_PLACEHOLDER;
+  if ((!url.startsWith(PHOTO_PREFIX) && !isPlaceholder) || /[\s"'<>]/.test(url)) return "";
+  return normalizePhoto(value);
+}
+
+/** Voor blokken met een voorbeeldfoto: leeg of niet ingesteld = het voorbeeld, `NO_PHOTO` = bewust geen foto. */
+function optionalPhoto(value: unknown): string | undefined {
+  if (value === NO_PHOTO) return NO_PHOTO;
+  return value === undefined || value === null ? undefined : photoUrl(value);
 }
 
 export const MAX_TEXT_BLOCKS = 10;
@@ -36,6 +48,11 @@ export function newTextBlock(id = makeBlockId()): Block {
 
 export function newImageBlock(id = makeBlockId()): Block {
   return { type: "image", id, enabled: true, photo: "", caption: "" };
+}
+
+/** Optionele tekst: een niet-lege tekst (bijgesneden) of undefined, zodat de standaardtekst van het thema geldt. */
+function optStr(v: unknown, max: number): string | undefined {
+  return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
 }
 
 export const MOVABLE_TYPES = ["countdown", "story", "program", "location", "dresscode", "rsvp"] as const;
@@ -124,7 +141,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 
   switch (base.type) {
     case "hero":
-      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), photo: photoUrl(raw.photo) };
+      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: optStr(raw.tagline, 60), label: optStr(raw.label, 40), detail: optStr(raw.detail, 30), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
     case "countdown":
       return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), title: str(raw.title, base.title, 120) };
     case "story":
@@ -134,7 +151,8 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         eyebrow: str(raw.eyebrow, base.eyebrow, 80),
         title: str(raw.title, base.title, 120),
         text: str(raw.text, base.text),
-        photo: photoUrl(raw.photo),
+        photo: optionalPhoto(raw.photo),
+        bw: typeof raw.bw === "boolean" ? raw.bw : undefined,
       };
     case "program": {
       const items = Array.isArray(raw.items)
@@ -157,6 +175,9 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
         title: str(raw.title, base.title, 120),
         address: str(raw.address, base.address),
         mapsUrl: normalizeMapsUrl(raw.mapsUrl),
+        routeLabel: optStr(raw.routeLabel, 30),
+        photo: optionalPhoto(raw.photo),
+        bw: typeof raw.bw === "boolean" ? raw.bw : undefined,
       };
     case "dresscode": {
       const colors = Array.isArray(raw.colors)
@@ -184,7 +205,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
     case "image":
       return base;
     case "footer":
-      return { ...base, enabled, closing: str(raw.closing, base.closing, 40), contactEmail: str(raw.contactEmail, base.contactEmail, 120) };
+      return { ...base, enabled, closing: str(raw.closing, base.closing, 40), contactEmail: str(raw.contactEmail, base.contactEmail, 120), contactLabel: optStr(raw.contactLabel, 40) };
   }
 }
 
@@ -223,7 +244,7 @@ export function mergeBlocks(rawList: unknown, base: Block[]): Block[] {
               buttonLabel: str(rb.buttonLabel, "", 40),
               buttonUrl: normalizeLinkUrl(rb.buttonUrl),
             }
-          : { type: "image", id, enabled, photo: photoUrl(rb.photo), caption: str(rb.caption, "", 200) },
+          : { type: "image", id, enabled, photo: photoUrl(rb.photo), caption: str(rb.caption, "", 200), bw: typeof rb.bw === "boolean" ? rb.bw : undefined },
       );
       continue;
     }

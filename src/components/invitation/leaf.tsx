@@ -1,10 +1,10 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { formatDateDots, formatDateLong } from "@/lib/invitation/format";
+import { formatDateDots, formatDateLong, nameScale } from "@/lib/invitation/format";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { ChapelIcon, EnvelopeIcon, NatureCountdown, programIcon } from "./nature";
 import { blockKey, mapsHref } from "@/lib/invitation/format";
@@ -16,7 +16,6 @@ import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)" } satisfies CSSProperties;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 
 // ---------- Getekende olijftakken ----------
 
@@ -191,10 +190,11 @@ export function BranchPair({ size = 190, className = "" }: { size?: number; clas
 }
 
 /** De grote tak bovenaan de uitnodiging: een sierlijke, getekende olijftak met een kleinere ernaast. */
-export function HeroBranch({ className = "", style }: { className?: string; style?: CSSProperties }) {
+export function HeroBranch({ className = "", style, fit = "xMidYMid meet" }: { className?: string; style?: CSSProperties; fit?: string }) {
   return (
     <svg
-      viewBox="0 0 320 235"
+      viewBox="12 0 308 235"
+      preserveAspectRatio={fit}
       aria-hidden="true"
       className={`inv-sway-slow block w-full ${className}`}
       style={{ color: col("accent"), ...style }}
@@ -316,18 +316,19 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
   switch (block.type) {
     case "hero":
       return (
-        <section data-block="hero" className="relative px-6 pt-10 pb-14 text-center" style={{ background: col("surface") }}>
+        <section data-block="hero" className="relative overflow-hidden px-6 pt-10 pb-14 text-center" style={{ background: col("surface") }}>
           <Eyebrow>{block.eyebrow}</Eyebrow>
-          <HeroBranch className="-mx-2 mt-2" style={{ width: "calc(100% + 1rem)" }} />
+          {/* de takken lopen door tot aan de rand van het scherm */}
+          <HeroBranch className="-mx-6 mt-2" style={{ width: "calc(100% + 3rem)" }} />
           <div className="-mt-2">
             <div className="flex flex-wrap items-baseline justify-center gap-x-2.5">
-              <span className="text-[2.8rem] leading-[1.15]" style={script}>
+              <span className="font-medium leading-[1.15]" style={{ ...heading, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                 {config.partner1}
               </span>
               <span className="text-[1.35rem] italic" style={{ ...heading, color: col("accent") }}>
                 &amp;
               </span>
-              <span className="text-[2.8rem] leading-[1.15]" style={script}>
+              <span className="font-medium leading-[1.15]" style={{ ...heading, fontSize: `${2.8 * nameScale(13, config.partner1, config.partner2)}rem` }}>
                 {config.partner2}
               </span>
             </div>
@@ -447,11 +448,12 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
           <div className="mt-5">
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
           </div>
+          <LocationPhoto block={block} shape="arch" className="mt-6" />
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
             {block.address}
           </p>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </LSection>
       );
@@ -509,12 +511,12 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
           style={{ background: col("footerBackground"), color: col("footerText") }}
         >
           <BranchPair size={190} />
-          <p className="mt-4 text-[2.2rem] leading-[1.2] text-balance" style={script}>
+          <p className="mt-4 text-[2.2rem] leading-[1.2] font-medium text-balance" style={heading}>
             {block.closing ? `${block.closing} ` : ""}
             {config.partner1}{" "}
             <span className="whitespace-nowrap">&amp; {config.partner2}</span>
           </p>
-          {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-4 text-[0.7rem] opacity-75">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className="mt-2 text-[0.64rem] tracking-[0.12em] uppercase opacity-60">
             {[formatDateLong(config.date), config.city].filter(Boolean).join(" · ")}
           </p>

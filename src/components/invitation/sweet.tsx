@@ -1,12 +1,12 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "sweet": een gestreept behang in twee kleuren met witte boogkaarten, een dubbele rand, een
@@ -37,7 +37,7 @@ export const SWEET_STRIPES: CSSProperties = {
   backgroundRepeat: "round no-repeat",
 };
 
-/** Tekstvulling met een verloop van donker naar licht accent, zoals het gesatineerde cijferwerk in het ontwerp. */
+/** Tekstvulling met een verloop van donker naar licht accent. Alleen voor de datum bovenaan en de afteller; alle andere koppen zijn effen accentkleur. */
 const GRADIENT: CSSProperties = {
   backgroundImage: `linear-gradient(175deg, color-mix(in srgb, ${col("accent")} 78%, black) 0%, ${col("accent")} 42%, color-mix(in srgb, ${col("accent")} 52%, white) 66%, color-mix(in srgb, ${col("accent")} 84%, black) 100%)`,
   WebkitBackgroundClip: "text",
@@ -131,7 +131,7 @@ function Head({ eyebrow, title }: { eyebrow?: string; title: string }) {
     <header>
       <Bow size={30} className="mx-auto" />
       {eyebrow && <Caps className="mt-4">{eyebrow}</Caps>}
-      <InvHeading className="mt-2 text-[2.15rem] leading-[1.1]" style={{ ...heading, ...GRADIENT }}>
+      <InvHeading className="mt-2 text-[2.15rem] leading-[1.1]" style={{ ...heading, color: col("accent") }}>
         {title}
       </InvHeading>
     </header>
@@ -230,7 +230,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
                 <span className="block leading-[0.98]">{yy}</span>
               </InvTitle>
               <Bow size={46} className="mx-auto mt-4" />
-              <p className="mt-4 text-[0.82rem] tracking-[0.3em]" style={{ color: col("text") }}>
+              <p className="mt-4 tracking-[0.3em]" style={{ color: col("text"), fontSize: `${0.82 * nameScale(20, names)}rem` }}>
                 {names}
               </p>
               <p className="-mt-1 text-[2.3rem] leading-none" style={{ ...script, color: col("text") }}>
@@ -296,7 +296,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
                 className="grid grid-cols-[4.4rem_1fr] items-baseline gap-x-3 py-3.5"
                 style={{ borderTop: i === 0 ? undefined : `1px dashed ${col("line")}` }}
               >
-                <span className="text-[1.6rem] leading-none tabular-nums" style={{ ...heading, ...GRADIENT }}>
+                <span className="text-[1.6rem] leading-none tabular-nums" style={{ ...heading, color: col("accent") }}>
                   {item.time}
                 </span>
                 <span>
@@ -319,9 +319,10 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
       return (
         <ArchCard type="location" arch={false}>
           <Head eyebrow={block.eyebrow} title={block.title} />
+          <LocationPhoto block={block} shape="arch" className="mt-6" />
           <Body className="mt-5">{block.address}</Body>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </ArchCard>
       );
@@ -369,7 +370,7 @@ export function SweetBlockSection({ block, config }: { block: Block; config: Inv
               {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
             </p>
             <p className="mt-3 text-[0.8rem] tracking-[0.3em]">{names}</p>
-            {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-75">Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-75">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             <p className="mt-3 text-[0.58rem] tracking-[0.24em] uppercase opacity-60">
               {[`${day} ${month} ${yy}`, config.city].filter(Boolean).join(" · ")}
             </p>

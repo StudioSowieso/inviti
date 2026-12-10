@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
+import { fontStack, googleFontsHref, themeFonts, scriptFontFor } from "@/lib/invitation/fonts";
 import type { InvitationTheme } from "@/lib/invitation/types";
 import { Branch, BranchPair, HeroBranch } from "./leaf";
 import { CornerSprigs } from "./flowers";
@@ -11,9 +11,15 @@ import { Poppy, PoppyStem } from "./klaproos-art";
 import { FirBranch } from "./winter-art";
 import { Globe, Stamp } from "./reis-art";
 import { ArchStripes } from "./terra-art";
+import { Heart, WavyPhoto } from "./cheers-art";
+import { MonoPhoto, Tape } from "./zwartwit-art";
+import { ArchPhoto } from "./stijlvol-art";
+import { STRIPES } from "./mandarijn-art";
+import { AuroraField } from "./aurora-art";
+import { WavyCard as GroovyCard } from "./groovy-art";
 import { Perforation, Ticket } from "./reis";
 import { Paperclip } from "./sunset";
-import { LemonBranch, LemonSprig } from "./lemon";
+import { LemonBranch } from "./lemon";
 import { NaturePhoto, SprigDivider, TornEdge } from "./nature";
 
 /** Kleine vooruitblik van een thema: kleuren, lettertypes, knopvorm en (bij "nature") decor. */
@@ -53,6 +59,159 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
     );
   }
 
+  if (theme.style === "zwartwit") {
+    // Zelfde opbouw als het beginscherm: kleine hoofdletters, een zwart-wit foto met de namen in handschrift eroverheen en de datum
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    const sc = { fontFamily: fontStack(scriptFontFor(theme)), color: c.accent, lineHeight: 0.95 } as CSSProperties;
+    const hd = { fontFamily: fontStack(theme.headingFont), color: c.accent, lineHeight: 0.98, textTransform: "uppercase" } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.26em", textTransform: "uppercase" } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative" style={{ aspectRatio: "100 / 112", padding: "7cqw 9cqw 0" }}>
+          <p style={{ ...small, fontSize: "2.6cqw" }}>Wij gaan trouwen</p>
+          <div className="relative" style={{ marginTop: "31cqw" }}>
+            <MonoPhoto src="/images/lago-hero.jpg" ratio="1 / 0.52" style={{ background: c.surfaceAlt }} />
+            <Tape className="absolute" style={{ top: "-1.4cqw", right: "10cqw", width: "20cqw", height: "5cqw", rotate: "4deg" }} />
+            <p className="absolute" style={{ ...hd, left: "0", top: "-29cqw", fontSize: "11.5cqw", textShadow: "0 0 3cqw " + c.background }}>
+              Emma
+              <span className="block normal-case" style={{ ...sc, fontSize: "10cqw", lineHeight: 0.8 }}>&amp;</span>
+              Finn
+            </p>
+          </div>
+          <div className="flex items-end justify-between" style={{ marginTop: "4cqw" }}>
+            <div>
+              <p style={{ ...small, fontSize: "2.6cqw", letterSpacing: "0.2em" }}>Emma + Finn</p>
+              <span className="block" style={{ width: "30cqw", height: "0.25cqw", background: c.text, margin: "1.6cqw 0" }} />
+              <p style={{ ...small, fontSize: "2cqw", letterSpacing: "0.2em", color: c.muted }}>Amsterdam</p>
+            </div>
+            <p style={{ ...hd, fontSize: "4.6cqw", letterSpacing: "0.16em" }}>12.09.2027</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "groovy") {
+    const vars = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v])), "--u": "min(1.2cqw, 0.88cqh)" };
+    const u = (n: number) => `calc(var(--u) * ${n})`;
+    const hd = { fontFamily: fontStack(theme.headingFont), lineHeight: 1 } as CSSProperties;
+    const sc = { fontFamily: fontStack(theme.scriptFont), lineHeight: 1 } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: `color-mix(in srgb, ${c.line} 22%, ${c.background})`, color: c.text, containerType: "size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="absolute left-1/2 -translate-x-1/2" style={{ top: "9cqh", bottom: "9cqh", width: u(66) }}>
+        <GroovyCard full className="h-full" strokeWidth={5}>
+          <div className="flex h-full flex-col items-center justify-center text-center">
+            <p style={{ fontFamily: fontStack(theme.bodyFont), fontSize: u(2.6), color: c.muted, letterSpacing: "0.06em" }}>Wij gaan trouwen</p>
+            <p style={{ ...hd, fontSize: u(11), color: c.accent, marginTop: u(5) }}>Emma</p>
+            <p style={{ ...sc, fontSize: u(9), color: c.accent }}>&amp;</p>
+            <p style={{ ...hd, fontSize: u(11), color: c.accent }}>Finn</p>
+            <p style={{ ...hd, fontSize: u(4), color: c.muted, marginTop: u(6) }}>12 september 2027</p>
+          </div>
+        </GroovyCard>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "aurora") {
+    const vars = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v])), "--u": "min(1.2cqw, 0.88cqh)" };
+    const u = (n: number) => `calc(var(--u) * ${n})`;
+    const hd = { fontFamily: fontStack(theme.headingFont), lineHeight: 1.05 } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.22em", textTransform: "uppercase", fontWeight: 500 } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, color: c.text, containerType: "size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <AuroraField className="h-full [&>div:last-child]:h-full">
+          <div className="absolute left-1/2 -translate-x-1/2 text-center" style={{ top: "15cqh", bottom: "13cqh", width: u(62), background: c.surface, boxShadow: "0 2cqw 4cqw -2cqw rgb(40 20 10 / 0.5)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+            <p style={{ ...small, fontSize: u(2.8), color: c.muted }}>Wij gaan trouwen</p>
+            <p style={{ ...hd, fontSize: u(11.5), marginTop: u(6) }}>
+              Emma
+              <span className="block" style={{ fontSize: u(6), lineHeight: 1.5 }}>&amp;</span>
+              Finn
+            </p>
+            <span style={{ display: "block", width: u(9), height: 1, background: c.text, opacity: 0.6, marginTop: u(7) }} />
+            <p style={{ ...hd, fontSize: u(4.6), marginTop: u(5) }}>12 september 2027</p>
+          </div>
+        </AuroraField>
+      </div>
+    );
+  }
+
+  if (theme.style === "mandarijn") {
+    // Vult het kader in hoogte en breedte: alle maten gaan via u = het kleinste van 1cqw en 0.8cqh
+    const vars = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v])), "--u": "min(1.2cqw, 0.88cqh)" };
+    const u = (n: number) => `calc(var(--u) * ${n})`;
+    const hd = { fontFamily: fontStack(theme.headingFont), fontWeight: 700, lineHeight: 1.02, letterSpacing: "0.03em", textTransform: "uppercase" } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600 } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, ...STRIPES, color: c.text, containerType: "size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div
+          className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center justify-center text-center"
+          style={{ top: "4cqh", width: u(66), height: u(84), background: c.accent, color: c.surface, borderRadius: "50% / 26%" }}
+        >
+          <p style={{ ...small, fontSize: u(3.2) }}>Wij gaan trouwen</p>
+          <p style={{ ...hd, fontSize: u(15), marginTop: u(6) }}>
+            Emma
+            <span className="block" style={{ fontSize: u(8.5), lineHeight: 1.1 }}>&amp;</span>
+            Finn
+          </p>
+          <p style={{ ...small, fontSize: u(2.8), marginTop: u(6) }}>Amsterdam</p>
+        </div>
+        <div className="absolute left-1/2 -translate-x-1/2 text-center" style={{ bottom: "5cqh", width: u(54), background: c.surface, borderRadius: u(4), padding: `${u(3.4)} ${u(2)}`, boxShadow: `0 ${u(1.2)} ${u(3.6)} ${u(-1.8)} rgb(80 40 10 / 0.4)` }}>
+          <p style={{ ...small, fontSize: u(3), color: c.accent }}>12 sept 2027</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "stijlvol") {
+    // Zelfde opbouw als het beginscherm: handschrift, foto in een pil met dun kader, namen in gespatieerde hoofdletters en de datum
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    const sc = { fontFamily: fontStack(scriptFontFor(theme)), color: c.muted, lineHeight: 1 } as CSSProperties;
+    const hd = { fontFamily: fontStack(theme.headingFont), color: c.accent, fontWeight: 500, lineHeight: 1.2, letterSpacing: "0.2em", textTransform: "uppercase" } as CSSProperties;
+    const small = { fontFamily: fontStack(theme.bodyFont), letterSpacing: "0.24em", textTransform: "uppercase", color: c.muted } as CSSProperties;
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative text-center" style={{ aspectRatio: "100 / 112", padding: "7cqw 9cqw 0" }}>
+          <p style={{ ...sc, fontSize: "7cqw" }}>Wij gaan trouwen</p>
+          <ArchPhoto src="/images/lago-hero.jpg" shape="pill" ratio="1 / 1.4" className="mx-auto" style={{ width: "36cqw", marginTop: "4.5cqw" }} />
+          <p style={{ ...hd, fontSize: "6cqw", marginTop: "7cqw" }}>
+            Emma
+            <span className="block normal-case" style={{ ...sc, color: c.accent, fontSize: "6.4cqw", letterSpacing: 0, lineHeight: 0.9 }}>en</span>
+            Finn
+          </p>
+          <p style={{ ...small, fontSize: "2.4cqw", marginTop: "4cqw" }}>12.09.2027</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme.style === "cheers") {
+    // Zelfde opbouw als het beginscherm: stiftkop, golvend fotokader met de namen eroverheen en de datum rechtsonder
+    const mk = { fontFamily: fontStack(theme.headingFont), color: c.accent, lineHeight: 1 } as CSSProperties;
+    const vars = Object.fromEntries(Object.entries(c).map(([k, v]) => [`--inv-${k}`, v]));
+    return (
+      <div className="relative overflow-hidden rounded-xl" style={{ ...vars, background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
+        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative" style={{ aspectRatio: "100 / 112" }}>
+          <p className="absolute inset-x-0 text-center" style={{ ...mk, top: "5cqw", fontSize: "10cqw" }}>Jullie zijn uitgenodigd</p>
+          <WavyPhoto src="/images/lago-hero.jpg" className="absolute" style={{ left: "21cqw", top: "17cqw", width: "58cqw" }} />
+          <p className="absolute" style={{ ...mk, left: "8cqw", top: "66cqw", fontSize: "12cqw", rotate: "-5deg", textShadow: "0 0 2cqw " + c.background }}>
+            Emma
+            <span className="block" style={{ paddingLeft: "8cqw" }}>&amp; Finn <Heart className="inline-block" style={{ width: "4cqw", color: c.surfaceAlt }} /></span>
+          </p>
+          <p className="absolute text-right" style={{ right: "8cqw", bottom: "5cqw", fontFamily: fontStack(theme.bodyFont), fontSize: "4cqw", letterSpacing: "0.14em", color: c.text, fontWeight: 600, lineHeight: 1.4 }}>
+            ZATERDAG<br />12.09.2027
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (theme.style === "terra") {
     // Zelfde opbouw als het beginscherm: datum onder elkaar, lijn, grote namen en de boog onderaan
     const hd = { fontFamily: fontStack(theme.headingFont), fontWeight: 500, textTransform: "uppercase", color: c.accent, lineHeight: 1.02 } as CSSProperties;
@@ -60,20 +219,20 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
       <div className="relative overflow-hidden rounded-xl" style={{ background: c.background, color: c.text, containerType: "inline-size" } as CSSProperties}>
         <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
         <div className="relative" style={{ aspectRatio: "100 / 112" }}>
-          <p className="absolute" style={{ ...hd, textTransform: "none", left: "9cqw", top: "8cqw", fontSize: "9cqw", lineHeight: 0.92 }}>
+          <p className="absolute text-center" style={{ ...hd, textTransform: "none", left: "6cqw", width: "22cqw", top: "10cqw", fontSize: "10cqw", lineHeight: 0.92 }}>
             <span className="block">12</span>
             <span className="block">09</span>
             <span className="block">27</span>
           </p>
-          <span aria-hidden="true" className="absolute" style={{ left: "28cqw", top: 0, height: "62cqw", width: "0.4cqw", background: c.accent }} />
-          <div className="absolute" style={{ left: "34cqw", top: "30cqw", width: "60cqw" }}>
+          <span aria-hidden="true" className="absolute" style={{ left: "31cqw", top: "10cqw", height: "70cqw", width: "0.4cqw", background: c.accent }} />
+          <div className="absolute" style={{ left: "37cqw", top: "10cqw", width: "58cqw" }}>
             <p style={{ ...hd, fontSize: "10cqw" }}>Emma</p>
             <p className="flex items-baseline" style={{ marginTop: "-0.5cqw" }}>
               <span style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent, fontSize: "8cqw", lineHeight: 1, marginRight: "0.35em" }}>en</span>
               <span style={{ ...hd, fontSize: "10cqw" }}>Finn</span>
             </p>
           </div>
-          <ArchStripes className="absolute" style={{ left: "34cqw", bottom: 0, width: "40cqw", ["--inv-accent" as string]: c.accent, ["--inv-background" as string]: c.background }} />
+          <ArchStripes className="absolute" style={{ left: "37cqw", bottom: 0, width: "40cqw", ["--inv-accent" as string]: c.accent, ["--inv-background" as string]: c.background }} />
         </div>
       </div>
     );
@@ -293,21 +452,22 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
   }
 
   if (theme.style === "sunset") {
+    // Zelfde opbouw als het beginscherm: een perzikkleurige boogkaart met de namen in serif en een roze halfrond kaartje met de datum
     const vars = { "--inv-accent": c.accent, "--inv-text": c.text, "--inv-surfaceAlt": c.surfaceAlt, "--inv-surface": c.surface } as CSSProperties;
     return (
-      <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl px-5" style={{ ...vars, background: c.background }}>
-        <link rel="stylesheet" href={googleFontsHref(...themeFonts(theme))} precedence="inviti-fonts" />
-        <div className="relative w-full rounded-2xl px-4 pt-4 pb-11 text-center" style={{ background: c.surface, transform: "rotate(-1.5deg)" }}>
-          <p className="text-[1.25rem] leading-[0.95] tracking-tight uppercase" style={{ fontFamily: fontStack(theme.headingFont), color: c.accent }}>
+      <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-xl px-6" style={{ ...vars, background: c.background }}>
+        <link rel="stylesheet" href={googleFontsHref("Allura", ...themeFonts(theme))} precedence="inviti-fonts" />
+        <div className="relative w-full px-4 pt-9 pb-12 text-center" style={{ background: c.surface, borderRadius: "50% 50% 0.7rem 0.7rem / 2.6rem 2.6rem 0.7rem 0.7rem" }}>
+          <p className="text-[1.3rem] leading-[1.02]" style={{ fontFamily: fontStack(theme.headingFont), color: c.accent }}>
             Emma
-            <span className="block text-[0.95rem] normal-case" style={{ fontFamily: fontStack(theme.scriptFont), color: c.text }}>
+            <span className="block text-[1.1rem] leading-[1]" style={{ fontFamily: fontStack("Allura"), color: c.text }}>
               &amp;
             </span>
             Finn
           </p>
         </div>
-        <div className="relative -mt-8 w-[62%] px-2 pt-6 pb-2 text-center" style={{ background: c.surfaceAlt, borderRadius: "999px 999px 0.3rem 0.3rem / 100% 100% 0.3rem 0.3rem" }}>
-          <p className="text-[0.9rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont), color: c.accent }}>
+        <div className="relative -mt-9 w-[62%] px-2 pt-6 pb-2 text-center" style={{ background: c.surfaceAlt, borderRadius: "999px 999px 0.3rem 0.3rem / 100% 100% 0.3rem 0.3rem" }}>
+          <p className="text-[0.9rem] leading-none" style={{ fontFamily: fontStack(theme.headingFont), color: c.accent }}>
             12 september
           </p>
           <Paperclip className="absolute -bottom-1.5 left-[62%] scale-[0.55]" />
@@ -369,8 +529,8 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           <div className="relative flex flex-1 flex-col justify-center overflow-hidden text-center" style={{ background: c.surface }}>
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-1"
-              style={{ backgroundImage: `repeating-linear-gradient(90deg, ${blue} 0 0.16rem, ${c.surface} 0.16rem 0.26rem)` }}
+              className="absolute inset-x-0 top-0 h-[0.3rem]"
+              style={{ background: blue }}
             />
             <LemonBranch className="absolute -top-1 -left-2 w-[36%]" />
             <div className="relative px-3 pt-8 pb-6">
@@ -383,12 +543,11 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
               <p className="text-[0.95rem] leading-none tracking-[0.14em]" style={{ fontFamily: fontStack(theme.headingFont) }}>
                 JUAN
               </p>
-              <LemonSprig width={34} className="mx-auto mt-1.5" />
             </div>
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-1"
-              style={{ backgroundImage: `repeating-linear-gradient(90deg, ${blue} 0 0.16rem, ${c.surface} 0.16rem 0.26rem)` }}
+              className="absolute inset-x-0 bottom-0 h-[0.3rem]"
+              style={{ background: blue }}
             />
           </div>
         </div>
@@ -482,8 +641,8 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
           </p>
           <div className="relative mt-1 flex-1">
             <span
-              className="absolute top-1 left-0 whitespace-nowrap text-[1.3rem] leading-none"
-              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontFamily: fontStack(theme.scriptFont) }}
+              className="absolute top-1 left-0 whitespace-nowrap text-[0.95rem] leading-none"
+              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", fontFamily: fontStack(scriptFontFor(theme)), fontWeight: 500 }}
             >
               Wij gaan trouwen
             </span>
@@ -527,8 +686,10 @@ function ThemeThumbInner({ theme }: { theme: InvitationTheme }) {
             </p>
             <Branch size={22} />
           </div>
-          <HeroBranch className="mx-auto mt-1" style={{ width: "50%", color: c.accent }} />
-          <p className="-mt-1 text-[1.45rem] leading-none" style={{ fontFamily: fontStack(theme.scriptFont) }}>
+          <div className="-mx-4 mt-1 overflow-hidden" style={{ aspectRatio: "100 / 56" }}>
+            <HeroBranch fit="xMidYMid slice" className="!h-full" style={{ width: "100%", height: "100%", color: c.accent }} />
+          </div>
+          <p className="-mt-1 text-[1.45rem] leading-none font-medium" style={{ fontFamily: fontStack(theme.headingFont) }}>
             Emma &amp; Finn
           </p>
           <BranchPair size={70} className="mt-1" />

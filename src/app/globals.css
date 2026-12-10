@@ -598,3 +598,64 @@ summary::-webkit-details-marker {
   .clink-burst { opacity: 0; }
   .clink-overlay { animation: clink-out 0.4s ease 0.9s forwards; }
 }
+
+/* De knop "Klik om te openen" op de openingsschermen van de uitnodiging. */
+.inv-open-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--inv-radius);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35),
+    0 12px 24px -10px rgb(0 0 0 / 0.55);
+  transition: opacity 300ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inv-open-button {
+    animation: inv-open-breathe 2s ease-in-out infinite;
+  }
+
+  /* Een ring die rustig naar buiten uitdijt, om de aandacht te trekken. */
+  .inv-open-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--open-bg);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: inv-open-ring 2s ease-out infinite;
+  }
+
+  @keyframes inv-open-breathe {
+    50% {
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes inv-open-ring {
+    0% {
+      opacity: 0.8;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.14, 1.4);
+    }
+  }
+}
+
+/* Foto's in een uitnodiging-blok dat op zwart-wit staat (zie photoIsBw in lib/invitation/format.ts). */
+[data-bw] img {
+  filter: grayscale(1) contrast(1.06);
+}

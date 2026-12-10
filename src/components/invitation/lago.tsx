@@ -1,12 +1,13 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { HERO_PLACEHOLDER } from "@/lib/invitation/placeholders";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref, formatDateLong } from "@/lib/invitation/format";
+import { blockKey, mapsHref, formatDateLong, nameScale } from "@/lib/invitation/format";
 
 /**
  * Stijl "lago": modern en Italiaans: dunne, hoge hoofdletters voor de namen, sierlijk schrift voor de accenten,
@@ -21,7 +22,7 @@ const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
 const body = { fontFamily: "var(--inv-body)" } satisfies CSSProperties;
 
 /** Standaard achtergrondfoto van de beginpagina, tot iemand een eigen foto uploadt. */
-const LAGO_HERO_PHOTO = "/images/lago-hero.jpg";
+const LAGO_HERO_PHOTO = HERO_PLACEHOLDER;
 
 const CONTAINER: CSSProperties = { containerType: "inline-size" };
 
@@ -63,7 +64,7 @@ function Title({ title, eyebrow, tone }: { title: string; eyebrow?: string; tone
         {title}
       </InvHeading>
       {eyebrow && (
-        <p style={{ ...script, color: soft(tone), fontSize: "6.2cqw", lineHeight: 1.3, marginTop: "2.4cqw" }}>{eyebrow}</p>
+        <p className="uppercase" style={{ ...body, color: soft(tone), fontSize: "3.3cqw", letterSpacing: "0.26em", lineHeight: 1.4, marginTop: "4cqw" }}>{eyebrow}</p>
       )}
     </header>
   );
@@ -120,23 +121,24 @@ function Countdown({ date, time }: { date: string; time: string }) {
 export function LagoBlockSection({ block, config }: { block: Block; config: InvitationConfig; index?: number }) {
   const names = `${config.partner1} & ${config.partner2}`;
   const date = formatDateLong(config.date);
+  const heroPhoto = block.type === "hero" ? block.photo : "";
 
   switch (block.type) {
     case "hero":
       return (
         <section data-block="hero" className="relative overflow-hidden" style={{ ...CONTAINER }}>
-          <div className="relative flex flex-col items-center justify-center text-center" style={{ minHeight: "165cqw", padding: "16cqw 6cqw" }}>
+          <div className="relative flex flex-col items-center justify-center text-center" style={{ minHeight: "165cqw", padding: "16cqw 6cqw", background: col("footerBackground") }}>
             {/* Eigen foto (anders de standaardfoto van het thema) met een doorzichtige groene laag eroverheen, zodat de tekst leesbaar blijft */}
-            <StoryImg src={block.photo || LAGO_HERO_PHOTO} />
+            {heroPhoto && <StoryImg src={heroPhoto} />}
             <div aria-hidden="true" className="absolute inset-0" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${col("footerBackground")} 58%, transparent), color-mix(in srgb, ${col("footerBackground")} 74%, transparent))` }} />
             <InvTitle className="relative" aria-label={names} style={{ color: col("background") }}>
-              <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
+              <span className="block uppercase" style={{ ...heading, fontSize: `${20 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 0.98, letterSpacing: "0.02em" }}>
                 {config.partner1}
               </span>
-              <span className="relative block" style={{ ...script, fontSize: "15cqw", lineHeight: 1, margin: "-3cqw 0 -4cqw", zIndex: 1 }}>
+              <span className="relative block" style={{ ...script, fontSize: "15cqw", lineHeight: 1, margin: "-2cqw 0", zIndex: 1 }}>
                 en
               </span>
-              <span className="block uppercase" style={{ ...heading, fontSize: "20cqw", lineHeight: 0.98, letterSpacing: "0.02em" }}>
+              <span className="block uppercase" style={{ ...heading, fontSize: `${20 * nameScale(6, config.partner1, config.partner2)}cqw`, lineHeight: 0.98, letterSpacing: "0.02em" }}>
                 {config.partner2}
               </span>
             </InvTitle>
@@ -248,10 +250,11 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <Wrap type="location" tone="cream" pad="12cqw 9cqw 16cqw">
           <Title title={block.title} eyebrow={block.eyebrow} tone="cream" />
+          <LocationPhoto block={block} style={{ marginTop: "7cqw" }} />
           <Text tone="cream" className="mt-[7cqw]">{block.address}</Text>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="cream" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </Button>
           </div>
         </Wrap>
@@ -306,7 +309,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
             <p className="uppercase" style={{ ...heading, fontSize: "9cqw", lineHeight: 1.1, marginTop: "5cqw", letterSpacing: "0.04em" }}>
               {names}
             </p>
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             <p className="uppercase" style={{ ...heading, fontSize: "3.2cqw", letterSpacing: "0.24em", marginTop: "4cqw", opacity: 0.7 }}>
               {[date, config.city].filter(Boolean).join(" · ")}
             </p>

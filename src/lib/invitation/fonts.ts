@@ -12,6 +12,7 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   "DM Serif Display": { css2: "DM+Serif+Display:ital@0;1", kind: "serif" },
   "EB Garamond": { css2: "EB+Garamond:ital,wght@0,400;0,500;0,600;1,400", kind: "serif" },
   Italiana: { css2: "Italiana", kind: "serif" },
+  Caprasimo: { css2: "Caprasimo", kind: "serif" },
   Gloock: { css2: "Gloock", kind: "serif" },
   "Young Serif": { css2: "Young+Serif", kind: "serif" },
   Oranienbaum: { css2: "Oranienbaum", kind: "serif" },
@@ -26,6 +27,10 @@ export const FONT_CATALOG: Record<string, { css2: string; kind: "serif" | "sans"
   Allura: { css2: "Allura", kind: "script" },
   "Mrs Saint Delafield": { css2: "Mrs+Saint+Delafield", kind: "script" },
   Yellowtail: { css2: "Yellowtail", kind: "script" },
+  "Covered By Your Grace": { css2: "Covered+By+Your+Grace", kind: "script" },
+  "Bodoni Moda": { css2: "Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400", kind: "serif" },
+  "League Spartan": { css2: "League+Spartan:wght@500;600;700", kind: "sans" },
+  "Zilla Slab": { css2: "Zilla+Slab:wght@400;500;600", kind: "serif" },
   "Kaushan Script": { css2: "Kaushan+Script", kind: "script" },
 };
 
@@ -57,7 +62,15 @@ export function googleFontsHref(...names: string[]) {
   return `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`;
 }
 
+/** Het lettertype achter `--inv-script`. */
+export function scriptFontFor(theme: InvitationTheme) {
+  // Strak: de titels in een goed leesbare schreefletter in plaats van handschrift, ongeacht Sanity.
+  return theme.style === "modern" ? "Cormorant Garamond" : theme.scriptFont;
+}
+
 /** De lettertypes die een thema echt gebruikt (het scriptlettertype alleen bij de stijlen "nature", "leaf", "modern", "sweet", "lemon", "flowers", "sunset", "bourgondisch", "burgundy", "landgoed", "lago", "illustrated", "groots", "klaproos", "winter" en "reis"). */
 export function themeFonts(theme: InvitationTheme) {
-  return [theme.headingFont, theme.bodyFont, ...(theme.style !== "classic" ? [theme.scriptFont] : [])];
+  // Zonsondergang gebruikt een fijn, lopend handschrift als accent, ongeacht het scriptlettertype uit Sanity.
+  if (theme.style === "sunset") return [theme.headingFont, theme.bodyFont, "Allura"];
+  return [theme.headingFont, theme.bodyFont, ...(theme.style !== "classic" ? [scriptFontFor(theme)] : [])];
 }

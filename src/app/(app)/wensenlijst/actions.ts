@@ -48,12 +48,10 @@ async function removeUnusedImage(supabase: Db, userId: string, url: string) {
   await supabase.storage.from(PHOTO_BUCKET).remove([`${userId}/${file}`]);
 }
 
-/** Maakt de wensenlijst aan. Kan pas als de trouwuitnodiging bestaat (ook de database controleert dat). */
+/** Maakt de wensenlijst aan. Dat kan ook zonder trouwuitnodiging; delen kan pas als die er is. */
 export async function createWishlist(): Promise<void> {
   const { supabase, user } = await currentUser();
   if (!user) return;
-  const { data: main } = await supabase.from("invitations").select("id").limit(1).maybeSingle();
-  if (!main) return;
   const { error } = await supabase.from("wishlists").upsert({ owner_id: user.id }, { onConflict: "owner_id", ignoreDuplicates: true });
   if (error) {
     await logError("createWishlist", error.message, { detail: { code: error.code } });

@@ -46,7 +46,7 @@ export function RsvpSheet({
   theme: InvitationTheme;
   questions: RsvpQuestion[];
   onClose: () => void;
-  /** Voorbeeld in de editor: toont het formulier met een voorbeeldgast en verstuurt niets. */
+  /** Voorbeeld in de editor: toont het formulier met een voorbeeldgast. Je kunt erin scrollen, maar niets invullen of aanklikken. */
   preview?: boolean;
 }) {
   const c = readableColors(theme.colors);
@@ -158,149 +158,154 @@ export function RsvpSheet({
       <div
         ref={panel}
         role="dialog"
-        aria-modal="true"
+        aria-modal={preview ? undefined : true}
         aria-labelledby="rsvp-title"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="max-h-[92%] w-full overflow-y-auto overscroll-contain rounded-t-3xl px-6 pt-5 pb-8 shadow-2xl outline-none"
         style={{ background: c.background, color: c.text, fontFamily: fontStack(theme.bodyFont) }}
       >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="rsvp-title" className="text-3xl leading-tight" style={{ fontFamily: fontStack(theme.headingFont) }}>
-            {step === "done" ? "Bedankt!" : step === "form" && guest?.firstName ? `Hoi ${guest.firstName}` : "Jouw reactie"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Sluiten"
-            className="grid size-10 shrink-0 place-items-center rounded-full border text-xl leading-none"
-            style={{ borderColor: c.line }}
-          >
-            ×
-          </button>
-        </div>
-
-        {step === "loading" && (
-          <p role="status" className="mt-6 text-sm">
-            Even geduld…
-          </p>
-        )}
-
-        {step === "closed" && <div className="mt-5 space-y-4">{alert}</div>}
-
-        {step === "name" && (
-          <form onSubmit={find} className="mt-5 space-y-4">
-            <label htmlFor="rsvp-name" className="block text-sm leading-relaxed">
-              Voor wie reageer je? Typ de voor- en achternaam.
-            </label>
-            <input
-              id="rsvp-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
-              maxLength={170}
-              required
-              className={field}
-              style={fieldStyle}
-            />
-            {alert}
-            <button type="submit" disabled={busy || !name.trim()} className={submitClass} style={primary}>
-              {busy ? "Zoeken…" : "Verder"}
-            </button>
-          </form>
-        )}
-
-        {step === "form" && (
-          <form onSubmit={send} className="mt-5 space-y-5">
-            {preview && (
-              <div>
-                <label htmlFor="rsvp-preview-name" className="mb-2 block text-sm font-semibold">
-                  Voor- en achternaam
-                </label>
-                <input id="rsvp-preview-name" value="Emma de Vries" readOnly className={field} style={fieldStyle} />
-              </div>
-            )}
-            {guest?.response && (
-              <p className="text-sm leading-relaxed">Je hebt al gereageerd. Hieronder kun je je antwoord aanpassen.</p>
-            )}
-            <Choice
-              legend="Ben je erbij?"
-              name="attending"
-              value={attending}
-              onChange={setAttending}
-              yes="Ja, ik kom"
-              no="Nee, helaas"
-              colors={c}
-            />
-            {attending && guest?.plusOneName && (
-              <Choice
-                legend={`Komt ${guest.plusOneName} ook mee?`}
-                name="plus-one"
-                value={plusOne}
-                onChange={setPlusOne}
-                yes="Ja"
-                no="Nee"
-                colors={c}
-              />
-            )}
-            {attending &&
-              questions.map((q) => (
-                <QuestionField
-                  key={q.id}
-                  q={q}
-                  value={q.id === DIETARY_ID ? dietary : (answers[q.id] ?? "")}
-                  onChange={(v) => (q.id === DIETARY_ID ? setDietary(v) : setAnswers((a) => ({ ...a, [q.id]: v })))}
-                  colors={c}
-                  field={field}
-                  fieldStyle={fieldStyle}
-                  hasPlusOne={!!guest?.plusOneName}
-                />
-              ))}
-            {alert}
-            <button type="submit" disabled={busy} className={submitClass} style={primary}>
-              {busy ? "Versturen…" : "Reactie versturen"}
-            </button>
-            <p className="text-xs leading-relaxed">
-              Het bruidspaar ziet je antwoord in de gastenlijst.{" "}
-              <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-4">
-                Privacyverklaring
-              </a>
-            </p>
-          </form>
-        )}
-
-        {step === "done" && (
-          <div role="status" className="mt-5 space-y-4">
-            <p className="leading-relaxed">
-              {attending ? "Je aanmelding is opgeslagen. Leuk dat je erbij bent!" : "Je afmelding is opgeslagen. Jammer dat je er niet bij kunt zijn."}
-            </p>
-            <p className="text-sm leading-relaxed">
-              {guest?.via === "group"
-                ? "Wil je later iets wijzigen? Gebruik je persoonlijke link of neem contact op met het bruidspaar."
-                : "Wil je later iets wijzigen? Open dan deze link opnieuw."}
-            </p>
-            <button type="button" onClick={onClose} className={submitClass} style={primary}>
-              Terug naar de uitnodiging
-            </button>
-            {guest?.via === "group" && (
-              <button type="button" onClick={someoneElse} className={quietClass}>
-                Ook voor iemand anders reageren
+        {/* In het voorbeeld is de inhoud "inert": niet aan te klikken of in te vullen. Het paneel zelf blijft scrollbaar. */}
+        <div inert={preview}>
+          <div className="flex items-start justify-between gap-4">
+            <h2 id="rsvp-title" className="text-3xl leading-tight" style={{ fontFamily: fontStack(theme.headingFont) }}>
+              {step === "done" ? "Bedankt!" : step === "form" && guest?.firstName ? `Hoi ${guest.firstName}` : "Jouw reactie"}
+            </h2>
+            {!preview && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Sluiten"
+                className="grid size-10 shrink-0 place-items-center rounded-full border text-xl leading-none"
+                style={{ borderColor: c.line }}
+              >
+                ×
               </button>
             )}
           </div>
-        )}
 
-        {step === "already" && (
-          <div role="status" className="mt-5 space-y-4">
-            <p className="leading-relaxed">
-              Voor deze naam is al gereageerd. Wil je iets wijzigen? Gebruik je persoonlijke link of neem contact op met het
-              bruidspaar.
+          {step === "loading" && (
+            <p role="status" className="mt-6 text-sm">
+              Even geduld…
             </p>
-            <button type="button" onClick={someoneElse} className={submitClass} style={primary}>
-              Voor iemand anders reageren
-            </button>
-          </div>
-        )}
+          )}
+
+          {step === "closed" && <div className="mt-5 space-y-4">{alert}</div>}
+
+          {step === "name" && (
+            <form onSubmit={find} className="mt-5 space-y-4">
+              <label htmlFor="rsvp-name" className="block text-sm leading-relaxed">
+                Voor wie reageer je? Typ de voor- en achternaam.
+              </label>
+              <input
+                id="rsvp-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                maxLength={170}
+                required
+                className={field}
+                style={fieldStyle}
+              />
+              {alert}
+              <button type="submit" disabled={busy || !name.trim()} className={submitClass} style={primary}>
+                {busy ? "Zoeken…" : "Verder"}
+              </button>
+            </form>
+          )}
+
+          {step === "form" && (
+            <form onSubmit={send} className="mt-5 space-y-5">
+              {preview && (
+                <div>
+                  <label htmlFor="rsvp-preview-name" className="mb-2 block text-sm font-semibold">
+                    Voor- en achternaam
+                  </label>
+                  <input id="rsvp-preview-name" value="Emma de Vries" readOnly className={field} style={fieldStyle} />
+                </div>
+              )}
+              {guest?.response && (
+                <p className="text-sm leading-relaxed">Je hebt al gereageerd. Hieronder kun je je antwoord aanpassen.</p>
+              )}
+              <Choice
+                legend="Ben je erbij?"
+                name="attending"
+                value={attending}
+                onChange={setAttending}
+                yes="Ja, ik kom"
+                no="Nee, helaas"
+                colors={c}
+              />
+              {attending && guest?.plusOneName && (
+                <Choice
+                  legend={`Komt ${guest.plusOneName} ook mee?`}
+                  name="plus-one"
+                  value={plusOne}
+                  onChange={setPlusOne}
+                  yes="Ja"
+                  no="Nee"
+                  colors={c}
+                />
+              )}
+              {attending &&
+                questions.map((q) => (
+                  <QuestionField
+                    key={q.id}
+                    q={q}
+                    value={q.id === DIETARY_ID ? dietary : (answers[q.id] ?? "")}
+                    onChange={(v) => (q.id === DIETARY_ID ? setDietary(v) : setAnswers((a) => ({ ...a, [q.id]: v })))}
+                    colors={c}
+                    field={field}
+                    fieldStyle={fieldStyle}
+                    hasPlusOne={!!guest?.plusOneName}
+                  />
+                ))}
+              {alert}
+              <button type="submit" disabled={busy} className={submitClass} style={primary}>
+                {busy ? "Versturen…" : "Reactie versturen"}
+              </button>
+              <p className="text-xs leading-relaxed">
+                Het bruidspaar ziet je antwoord in de gastenlijst.{" "}
+                <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-4">
+                  Privacyverklaring
+                </a>
+              </p>
+            </form>
+          )}
+
+          {step === "done" && (
+            <div role="status" className="mt-5 space-y-4">
+              <p className="leading-relaxed">
+                {attending ? "Je aanmelding is opgeslagen. Leuk dat je erbij bent!" : "Je afmelding is opgeslagen. Jammer dat je er niet bij kunt zijn."}
+              </p>
+              <p className="text-sm leading-relaxed">
+                {guest?.via === "group"
+                  ? "Wil je later iets wijzigen? Gebruik je persoonlijke link of neem contact op met het bruidspaar."
+                  : "Wil je later iets wijzigen? Open dan deze link opnieuw."}
+              </p>
+              <button type="button" onClick={onClose} className={submitClass} style={primary}>
+                Terug naar de uitnodiging
+              </button>
+              {guest?.via === "group" && (
+                <button type="button" onClick={someoneElse} className={quietClass}>
+                  Ook voor iemand anders reageren
+                </button>
+              )}
+            </div>
+          )}
+
+          {step === "already" && (
+            <div role="status" className="mt-5 space-y-4">
+              <p className="leading-relaxed">
+                Voor deze naam is al gereageerd. Wil je iets wijzigen? Gebruik je persoonlijke link of neem contact op met het
+                bruidspaar.
+              </p>
+              <button type="button" onClick={someoneElse} className={submitClass} style={primary}>
+                Voor iemand anders reageren
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -390,7 +390,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Kunnen we ook een cadeaulijst voor de bruiloft delen?",
-    a: "Ja. Na het maken van de trouwuitnodiging kunnen jullie een wensenlijst samenstellen, in hetzelfde thema en met een eigen link. Gasten vinken met hun e-mailadres af welk cadeau ze geven. Jullie zien dat een cadeau is afgevinkt, niet door wie. Delen hoort bij de volledige versie.",
+    a: "Ja. Jullie kunnen de wensenlijst meteen samenstellen. Om hem te delen maken jullie eerst de trouwuitnodiging: de lijst krijgt hetzelfde thema en een eigen link. Gasten vinken met hun e-mailadres af welk cadeau ze geven. Jullie zien dat een cadeau is afgevinkt, niet door wie. Delen hoort bij de volledige versie.",
   },
   {
     q: "Is Proost Mee gratis?",

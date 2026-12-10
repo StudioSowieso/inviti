@@ -1,23 +1,25 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { formatDateDots } from "@/lib/invitation/format";
+import { formatDateDots, nameScale } from "@/lib/invitation/format";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { useCountdown } from "./use-countdown";
 import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 /**
  * Stijl "modern": editorial zwart-wit. Witte kaarten met afgeronde hoeken op een greige achtergrond,
- * zeer dun schreefletterlettertype in grote maten, een handschrift voor koppen en strakke rechthoekige
+ * zeer dun schreefletterlettertype in grote maten, een leesbare schreefletter voor titels en strakke rechthoekige
  * knoppen. Alle kleuren komen uit het thema.
  */
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)", fontWeight: 400 } satisfies CSSProperties;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+/** Alle lopende tekst, cijfers en namen: het schreefloze lettertype van het thema. Het schreefletterlettertype is alleen voor de grote datum. */
+const sans = { fontFamily: "var(--inv-body)", fontWeight: 300 } satisfies CSSProperties;
+const script = { fontFamily: "var(--inv-script)", fontWeight: 500 } satisfies CSSProperties;
 
 // ---------- Fotovervangers (zwart-wit) ----------
 
@@ -107,39 +109,6 @@ export function AbstractCouple({ className = "", style }: { className?: string; 
   );
 }
 
-/** Lijntekening van een statig landhuis, als vervanger van de locatiefoto. */
-function Venue() {
-  const c = { stroke: "currentColor" };
-  return (
-    <div
-      className="relative overflow-hidden"
-      style={{
-        aspectRatio: "1.3",
-        background: `linear-gradient(to bottom, color-mix(in srgb, ${col("surfaceAlt")} 80%, white), color-mix(in srgb, ${col("muted")} 40%, ${col("surfaceAlt")}))`,
-        color: col("text"),
-      }}
-    >
-      <svg viewBox="0 0 260 200" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
-        <g style={c} opacity=".72">
-          <path d="M20 172V104h220v68" />
-          <path d="M90 104V78h80v26" />
-          <path d="m84 78 46-26 46 26Z" />
-          <path d="M96 104v68M108 104v68M120 104v68M140 104v68M152 104v68M164 104v68" />
-          <path d="M114 172v-24a16 16 0 0 1 32 0v24" />
-          {[34, 52, 70, 182, 200, 218].map((x) => (
-            <g key={x}>
-              <rect x={x} y="118" width="9" height="16" />
-              <rect x={x} y="144" width="9" height="16" />
-            </g>
-          ))}
-          <path d="M0 172h260" />
-          <path d="M8 172c-2-30 4-52 14-60M252 172c2-30-4-52-14-60" opacity=".7" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
 // ---------- Opbouw ----------
 
 function Card({
@@ -168,7 +137,7 @@ function Card({
 
 function Script({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <InvHeading className={`text-[2.6rem] leading-[1.05] ${className}`} style={script}>
+    <InvHeading className={`text-[2.3rem] leading-[1.05] ${className}`} style={script}>
       {children}
     </InvHeading>
   );
@@ -220,12 +189,12 @@ function ModernCountdown({ date, time }: { date: string; time: string }) {
       {cells.map(([value, label], i) => (
         <div key={label} className="flex items-start">
           {i > 0 && (
-            <span className="px-[0.1rem] text-[2.2rem] leading-[1.15]" style={{ ...heading, color: col("muted") }}>
+            <span className="px-[0.1rem] text-[2.2rem] leading-[1.15]" style={{ ...sans, color: col("muted") }}>
               :
             </span>
           )}
           <div className="text-center">
-            <p className="text-[2.7rem] leading-none tabular-nums" style={heading}>
+            <p className="text-[2.7rem] leading-none tabular-nums" style={sans}>
               {value}
             </p>
             <p className="mt-2 text-[0.55rem] tracking-[0.04em]" style={{ color: col("muted") }}>
@@ -250,7 +219,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           className="relative mx-3 mt-3 overflow-hidden rounded-[1.4rem] px-6 pt-8 pb-12"
           style={{ background: col("surface") }}
         >
-          <p className="text-right text-[1.05rem] tracking-[0.04em]" style={heading}>
+          <p className="text-right tracking-[0.18em]" style={{ ...sans, fontWeight: 400, fontSize: `${0.95 * nameScale(22, names)}rem` }}>
             {names}
           </p>
           <div className="relative mt-3 h-[27.5rem]">
@@ -280,7 +249,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
               ))}
             </div>
           </div>
-          <p className="mt-2 text-[1.7rem] tracking-[0.01em]" style={{ ...heading, color: col("text") }}>
+          <p className="mt-2 text-[1.35rem] tracking-[0.12em]" style={{ ...sans, color: col("text") }}>
             {formatDateDots(config.date)}
           </p>
           {config.city && (
@@ -295,15 +264,10 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
     case "countdown":
       return (
         <Card type="countdown" className="text-center">
-          {block.eyebrow && (
-            <p className="text-[0.7rem] leading-relaxed" style={{ color: col("muted") }}>
-              {block.eyebrow}
-              {block.title && (
-                <>
-                  <br />
-                  {block.title}
-                </>
-              )}
+          {block.eyebrow && <Script>{block.eyebrow}</Script>}
+          {block.title && (
+            <p className="mt-3 text-[0.78rem] leading-relaxed" style={{ color: col("muted") }}>
+              {block.title}
             </p>
           )}
           <ModernCountdown date={config.date} time={config.time} />
@@ -316,7 +280,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           <div className="relative -mx-6 mb-10 h-[23rem]">
             {block.photo ? (
               <div className="absolute top-0 left-[1.6rem] h-[21rem] w-[14.5rem] overflow-hidden">
-                <StoryImg src={block.photo} className="grayscale" />
+                <StoryImg src={block.photo} />
               </div>
             ) : (
               <>
@@ -368,10 +332,10 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
             {block.items.map((item, i) => (
               <li
                 key={i}
-                className="grid grid-cols-[4.3rem_1fr] items-baseline gap-x-4 py-4"
+                className="grid grid-cols-[4.3rem_1fr] items-center gap-x-4 py-4"
                 style={{ borderTop: i === 0 ? undefined : `1px solid ${col("line")}` }}
               >
-                <span className="text-[1.7rem] leading-none tabular-nums" style={heading}>
+                <span className="text-[1.5rem] leading-none tabular-nums" style={{ ...sans, fontWeight: 400 }}>
                   {item.time}
                 </span>
                 <span>
@@ -393,11 +357,9 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
         <Card type="location" className="text-center">
           <Script>{block.title}</Script>
           <Muted className="mx-auto mt-4 max-w-[16rem]">{block.address}</Muted>
-          <div className="-mx-1 mt-6">
-            <Venue />
-          </div>
+          <LocationPhoto block={block} className="mt-6" />
           <div className="mt-5">
-            <SquareButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Open kaart</SquareButton>
+            <SquareButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Open kaart"}</SquareButton>
           </div>
         </Card>
       );
@@ -439,10 +401,10 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
           <p className="text-[2.4rem] leading-[1.2]" style={script}>
             {block.closing || (config.kind === "after_wedding" ? "Liefs" : "Tot dan")}
           </p>
-          <p className="mt-3 text-[1.35rem] tracking-[0.06em]" style={heading}>
+          <p className="mt-3 text-[1.1rem] tracking-[0.2em]" style={{ ...sans, fontWeight: 400 }}>
             {names}
           </p>
-          {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-70">Vragen? mail naar {block.contactEmail}</p>}
+          {block.contactEmail && <p className="mt-5 text-[0.7rem] opacity-70">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
           <p className="mt-3 text-[0.6rem] tracking-[0.2em] uppercase opacity-55">
             {[formatDateDots(config.date), config.city].filter(Boolean).join(" · ")}
           </p>

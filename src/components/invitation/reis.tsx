@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { InvHeading, InvTitle } from "./inv-title";
 import { Barcode, FlightPath, Globe, Heart, Plane, Stamp } from "./reis-art";
 import { StoryImg } from "./story-photo";
@@ -243,7 +243,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <TicketBlock type="hero" pad="9cqw 6cqw 8cqw">
           <Ticket>
-            <p style={{ ...caps(3, 0.34), padding: "8cqw 5cqw 1cqw" }}>{config.kind ? "Reisticket" : "Huwelijksticket"}</p>
+            <p style={{ ...caps(3, 0.34), padding: "8cqw 5cqw 1cqw" }}>{block.label || (config.kind ? "Reisticket" : "Huwelijksticket")}</p>
             <Perforation />
             <div className="relative" style={{ padding: "2cqw 8cqw 3cqw" }}>
               <p aria-hidden="true" className="absolute flex items-center" style={{ ...caps(2.4, 0.4), left: "2.6cqw", top: "18cqw", writingMode: "vertical-rl", transform: "rotate(180deg)", opacity: 0.7 }}>
@@ -266,14 +266,14 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
                 <Fields
                   rows={[
                     [["Datum", date || "Volgt"], ["Tijd", config.time ? `${config.time} uur` : "Volgt"]],
-                    [["Bestemming", config.city || "Volgt"], ["Klasse", "Eerste klas"]],
+                    [["Bestemming", config.city || "Volgt"], ["Klasse", block.detail || "Eerste klas"]],
                   ]}
                 />
               </div>
               <Stamp waves top={stampNames(config.partner1, config.partner2)} bottom={date} className="mx-auto" style={{ width: "54cqw", marginTop: "5cqw", color: mix(INK, 80), rotate: "-5deg" }} />
             </div>
             <Perforation />
-            <p style={{ ...caps(2.8, 0.34), padding: "1cqw 5cqw 8cqw" }}>{config.kind ? "Bewaar dit ticket" : "Instappen voor de liefde"}</p>
+            <p style={{ ...caps(2.8, 0.34), padding: "1cqw 5cqw 8cqw" }}>{block.tagline || (config.kind ? "Bewaar dit ticket" : "Instappen voor de liefde")}</p>
           </Ticket>
         </TicketBlock>
       );
@@ -297,7 +297,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
           <Text>{block.text}</Text>
           <div className="relative overflow-hidden" style={{ aspectRatio: "6 / 5", borderRadius: "4cqw", background: mix(CREAM, 12), marginTop: "8cqw" }}>
             {block.photo ? (
-              <StoryImg src={block.photo} className="grayscale" />
+              <StoryImg src={block.photo} />
             ) : (
               <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
                 <Plane style={{ width: "16cqw", color: mix(CREAM, 55), rotate: "45deg" }} />
@@ -371,12 +371,13 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
             <Stamp top={config.city || "Bestemming"} bottom={date} className="absolute z-[2]" style={{ right: "3cqw", top: "4cqw", width: "19cqw", color: mix(INK, 55), rotate: "12deg" }} />
             <div style={{ padding: "13cqw 7cqw 4cqw" }}>
               <Title title={block.title} eyebrow={block.eyebrow} size={7.6} />
+              <LocationPhoto block={block} style={{ marginTop: "5cqw" }} />
               <p className="mx-auto whitespace-pre-line" style={{ ...caps(3.3, 0.1), lineHeight: 1.9, marginTop: "5cqw" }}>
                 {block.address}
               </p>
               <div style={{ marginTop: "7cqw" }}>
                 <Button solid href={mapsHref(block.mapsUrl, block.title, config.city)}>
-                  Bekijk route
+                  {block.routeLabel || "Bekijk route"}
                 </Button>
               </div>
             </div>
@@ -440,7 +441,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
               {names}
             </p>
             <Heart className="mx-auto" style={{ width: "4.6cqw", marginTop: "5cqw", color: CREAM }} />
-            {block.contactEmail && <p style={{ ...body, fontSize: "3.6cqw", marginTop: "7cqw", opacity: 0.85 }}>Vragen? Mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p style={{ ...body, fontSize: "3.6cqw", marginTop: "7cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? Mail naar"} {block.contactEmail}</p>}
             {(date || config.city) && <p style={{ ...caps(2.6, 0.24), marginTop: "5cqw", opacity: 0.7 }}>{[date, config.city].filter(Boolean).join("  ·  ")}</p>}
           </div>
         </section>

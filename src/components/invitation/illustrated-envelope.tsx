@@ -4,6 +4,8 @@ import type { CSSProperties } from "react";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { Seal, Sparkle } from "./illustrated-art";
 import { nameSize } from "./illustrated";
+import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Animatie voor het thema "illustrated": een kobaltblauwe envelop met een crèmekleurig zegel met een schelp.
@@ -20,8 +22,9 @@ const EASE = "cubic-bezier(.6,0,.2,1)";
 type Props = { config: InvitationConfig; opening: boolean; onOpen: () => void };
 
 export function IllustratedEnvelope({ config, opening, onOpen }: Props) {
-  const second = `& ${config.partner2}`;
-  const size = nameSize(config.partner1, second) * 0.62;
+  const to = useAddress(config);
+  const second = to.second ? `& ${to.second}` : "";
+  const size = nameSize(to.first, second) * 0.62;
   return (
     <div className="absolute inset-0 z-30 overflow-hidden" style={{ perspective: "1600px", containerType: "inline-size", pointerEvents: opening ? "none" : "auto" }}>
       <div
@@ -47,13 +50,12 @@ export function IllustratedEnvelope({ config, opening, onOpen }: Props) {
           className="absolute inset-x-0 z-[2] text-center"
           style={{ top: `${FLAP + 8}%`, color: col("envelopeCard"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
-          <p className="lowercase" aria-label={`${config.partner1} ${second}`} style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 0.95, letterSpacing: "-0.02em" }}>
-            <span className="block">{config.partner1}</span>
+          <AddressEyebrow style={{ marginBottom: "4cqw" }}>{to.eyebrow}</AddressEyebrow>
+          <p className="lowercase" aria-label={joinNames(to)} style={{ ...heading, fontSize: `${size}cqw`, lineHeight: 0.95, letterSpacing: "-0.02em" }}>
+            <span className="block">{to.first}</span>
             <span className="block">{second}</span>
           </p>
-          <p className="lowercase" style={{ ...body, fontSize: "3.8cqw", marginTop: "8cqw", opacity: 0.8 }}>
-            tik om te openen
-          </p>
+          <OpenButton background={col("envelopeCard")} color={col("envelope")} style={{ marginTop: "8cqw" }} />
         </div>
         <Sparkle className="absolute z-[2]" style={{ left: "12cqw", top: `${FLAP + 10}%`, width: "4.5cqw", color: col("accent"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }} />
         <Sparkle className="absolute z-[2]" style={{ right: "11cqw", bottom: "14%", width: "3.6cqw", color: col("accent"), opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }} />

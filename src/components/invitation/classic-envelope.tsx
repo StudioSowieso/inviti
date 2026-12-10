@@ -3,6 +3,8 @@
 import type { CSSProperties } from "react";
 import { formatDateUpper, monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
+import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Envelop voor de klassieke thema's (o.a. "In alle eenvoud"): één grote envelop over het hele scherm.
@@ -37,7 +39,8 @@ export function ClassicEnvelope({
   onOpen: () => void;
 }) {
   const short = monogram(config.partner1, config.partner2);
-  const names = `${config.partner1} & ${config.partner2}`.toUpperCase();
+  const to = useAddress(config);
+  const names = joinNames(to).toUpperCase();
   const base = col("envelope");
   const paper = col("envelopeCard");
   const hair = "rgb(0 0 0 / 0.1)";
@@ -117,18 +120,16 @@ export function ClassicEnvelope({
           className="pointer-events-none absolute inset-x-0 z-[3] flex flex-col items-center px-6 text-center"
           style={{ top: `${FLAP + 9}%`, opacity: opening ? 0 : 1, transition: "opacity 250ms ease" }}
         >
-          <p className="text-[0.62rem] tracking-[0.28em]" style={{ ...heading, color: col("text") }}>
+          <AddressEyebrow className="mb-2 !text-[0.5rem]" style={{ color: col("muted") }}>
+            {to.eyebrow}
+          </AddressEyebrow>
+          <p className={`tracking-[0.28em] ${to.personal ? "text-[0.9rem]" : "text-[0.62rem]"}`} style={{ ...heading, color: col("text") }}>
             {names}
           </p>
           <p className="mt-2 text-[0.5rem] tracking-[0.22em] uppercase" style={{ color: col("muted") }}>
             {formatDateUpper(config.date)}
           </p>
-          <span
-            className="mt-7 inline-flex items-center gap-2 px-7 py-3 text-[0.6rem] font-medium tracking-[0.16em] uppercase"
-            style={{ background: col("buttonBackground"), color: col("buttonText"), borderRadius: "var(--inv-radius)" }}
-          >
-            Tik om te openen
-          </span>
+          <OpenButton className="mt-7" />
         </div>
 
         {/* Klep */}

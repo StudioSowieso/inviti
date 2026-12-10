@@ -1,16 +1,19 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, resolvePhoto, STORY_PLACEHOLDER } from "@/lib/invitation/placeholders";
+import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
-import { fontStack, googleFontsHref, themeFonts } from "@/lib/invitation/fonts";
+import { fontStack, googleFontsHref, themeFonts, scriptFontFor } from "@/lib/invitation/fonts";
 import {
   formatDateLong,
+  photoIsBw,
   blockKey,
   formatDateUpper,
   mapsHref,
   monogram,
   targetTimestamp,
+  nameScale,
 } from "@/lib/invitation/format";
 import type {
   Block,
@@ -32,6 +35,18 @@ import { GrootsBlockSection } from "./groots";
 import { GrootsEnvelope } from "./groots-envelope";
 import { KlaproosBlockSection } from "./klaproos";
 import { KlaproosEnvelope } from "./klaproos-envelope";
+import { CheersBlockSection } from "./cheers";
+import { CheersEnvelope } from "./cheers-envelope";
+import { GroovyBlockSection } from "./groovy";
+import { GroovyEnvelope } from "./groovy-envelope";
+import { AuroraBlockSection } from "./aurora";
+import { AuroraEnvelope } from "./aurora-envelope";
+import { MandarijnBlockSection } from "./mandarijn";
+import { MandarijnEnvelope } from "./mandarijn-envelope";
+import { StijlvolBlockSection } from "./stijlvol";
+import { StijlvolEnvelope } from "./stijlvol-envelope";
+import { ZwartwitBlockSection } from "./zwartwit";
+import { ZwartwitEnvelope } from "./zwartwit-envelope";
 import { TerraBlockSection } from "./terra";
 import { TerraEnvelope } from "./terra-envelope";
 import { ReisBlockSection } from "./reis";
@@ -57,6 +72,7 @@ import { FlowersEnvelope } from "./flowers-envelope";
 import { NatureBlockSection, PAPER_NOISE } from "./nature";
 import { NatureEnvelope } from "./nature-envelope";
 import { REVEAL_MS, RevealOverlay } from "./reveal";
+import { GuestProvider, type InvitedGuest } from "./address";
 
 const RADIUS = { pill: "999px", rounded: "0.9rem", square: "0.15rem" } as const;
 
@@ -129,6 +145,8 @@ export type InvitationViewProps = {
   replayKey?: number;
   /** Elke verhoging speelt de animatie af als de uitnodiging op het beginscherm staat. */
   playKey?: number;
+  /** Verhogen toont meteen de inhoud, zonder de animatie af te spelen. */
+  openKey?: number;
   /** Meldt of de uitnodiging op het beginscherm (closed), aan het openen of open is. */
   onStageChange?: (stage: Stage) => void;
   /** Scrollt naar dit blok (bijvoorbeeld het blok dat je net bewerkt). */
@@ -139,6 +157,8 @@ export type InvitationViewProps = {
   showEmptyImages?: boolean;
   /** Extra inhoud in de stijl van het thema, vlak voor de afsluiting (de cadeaus van de wensenlijst). */
   extra?: ReactNode;
+  /** Alleen bij een persoonlijke link: de genodigde die op de envelop of doorkijk staat. */
+  guest?: InvitedGuest | null;
   className?: string;
 };
 
@@ -148,11 +168,13 @@ export function InvitationView({
   startOpen = false,
   replayKey = 0,
   playKey = 0,
+  openKey = 0,
   onStageChange,
   focusBlock = null,
   onRsvp,
   showEmptyImages = false,
   extra,
+  guest = null,
   className = "",
 }: InvitationViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -161,12 +183,13 @@ export function InvitationView({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handledReplay = useRef(replayKey);
   const handledPlay = useRef(playKey);
+  const handledOpen = useRef(openKey);
 
   const cssVars = useMemo(() => {
     const vars: Record<string, string> = {
       "--inv-heading": fontStack(theme.headingFont),
       "--inv-body": fontStack(theme.bodyFont),
-      "--inv-script": fontStack(theme.scriptFont),
+      "--inv-script": fontStack(scriptFontFor(theme)),
       "--inv-radius": RADIUS[theme.buttonShape],
     };
     for (const [k, v] of Object.entries(theme.colors)) vars[`--inv-${k}`] = v;
@@ -187,6 +210,14 @@ export function InvitationView({
       }
     }
   }, [replayKey, hasAnimation]);
+
+  useEffect(() => {
+    if (openKey !== handledOpen.current) {
+      handledOpen.current = openKey;
+      if (timer.current) clearTimeout(timer.current);
+      setStage("open");
+    }
+  }, [openKey]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -358,6 +389,12 @@ export function InvitationView({
   const winter = theme.style === "winter";
   const reis = theme.style === "reis";
   const terra = theme.style === "terra";
+  const cheers = theme.style === "cheers";
+  const zwartwit = theme.style === "zwartwit";
+  const stijlvol = theme.style === "stijlvol";
+  const mandarijn = theme.style === "mandarijn";
+  const aurora = theme.style === "aurora";
+  const groovy = theme.style === "groovy";
   // "nature" en "leaf" delen papiertextuur en de bijpassende envelop.
   const textured = theme.style === "nature" || leaf || flowers || sunset;
   // Alle stijlen behalve "classic" laten de navigatiebalk de knopkleuren van het thema volgen.
@@ -387,8 +424,29 @@ export function InvitationView({
           {sweet && <div aria-hidden="true" className="absolute inset-0" style={SWEET_STRIPES} />}
           {lemon && <div aria-hidden="true" className="absolute inset-0" style={LEMON_STRIPES} />}
           {bourg && <BourgStripes className="absolute inset-0 h-full w-full" />}
-          {visibleBlocks.map((b, i) => {
-            const section = terra ? (
+          {visibleBlocks.map((raw, i) => {
+            // Blokken met een voorbeeldfoto (hero, Ons verhaal, locatie) tonen die zolang er niets is gekozen; bewust verwijderd = geen foto.
+            const b =
+              raw.type === "hero"
+                ? { ...raw, photo: resolvePhoto(raw.photo, HERO_PLACEHOLDER) }
+                : raw.type === "story"
+                  ? { ...raw, photo: resolvePhoto(raw.photo, STORY_PLACEHOLDER) }
+                  : raw.type === "location"
+                    ? { ...raw, photo: resolvePhoto(raw.photo, LOCATION_PLACEHOLDER) }
+                    : raw;
+            const section = groovy ? (
+              <GroovyBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : aurora ? (
+              <AuroraBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : mandarijn ? (
+              <MandarijnBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : stijlvol ? (
+              <StijlvolBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : zwartwit ? (
+              <ZwartwitBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : cheers ? (
+              <CheersBlockSection key={blockKey(b)} block={b} config={config} index={i} />
+            ) : terra ? (
               <TerraBlockSection key={blockKey(b)} block={b} config={config} index={i} />
             ) : reis ? (
               <ReisBlockSection key={blockKey(b)} block={b} config={config} index={i} />
@@ -425,11 +483,21 @@ export function InvitationView({
             ) : (
               <BlockSection key={blockKey(b)} block={b} config={config} />
             );
-            if (!extra || b.type !== "footer") return section;
+            // Foto's in zwart-wit: de wrapper heeft geen eigen vak (display: contents), globals.css maakt de foto's erin grijs.
+            const bw = (b.type === "hero" || b.type === "story" || b.type === "location" || b.type === "image") && photoIsBw(b, theme.style);
+            const shown =
+              b.type === "hero" || b.type === "story" || b.type === "location" || b.type === "image" ? (
+                <div key={blockKey(b)} className="contents" data-bw={bw ? "" : undefined}>
+                  {section}
+                </div>
+              ) : (
+                section
+              );
+            if (!extra || b.type !== "footer") return shown;
             return (
               <Fragment key="extra">
                 {extra}
-                {section}
+                {shown}
               </Fragment>
             );
           })}
@@ -487,46 +555,60 @@ export function InvitationView({
         </div>
       )}
 
-      {stage !== "open" &&
-        (config.animation === "reveal" ? (
-          <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : terra ? (
-          <TerraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : reis ? (
-          <ReisEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : winter ? (
-          <WinterEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : klaproos ? (
-          <KlaproosEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : groots ? (
-          <GrootsEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : illustrated ? (
-          <IllustratedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : lago ? (
-          <LagoEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : landgoed ? (
-          <LandgoedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : burg ? (
-          <BurgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : bourg ? (
-          <BourgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : sweet ? (
-          <SweetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : lemon ? (
-          <LemonEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : sunset ? (
-          <SunsetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : flowers ? (
-          <FlowersEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : leaf ? (
-          <LeafEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : modern ? (
-          <ModernEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : textured ? (
-          <NatureEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ) : (
-          <ClassicEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
-        ))}
+      <GuestProvider value={guest}>
+        {stage !== "open" &&
+          (config.animation === "reveal" ? (
+            <RevealOverlay theme={theme} config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : groovy ? (
+            <GroovyEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : aurora ? (
+            <AuroraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : mandarijn ? (
+            <MandarijnEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : stijlvol ? (
+            <StijlvolEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : zwartwit ? (
+            <ZwartwitEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : cheers ? (
+            <CheersEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : terra ? (
+            <TerraEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : reis ? (
+            <ReisEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : winter ? (
+            <WinterEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : klaproos ? (
+            <KlaproosEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : groots ? (
+            <GrootsEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : illustrated ? (
+            <IllustratedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : lago ? (
+            <LagoEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : landgoed ? (
+            <LandgoedEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : burg ? (
+            <BurgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : bourg ? (
+            <BourgEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : sweet ? (
+            <SweetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : lemon ? (
+            <LemonEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : sunset ? (
+            <SunsetEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : flowers ? (
+            <FlowersEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : leaf ? (
+            <LeafEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : modern ? (
+            <ModernEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : textured ? (
+            <NatureEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ) : (
+            <ClassicEnvelope config={config} opening={stage === "opening"} onOpen={openReveal} />
+          ))}
+      </GuestProvider>
     </div>
   );
 }
@@ -596,7 +678,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
 
           {/* Namen: groot, verspringend, met een ring om de ampersand */}
           <div className="mt-8" style={heading}>
-            <p className="text-left text-[3.4rem] leading-[0.95] font-normal tracking-tight break-words">{config.partner1}</p>
+            <p className="text-left leading-[0.95] font-normal tracking-tight break-words" style={{ fontSize: `${3.4 * nameScale(10, config.partner1, config.partner2)}rem` }}>{config.partner1}</p>
             <div className="my-3 flex items-center gap-3" style={{ color: col("accent") }}>
               <span className="h-px flex-1" style={{ background: "currentColor", opacity: 0.45 }} />
               <span
@@ -606,7 +688,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
                 &amp;
               </span>
             </div>
-            <p className="text-right text-[3.4rem] leading-[0.95] font-normal tracking-tight break-words">{config.partner2}</p>
+            <p className="text-right leading-[0.95] font-normal tracking-tight break-words" style={{ fontSize: `${3.4 * nameScale(10, config.partner1, config.partner2)}rem` }}>{config.partner2}</p>
           </div>
 
           {/* Datum als drie vakken */}
@@ -706,13 +788,11 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
       return (
         <Section type="location" bg="background" className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
-          <div className="mt-6">
-            <Photo label="Locatie / kaart" ratio="1.5" />
-          </div>
+          <LocationPhoto block={block} className="mt-6" />
           <p className="mt-5 text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
             {block.address}
           </p>
-          <LinkButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</LinkButton>
+          <LinkButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</LinkButton>
         </Section>
       );
     }
@@ -762,7 +842,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
             {[block.closing, `${config.partner1} & ${config.partner2}`].filter(Boolean).join(" ")}
           </p>
           {block.contactEmail && (
-            <p className="mt-3 text-[0.58rem] opacity-70">Vragen? mail naar {block.contactEmail}</p>
+            <p className="mt-3 text-[0.58rem] opacity-70">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>
           )}
           <p className="mt-2 text-[0.52rem] opacity-55">
             {[formatDateLong(config.date), config.city].filter(Boolean).join(" · ")}

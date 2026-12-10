@@ -39,10 +39,9 @@ export function InvitationPreview({ variants }: { variants: PreviewVariant[] }) 
 
       <div className="flex min-w-0 flex-1 flex-col self-stretch text-center sm:text-left">
         <div>
-          <p className="eyebrow text-clay">Jullie uitnodiging</p>
-          <h2 className="mt-2 font-serif text-2xl leading-tight font-medium">
+          <h3 className="font-serif text-xl leading-tight font-medium">
             {current.config.partner1 || "Jullie"} &amp; {current.config.partner2 || "uitnodiging"}
-          </h2>
+          </h3>
           <p className="mt-1 text-sm text-muted">Zo ziet een gast hem op de telefoon.</p>
         </div>
 

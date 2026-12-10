@@ -1,12 +1,12 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref, formatDateLong } from "@/lib/invitation/format";
+import { blockKey, mapsHref, formatDateLong, nameScale } from "@/lib/invitation/format";
 import { Flourish, OvalFrame, Vine } from "./landgoed-art";
 
 /**
@@ -165,13 +165,13 @@ function LandgoedHero({ block, config, names }: { block: Extract<Block, { type: 
         <div className="mx-auto" style={{ height: "0.3cqw", width: "16cqw", marginTop: "4cqw", background: col("accent"), opacity: 0.6 }} />
 
         <InvTitle aria-label={names} style={{ marginTop: "11cqw" }}>
-          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "15.5cqw", lineHeight: 1.05, fontWeight: 400 }}>
+          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${15.5 * nameScale(8, config.partner1, config.partner2)}cqw`, lineHeight: 1.05, fontWeight: 400 }}>
             {config.partner1}
           </span>
           <span className="block" style={{ ...script, color: col("accent"), fontSize: "12cqw", lineHeight: 1.1, margin: "2cqw 0" }}>
             en
           </span>
-          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: "15.5cqw", lineHeight: 1.05, fontWeight: 400 }}>
+          <span className="block uppercase" style={{ ...heading, color: col("text"), fontSize: `${15.5 * nameScale(8, config.partner1, config.partner2)}cqw`, lineHeight: 1.05, fontWeight: 400 }}>
             {config.partner2}
           </span>
         </InvTitle>
@@ -294,10 +294,11 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
         <Green type="location">
           <Title eyebrow={block.eyebrow} title={block.title} tone="green" />
           <Flourish className="mx-auto mt-[4cqw] w-[30cqw]" color={col("surface")} />
+          <LocationPhoto block={block} shape="arch" style={{ marginTop: "6cqw" }} />
           <Text tone="green" className="mt-[4cqw]">{block.address}</Text>
           <div style={{ marginTop: "7cqw" }}>
             <PillButton tone="green" href={mapsHref(block.mapsUrl, block.title, config.city)}>
-              Bekijk route
+              {block.routeLabel || "Bekijk route"}
             </PillButton>
           </div>
         </Green>
@@ -347,7 +348,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
                 <p className="uppercase" style={{ ...heading, fontSize: "5.2cqw", letterSpacing: "0.16em", marginTop: "5cqw", lineHeight: 1.4 }}>
                   {names}
                 </p>
-                {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "6cqw", opacity: 0.85 }}>Vragen? mail naar {block.contactEmail}</p>}
+                {block.contactEmail && <p style={{ ...body, fontSize: "3.8cqw", marginTop: "6cqw", opacity: 0.85 }}>{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
                 <p className="uppercase" style={{ ...heading, fontSize: "3.2cqw", letterSpacing: "0.16em", marginTop: "4cqw", opacity: 0.75 }}>
                   {[date, config.city].filter(Boolean).join(" · ")}
                 </p>

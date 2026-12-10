@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizeConfig } from "@/lib/invitation/defaults";
-import { isExtraKind, normalizeExtraBlocks } from "@/lib/invitation/extras";
+import { isExtraKind, normalizeExtraBlocks, savedAnimation } from "@/lib/invitation/extras";
 import { validPalette } from "@/lib/invitation/palettes";
 import { getThemes } from "@/lib/invitation/themes";
 import { createClient } from "@/lib/supabase/server";
@@ -197,10 +197,27 @@ export async function deleteVariant(id: string): Promise<VariantResult> {
   return { ok: true };
 }
 
+/**
+ * Verwijdert de trouwuitnodiging (alle varianten), zodat het bruidspaar helemaal opnieuw kan beginnen.
+ * Gasten, groepen, wensenlijst en betaling blijven staan.
+ */
+export async function deleteInvitation(): Promise<{ ok: false; error: string }> {
+  const { supabase, user } = await currentUser();
+  if (!user) return { ok: false, error: "Je bent uitgelogd." };
+
+  const { error } = await supabase.from("invitations").delete().eq("owner_id", user.id);
+  if (error) {
+    await logError("deleteInvitation", error.message, { detail: { code: error.code } });
+    return { ok: false, error: "Verwijderen is niet gelukt." };
+  }
+  revalidatePath("/", "layout");
+  redirect("/uitnodiging/trouwuitnodiging");
+}
+
 // ---------- Save the Date en After Wedding ----------
 
 /** Bewaart de blokken van een Save the Date of After Wedding. Al het andere komt uit de trouwuitnodiging. */
-export async function saveExtraInvitation(kind: string, rawBlocks: unknown): Promise<SaveResult> {
+export async function saveExtraInvitation(kind: string, rawBlocks: unknown, rawAnimation?: unknown): Promise<SaveResult> {
   const { supabase, user } = await currentUser();
   if (!user) return { ok: false, error: "Je bent uitgelogd. Log opnieuw in om op te slaan." };
   if (!isExtraKind(kind)) return { ok: false, error: "Deze pagina bestaat niet." };
@@ -214,9 +231,10 @@ export async function saveExtraInvitation(kind: string, rawBlocks: unknown): Pro
   if (!main) return { ok: false, error: "Maak eerst jullie trouwuitnodiging." };
 
   const blocks = normalizeExtraBlocks(kind, rawBlocks, normalizeConfig(main.config));
+  const animation = savedAnimation({ animation: rawAnimation }, "none");
   const { data, error } = await supabase
     .from("extra_invitations")
-    .upsert({ owner_id: user.id, kind, config: { version: 1, blocks } }, { onConflict: "owner_id,kind" })
+    .upsert({ owner_id: user.id, kind, config: { version: 1, blocks, animation } }, { onConflict: "owner_id,kind" })
     .select("updated_at")
     .maybeSingle();
 

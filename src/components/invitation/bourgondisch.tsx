@@ -1,12 +1,12 @@
 "use client";
 
-import { BlockImage, TextCta } from "./block-extras";
+import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
 import type { Block, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 import { StoryImg } from "./story-photo";
 import { useCountdown } from "./use-countdown";
-import { blockKey, mapsHref } from "@/lib/invitation/format";
+import { blockKey, mapsHref, nameScale } from "@/lib/invitation/format";
 import { BourgCard, BourgStripes, Doodle, WOBBLE, type DoodleKind } from "./bourgondisch-art";
 
 /**
@@ -242,7 +242,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
               )}
               <InvTitle
                 className="mt-3 leading-[1.1] text-balance"
-                style={{ ...script, color: col("text"), fontSize: "min(12cqw, 3.4rem)" }}
+                style={{ ...script, color: col("text"), fontSize: `calc(min(12cqw, 3.4rem) * ${nameScale(9, config.partner1, config.partner2)})` }}
                 aria-label={names}
               >
                 {config.partner1} <span style={{ color: col("accent") }}>&amp;</span> {config.partner2}
@@ -333,9 +333,10 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
       return (
         <Section type="location" index={index}>
           <Head eyebrow={block.eyebrow} title={block.title} />
+          <LocationPhoto block={block} className="mt-6" />
           <Body className="mt-5">{block.address}</Body>
           <div className="mt-6">
-            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>Bekijk route</PillButton>
+            <PillButton href={mapsHref(block.mapsUrl, block.title, config.city)}>{block.routeLabel || "Bekijk route"}</PillButton>
           </div>
         </Section>
       );
@@ -389,7 +390,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
             <p className="mt-3 text-[0.82rem] tracking-[0.26em] uppercase" style={heading}>
               {names}
             </p>
-            {block.contactEmail && <p className="mt-5 text-[0.72rem] opacity-80">Vragen? mail naar {block.contactEmail}</p>}
+            {block.contactEmail && <p className="mt-5 text-[0.72rem] opacity-80">{block.contactLabel || "Vragen? mail naar"} {block.contactEmail}</p>}
             <p className="mt-3 text-[0.58rem] tracking-[0.24em] uppercase opacity-70">
               {[dateDots, config.city].filter(Boolean).join(" · ")}
             </p>

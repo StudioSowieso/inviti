@@ -1,8 +1,11 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { PAPER_NOISE } from "./nature";
 import { monogram } from "@/lib/invitation/format";
 import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
+import { OpenButton } from "./open-button";
+import { AddressEyebrow, joinNames, useAddress } from "./address";
 
 /**
  * Envelop voor het thema "modern": één grote envelop over het hele scherm. De klep klapt omhoog open
@@ -11,7 +14,7 @@ import type { InvitationConfig, ThemeColors } from "@/lib/invitation/types";
 
 const col = (key: keyof ThemeColors) => `var(--inv-${key})`;
 const heading = { fontFamily: "var(--inv-heading)", fontWeight: 400 } satisfies CSSProperties;
-const script = { fontFamily: "var(--inv-script)" } satisfies CSSProperties;
+const script = { fontFamily: "var(--inv-script)", fontWeight: 500 } satisfies CSSProperties;
 
 const FLAP = 56; // hoogte van de klep in % van het scherm
 const EASE = "cubic-bezier(.6,0,.2,1)";
@@ -26,7 +29,8 @@ export function ModernEnvelope({
   onOpen: () => void;
 }) {
   const short = monogram(config.partner1, config.partner2, "&");
-  const names = `${config.partner1} & ${config.partner2}`.toUpperCase();
+  const to = useAddress(config);
+  const names = joinNames(to).toUpperCase();
   const base = col("envelope");
   const ink = col("envelopeCard");
   const hair = `color-mix(in srgb, ${ink} 28%, transparent)`;
@@ -46,41 +50,28 @@ export function ModernEnvelope({
         {/* Achterkant van de envelop */}
         <div className="absolute inset-0" style={{ background: `color-mix(in srgb, ${base} 82%, black)` }} />
 
-        {/* Voorkant: zijkleppen en onderklep met vouwlijnen */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `linear-gradient(180deg, color-mix(in srgb, ${base} 94%, white), ${base} 40%, color-mix(in srgb, ${base} 90%, black))`,
-            clipPath: `polygon(0 0, 50% ${FLAP - 2}%, 100% 0, 100% 100%, 0 100%)`,
-          }}
-        />
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          fill="none"
-          style={{ stroke: hair }}
-          strokeWidth="1"
-        >
-          <path d={`M0 0 L50 ${FLAP - 2} L100 0`} vectorEffect="non-scaling-stroke" />
-          <path d={`M0 100 L50 ${FLAP - 2} L100 100`} vectorEffect="non-scaling-stroke" />
-        </svg>
+        {/* Voorkant: zijkleppen en onderklep, als losse vellen papier die over elkaar liggen */}
+        {[
+          { clip: `polygon(0 0, 50% ${FLAP - 2}%, 0 100%)`, bg: `linear-gradient(100deg, color-mix(in srgb, ${base} 90%, white), color-mix(in srgb, ${base} 78%, black))` },
+          { clip: `polygon(100% 0, 50% ${FLAP - 2}%, 100% 100%)`, bg: `linear-gradient(260deg, color-mix(in srgb, ${base} 90%, white), color-mix(in srgb, ${base} 74%, black))` },
+          { clip: `polygon(0 100%, 50% ${FLAP - 2}%, 100% 100%)`, bg: `linear-gradient(0deg, color-mix(in srgb, ${base} 92%, black), color-mix(in srgb, ${base} 96%, white) 85%)` },
+        ].map((f, i) => (
+          <div key={i} className="absolute inset-0" style={{ filter: "drop-shadow(0 0 7px rgb(0 0 0 / .4))" }}>
+            <div className="absolute inset-0" style={{ clipPath: f.clip, background: f.bg }} />
+            <div className="absolute inset-0" style={{ clipPath: f.clip, backgroundImage: PAPER_NOISE, opacity: 0.55, mixBlendMode: "overlay" }} />
+          </div>
+        ))}
 
         {/* Namen en knop op de voorkant */}
         <div
           className="pointer-events-none absolute inset-x-0 z-[2] flex flex-col items-center px-6 text-center"
-          style={{ top: `${FLAP + 8}%`, opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
+          style={{ top: `${FLAP + 11}%`, opacity: opening ? 0 : 1, transition: "opacity 300ms ease" }}
         >
+          {to.personal && <AddressEyebrow className="mb-2">{to.eyebrow}</AddressEyebrow>}
           <p className="text-[1.5rem] leading-tight tracking-[0.08em]" style={{ ...heading, color: ink }}>
             {names}
           </p>
-          <span
-            className="mt-6 inline-flex items-center px-7 py-2.5 text-[0.68rem] tracking-[0.1em]"
-            style={{ background: ink, color: base, borderRadius: "var(--inv-radius)" }}
-          >
-            Tik om te openen
-          </span>
+          <OpenButton className="mt-6" background={ink} color={base} />
         </div>
 
         {/* Klep */}
@@ -102,8 +93,11 @@ export function ModernEnvelope({
               backfaceVisibility: "hidden",
               clipPath: "polygon(0 0, 100% 0, 50% 100%)",
               background: `linear-gradient(180deg, color-mix(in srgb, ${base} 88%, white), color-mix(in srgb, ${base} 96%, black))`,
-              boxShadow: "inset 0 -2px 0 rgb(0 0 0 / .2)",
             }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{ backfaceVisibility: "hidden", clipPath: "polygon(0 0, 100% 0, 50% 100%)", backgroundImage: PAPER_NOISE, opacity: 0.55, mixBlendMode: "overlay" }}
           />
           <svg
             aria-hidden="true"
@@ -122,13 +116,14 @@ export function ModernEnvelope({
             Wij gaan trouwen
           </p>
           <span
-            className="absolute left-1/2 grid size-[4.6rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[1.35rem] tracking-[0.06em]"
+            className="absolute left-1/2 grid size-[6.6rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[2.3rem] leading-none tracking-[0.04em]"
             style={{
-              top: "calc(100% - 1.4rem)",
-              background: ink,
+              top: "calc(100% - 1.8rem)",
+              backgroundColor: ink,
+              backgroundImage: `radial-gradient(circle at 34% 28%, color-mix(in srgb, ${ink} 70%, white) 0, ${ink} 46%, color-mix(in srgb, ${ink} 82%, black) 100%)`,
               color: base,
               backfaceVisibility: "hidden",
-              boxShadow: `0 0 0 3px ${base}, 0 0 0 4px ${hair}, 0 10px 22px -8px rgb(0 0 0 / .5)`,
+              boxShadow: `inset 0 0 0 5px ${ink}, inset 0 0 0 6px color-mix(in srgb, ${base} 35%, transparent), 0 0 0 3px ${base}, 0 0 0 4px ${hair}, 0 14px 24px -8px rgb(0 0 0 / .65)`,
               ...heading,
             }}
           >

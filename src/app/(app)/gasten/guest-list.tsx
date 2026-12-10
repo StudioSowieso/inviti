@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { ChevronDownIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon } from "@/components/icons";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon } from "@/components/icons";
 import { RSVP_LABEL, type RsvpStatus } from "@/lib/format";
 import type { RsvpQuestionType } from "@/lib/rsvp-questions";
 import { useRouter } from "next/navigation";
-import { createGroup, deleteGroup, deleteGuest, renameGroup, setGuestStatus } from "../actions";
+import { addGuestsToGroup, createGroup, deleteGroup, deleteGuest, renameGroup, setGuestStatus } from "../actions";
 
 export type Guest = {
   id: string;
@@ -32,7 +32,7 @@ export type AnswerColumn = { id: string; label: string; type: RsvpQuestionType; 
 
 export type GroupInfo = { id: string; name: string; count: number; hasInvitation: boolean };
 
-function GroupManager({ groups }: { groups: GroupInfo[] }) {
+function GroupManager({ groups, guests }: { groups: GroupInfo[]; guests: Guest[] }) {
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -43,6 +43,11 @@ function GroupManager({ groups }: { groups: GroupInfo[] }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
+  // Gasten kiezen voor een groep: de groep die openstaat, de gekozen gasten en het zoekveld.
+  const [picking, setPicking] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [pickQuery, setPickQuery] = useState("");
+  const pickingGroup = groups.find((g) => g.id === picking) ?? null;
 
   useEffect(() => {
     if (!open) return;
@@ -65,12 +70,14 @@ function GroupManager({ groups }: { groups: GroupInfo[] }) {
       setConfirming(null);
       setAdding(false);
       setNewName("");
+      setPicking(null);
+      setPicked(new Set());
       router.refresh();
     });
   }
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="sm:relative">
       <button
         type="button"
         aria-expanded={open}
@@ -85,7 +92,91 @@ function GroupManager({ groups }: { groups: GroupInfo[] }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-2xl border border-line bg-paper p-2 shadow-[0_20px_50px_-20px_rgb(31_36_32/0.35)]">
+        <div className="fixed inset-x-4 bottom-24 z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-auto sm:z-20 sm:mt-2 sm:w-[21rem] border border-line bg-paper p-2 shadow-[0_20px_50px_-20px_rgb(31_36_32/0.35)]">
+          {pickingGroup ? (
+            <div>
+              <div className="flex items-center gap-1 px-1 pb-2">
+                <button
+                  type="button"
+                  aria-label="Terug naar de groepen"
+                  onClick={() => {
+                    setPicking(null);
+                    setError(null);
+                  }}
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-cream hover:text-ink"
+                >
+                  <ChevronLeftIcon width={16} height={16} />
+                </button>
+                <p className="min-w-0 truncate text-sm font-medium">Gasten toevoegen aan {pickingGroup.name}</p>
+              </div>
+              <input
+                type="search"
+                value={pickQuery}
+                onChange={(e) => setPickQuery(e.target.value)}
+                placeholder="Zoek op naam"
+                aria-label="Zoek een gast"
+                className="field mb-2 !py-1.5"
+              />
+              {guests.length === 0 ? (
+                <p className="px-3 py-4 text-sm text-muted">Er zijn nog geen gasten.</p>
+              ) : (
+                <ul className="max-h-64 overflow-y-auto">
+                  {[...guests]
+                    .sort((a, b) => fullName(a).localeCompare(fullName(b), "nl"))
+                    .filter((g) => fullName(g).toLowerCase().includes(pickQuery.trim().toLowerCase()))
+                    .map((g) => {
+                      const inGroup = g.group === pickingGroup.name;
+                      const checked = inGroup || picked.has(g.id);
+                      return (
+                        <li key={g.id}>
+                          <label
+                            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${
+                              inGroup ? "opacity-60" : "cursor-pointer hover:bg-cream/70"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={inGroup}
+                              onChange={() =>
+                                setPicked((p) => {
+                                  const next = new Set(p);
+                                  if (!next.delete(g.id)) next.add(g.id);
+                                  return next;
+                                })
+                              }
+                              className="size-4 shrink-0 accent-[var(--color-forest)]"
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium">{fullName(g)}</span>
+                              <span className="block truncate text-xs text-muted">
+                                {inGroup ? "Zit al in deze groep" : g.group ? `Nu in ${g.group}` : "Geen groep"}
+                              </span>
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                </ul>
+              )}
+              <div className="mt-1 border-t border-line px-1 pt-2">
+                <button
+                  type="button"
+                  disabled={busy || picked.size === 0}
+                  onClick={() => run(() => addGuestsToGroup(pickingGroup.id, Array.from(picked)))}
+                  className="btn-primary w-full disabled:opacity-50"
+                >
+                  {picked.size === 0 ? "Kies gasten" : `${picked.size} ${picked.size === 1 ? "gast" : "gasten"} toevoegen`}
+                </button>
+              </div>
+              {error && (
+                <p role="alert" className="px-2 pt-2 pb-1 text-sm text-clay">
+                  {error}
+                </p>
+              )}
+            </div>
+          ) : (
+          <>
           {groups.length === 0 ? (
             <p className="px-3 py-4 text-sm text-muted">Er zijn nog geen groepen. Geef een gast een groep om er een aan te maken.</p>
           ) : (
@@ -133,12 +224,25 @@ function GroupManager({ groups }: { groups: GroupInfo[] }) {
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{g.name}</span>
-                        <span className="block text-xs text-muted">
-                          {g.count} {g.count === 1 ? "gast" : "gasten"}
+                      <button
+                        type="button"
+                        aria-label={`Gasten toevoegen aan ${g.name}`}
+                        onClick={() => {
+                          setPicking(g.id);
+                          setPicked(new Set());
+                          setPickQuery("");
+                          setError(null);
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">{g.name}</span>
+                          <span className="block text-xs text-muted">
+                            {g.count} {g.count === 1 ? "gast" : "gasten"}
+                          </span>
                         </span>
-                      </span>
+                        <ChevronRightIcon width={15} height={15} className="shrink-0 text-muted" />
+                      </button>
                       <button
                         type="button"
                         aria-label={`Naam van ${g.name} wijzigen`}
@@ -210,6 +314,8 @@ function GroupManager({ groups }: { groups: GroupInfo[] }) {
             <p role="alert" className="px-3 pt-1 pb-2 text-sm text-clay">
               {error}
             </p>
+          )}
+          </>
           )}
         </div>
       )}
@@ -449,7 +555,7 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
         </span>
       </div>
 
-      <div className="mt-3 flex justify-end gap-2">
+      <div className="mt-3 flex flex-wrap justify-start gap-2 sm:justify-end">
         <button
           type="button"
           onClick={() => setShowFilters((v) => !v)}
@@ -476,7 +582,7 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
           <DownloadIcon width={16} height={16} />
           Exporteren
         </button>
-        <GroupManager groups={allGroups} />
+        <GroupManager groups={allGroups} guests={guests} />
       </div>
 
       {showFilters && (
