@@ -96,8 +96,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
         heading="Check je inbox"
         intro={
           <>
-            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail in, of klik
-            op de link in de e-mail om direct in te loggen.
+            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail hieronder in om in te loggen.
           </>
         }
         next="/dashboard"
@@ -154,7 +153,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
           </div>
         ) : (
           <p className="text-sm leading-relaxed text-muted">
-            We sturen een veilige inlogcode en inloglink naar je e-mailadres. Je hebt geen wachtwoord nodig.
+            We sturen een veilige inlogcode naar je e-mailadres. Je hebt geen wachtwoord nodig.
           </p>
         )}
 

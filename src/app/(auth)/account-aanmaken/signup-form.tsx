@@ -57,8 +57,7 @@ export function SignupForm() {
         heading="Check je inbox"
         intro={
           <>
-            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail in, of
-            klik op de link.{" "}
+            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail hieronder in.{" "}
             {plan === "buy"
               ? "Daarna ga je direct door naar de veilige betaalpagina van Stripe."
               : "Daarna kom je direct in je dashboard terecht."}
@@ -183,7 +182,7 @@ export function SignupForm() {
         </fieldset>
 
         <p className="text-sm leading-relaxed text-muted">
-          Je hebt geen wachtwoord nodig. We sturen je een code en een link waarmee je direct inlogt, nu en bij elke volgende keer.
+          Je hebt geen wachtwoord nodig. We sturen je een code waarmee je direct inlogt, nu en bij elke volgende keer.
         </p>
 
         {error && (
