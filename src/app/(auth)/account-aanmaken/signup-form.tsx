@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CodeEntry } from "@/components/auth/code-entry";
+import { CAPTCHA_ERROR, useCaptcha } from "@/components/auth/use-captcha";
 import { MailIcon, Sparkle, UserIcon } from "@/components/icons";
 
 export function SignupForm() {
@@ -14,11 +15,14 @@ export function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "confirm">("idle");
 
-  function requestAccount() {
+  const { captcha, getToken } = useCaptcha();
+
+  async function requestAccount() {
     return createClient().auth.signInWithOtp({
       email: email.trim(),
       options: {
         shouldCreateUser: true,
+        captchaToken: await getToken(),
         data: { full_name: name.trim(), partner_name: partner.trim(), signup_plan: plan },
         // Wie meteen koopt gaat na het inloggen direct door naar de betaalpagina.
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${plan === "buy" ? "/afrekenen" : "/dashboard"}`,
@@ -37,6 +41,8 @@ export function SignupForm() {
       setStatus("idle");
       if (/already registered|already exists/i.test(error.message)) {
         setError("Er bestaat al een account met dit e-mailadres. Log in.");
+      } else if (/captcha/i.test(error.message)) {
+        setError(CAPTCHA_ERROR);
       } else if (/rate limit/i.test(error.message)) {
         setError("Te veel pogingen achter elkaar. Probeer het later opnieuw.");
       } else {
@@ -52,13 +58,13 @@ export function SignupForm() {
 
   if (status === "confirm") {
     return (
+      <>
       <CodeEntry
         email={email.trim()}
         heading="Check je inbox"
         intro={
           <>
-            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail in, of
-            klik op de link.{" "}
+            We hebben een e-mail gestuurd naar <strong className="text-ink">{email.trim()}</strong>. Vul de code uit de e-mail hieronder in.{" "}
             {plan === "buy"
               ? "Daarna ga je direct door naar de veilige betaalpagina van Stripe."
               : "Daarna kom je direct in je dashboard terecht."}
@@ -74,6 +80,8 @@ export function SignupForm() {
         }}
         onOtherEmail={() => setStatus("idle")}
       />
+      {captcha}
+      </>
     );
   }
 
@@ -183,7 +191,7 @@ export function SignupForm() {
         </fieldset>
 
         <p className="text-sm leading-relaxed text-muted">
-          Je hebt geen wachtwoord nodig. We sturen je een code en een link waarmee je direct inlogt, nu en bij elke volgende keer.
+          Je hebt geen wachtwoord nodig. We sturen je een code waarmee je direct inlogt, nu en bij elke volgende keer.
         </p>
 
         {error && (
@@ -191,6 +199,8 @@ export function SignupForm() {
             {error}
           </p>
         )}
+
+        {captcha}
 
         <div className="pt-2">
           <button type="submit" className="btn-primary" disabled={status === "saving"}>

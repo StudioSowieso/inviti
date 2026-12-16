@@ -9,8 +9,9 @@ import { createClient } from "@/lib/supabase/client";
 const COOLDOWN = 60;
 
 /**
- * Scherm na het aanvragen van een inloglink: de gast vult de code uit de e-mail in, of klikt op de link.
- * De code helpt bij zakelijke mail: de linkscanner daar opent de link vooraf en verbruikt hem, een code niet.
+ * Scherm na het aanvragen van een inlogcode: de gast vult de code uit de e-mail in.
+ * De mail bevat bewust geen link: de linkscanner van zakelijke mail opent die vooraf en verbruikt de token,
+ * en code en link delen dezelfde token. Zonder link blijft de code geldig.
  */
 export function CodeEntry({
   email,

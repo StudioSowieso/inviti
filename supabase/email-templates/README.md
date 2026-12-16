@@ -7,8 +7,9 @@ Plak deze in het Supabase-dashboard: **Authentication → Emails → Templates**
 | Magic link | `magic-link.html` | Je inlogcode voor Proost Mee |
 | Confirm signup | `confirm-signup.html` | Welkom bij Proost Mee: bevestig je e-mailadres |
 
-De app laat gasten de 6-cijferige code (`{{ .Token }}`) invullen of op de link (`{{ .ConfirmationURL }}`) klikken.
-Zakelijke mail opent de link vaak vooraf en verbruikt hem; de code werkt dan nog.
+De mails bevatten alleen de 6-cijferige code (`{{ .Token }}`), bewust **geen link of knop**.
+Zakelijke mail opent links vaak vooraf (linkscanner) en verbruikt daarmee de token. Code en link in één mail
+delen dezelfde token, dus dan is ook de code ongeldig ("verlopen"). Zonder link blijft de code geldig.
 
 Controleer ook **Authentication → URL Configuration → Redirect URLs**. Daar moeten staan:
 
