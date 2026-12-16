@@ -17,4 +17,4 @@ export const CONTACT_EMAIL = "contact@proostmee.nl";
 
 /** Datum waarop de voorwaarden (LEGAL_UPDATED) en de privacyverklaring (PRIVACY_UPDATED) voor het laatst zijn aangepast. */
 export const LEGAL_UPDATED = "10 december 2026";
-export const PRIVACY_UPDATED = "10 december 2026";
+export const PRIVACY_UPDATED = "16 december 2026";

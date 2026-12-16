@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { logClientError } from "@/lib/log-error-client";
 import { tryTestLogin } from "./actions";
 import { CodeEntry } from "@/components/auth/code-entry";
+import { CAPTCHA_ERROR, useCaptcha } from "@/components/auth/use-captcha";
 import { MailIcon, Sparkle } from "@/components/icons";
 
 // Voor dit adres verschijnt een wachtwoordveld in plaats van een inloglink per e-mail.
@@ -24,10 +25,16 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
 
   const showPassword = email.trim().toLowerCase() === PASSWORD_LOGIN_EMAIL;
 
+  const { captcha, getToken } = useCaptcha();
+
   async function resendLink(): Promise<string | null> {
     const { error } = await createClient().auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
+      options: {
+        shouldCreateUser: false,
+        captchaToken: await getToken(),
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+      },
     });
     if (!error) return null;
     return /rate limit|security purposes/i.test(error.message)
@@ -45,11 +52,12 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
       const { error } = await createClient().auth.signInWithPassword({
         email: email.trim(),
         password,
+        options: { captchaToken: await getToken() },
       });
       if (error) {
         logClientError("login", "Wachtwoord-login mislukt", { status: error.status, code: error.code });
         setStatus("idle");
-        setError("E-mailadres of wachtwoord klopt niet.");
+        setError(/captcha/i.test(error.message) ? CAPTCHA_ERROR : "E-mailadres of wachtwoord klopt niet.");
         return;
       }
       router.replace("/dashboard");
@@ -71,6 +79,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
       email: email.trim(),
       options: {
         shouldCreateUser: false,
+        captchaToken: await getToken(),
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
       },
     });
@@ -79,6 +88,8 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
       setStatus("idle");
       if (/signups not allowed|not found/i.test(error.message)) {
         setError("We kennen dit e-mailadres nog niet. Maak eerst een account aan.");
+      } else if (/captcha/i.test(error.message)) {
+        setError(CAPTCHA_ERROR);
       } else if (/rate limit|security purposes/i.test(error.message)) {
         setError("Je hebt net al een link aangevraagd. Probeer het over een minuutje opnieuw.");
       } else {
@@ -91,6 +102,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
 
   if (status === "sent") {
     return (
+      <>
       <CodeEntry
         email={email.trim()}
         heading="Check je inbox"
@@ -103,6 +115,8 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
         onResend={resendLink}
         onOtherEmail={() => setStatus("idle")}
       />
+      {captcha}
+      </>
     );
   }
 
@@ -162,6 +176,8 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
             {error}
           </p>
         )}
+
+        {captcha}
 
         <button type="submit" className="btn-primary" disabled={status === "sending"}>
           {status === "sending"

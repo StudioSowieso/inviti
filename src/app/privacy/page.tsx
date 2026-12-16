@@ -152,6 +152,10 @@ export default function PrivacyPage() {
             berichten via ons contactformulier. De e-mails worden verstuurd vanuit de EU (Ierland).
           </li>
           <li>Vercel: hosting van de website, uitgevoerd vanuit de EU (Frankfurt).</li>
+          <li>
+            Cloudflare (Turnstile): controle bij inloggen en account aanmaken of je een mens bent, om misbruik door
+            bots tegen te gaan. Cloudflare ontvangt daarbij je IP-adres en gegevens over je browser en apparaat.
+          </li>
           <li>Stripe: het verwerken van betalingen. Stripe is voor de betaling zelf ook zelf verantwoordelijk, zie de privacyverklaring van Stripe.</li>
           <li>
             Google (Google Fonts): de lettertypes van de uitnodigingen en voorbeelden worden vanaf servers van Google
@@ -168,7 +172,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="6. Doorgifte buiten de EU">
         <p>
-          Sommige partijen, zoals Stripe, Vercel, Resend en Google, zijn of hebben onderdelen gevestigd buiten de EU, bijvoorbeeld
+          Sommige partijen, zoals Stripe, Vercel, Resend, Cloudflare en Google, zijn of hebben onderdelen gevestigd buiten de EU, bijvoorbeeld
           in de Verenigde Staten. Wij sluiten alleen gegevens door als daar passende waarborgen voor zijn, zoals een
           adequaatheidsbesluit van de Europese Commissie (waaronder het EU-US Data Privacy Framework) of de
           standaardcontractbepalingen.
