@@ -1,5 +1,6 @@
 "use client";
 
+import { RichEditor } from "./rich-editor";
 import { startTransition, useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   CheckIcon,
@@ -1051,86 +1052,14 @@ function TextArea({
   value: string;
   onChange: (v: string) => void;
   rows?: number;
-  /** Toon de knoppen voor vet en schuin (opgeslagen als **vet** en *schuin*). */
+  /** Tekstvak met vet en schuin zichtbaar in het vak zelf (opgeslagen als **vet** en *schuin*). */
   format?: boolean;
 }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  /** Zet vet (**) of schuin (*) om de selectie, of haal het weg als het er al omheen staat. */
-  function toggle(marker: "**" | "*") {
-    const el = ref.current;
-    if (!el) return;
-    const { selectionStart: start, selectionEnd: end } = el;
-    const before = value.slice(0, start);
-    const sel = value.slice(start, end);
-    const after = value.slice(end);
-    // Het aantal sterretjes direct om de selectie bepaalt wat er al aan staat: 1 = schuin, 2 = vet, 3 = beide.
-    const run = Math.min(before.length - before.replace(/\*+$/, "").length, after.length - after.replace(/^\*+/, "").length);
-    const on = marker === "**" ? run >= 2 : run === 1 || run === 3;
-    const n = marker.length;
-    let next: string;
-    let from: number;
-    let to: number;
-    if (on) {
-      next = value.slice(0, start - n) + sel + value.slice(end + n);
-      from = start - n;
-      to = end - n;
-    } else {
-      next = before + marker + sel + marker + after;
-      from = start + n;
-      to = end + n;
-    }
-    onChange(next);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(from, to);
-    });
-  }
-
+  if (format) return <RichEditor label={label} value={value} onChange={onChange} rows={rows} />;
   return (
     <label className="block">
-      <span className="mb-2 flex items-center justify-between text-sm font-medium">
-        {label}
-        {format && (
-          <span className="flex items-center gap-1">
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => toggle("**")}
-              aria-label="Vet (selecteer eerst tekst)"
-              title="Vet (Ctrl+B)"
-              className="grid size-7 place-items-center rounded-lg border border-line bg-paper text-sm font-bold hover:bg-cream"
-            >
-              B
-            </button>
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => toggle("*")}
-              aria-label="Schuin (selecteer eerst tekst)"
-              title="Schuin (Ctrl+I)"
-              className="grid size-7 place-items-center rounded-lg border border-line bg-paper font-serif text-sm italic hover:bg-cream"
-            >
-              I
-            </button>
-          </span>
-        )}
-      </span>
-      <textarea
-        ref={ref}
-        value={value}
-        rows={rows}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (!format || !(e.ctrlKey || e.metaKey)) return;
-          const k = e.key.toLowerCase();
-          if (k === "b" || k === "i") {
-            e.preventDefault();
-            toggle(k === "b" ? "**" : "*");
-          }
-        }}
-        className="field resize-y"
-      />
+      <span className="mb-2 block text-sm font-medium">{label}</span>
+      <textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)} className="field resize-y" />
     </label>
   );
 }
@@ -1567,27 +1496,51 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
           </Row>
           <div className="space-y-3">
             {block.items.map((it, i) => (
-              <div key={i} className="rounded-2xl border border-line bg-paper p-3">
-                <div className="grid grid-cols-[8rem_1fr] gap-3">
-                  <Input label="Tijd" type="time" value={it.time} onChange={(v) => setItem(i, { time: v })} />
-                  <Input label="Onderdeel" value={it.title} onChange={(v) => setItem(i, { title: v })} />
-                </div>
-                <div className="mt-3 flex items-end gap-3">
-                  <div className="min-w-0 flex-1">
-                    <Input label="Toelichting" value={it.subtitle} onChange={(v) => setItem(i, { subtitle: v })} />
-                  </div>
-                  <div className="flex shrink-0 flex-col items-center justify-center">
-                    <MoveButton dir={-1} disabled={i === 0} onClick={() => moveItem(i, -1)} />
-                    <MoveButton dir={1} disabled={i === block.items.length - 1} onClick={() => moveItem(i, 1)} />
-                  </div>
+              <div key={i} className="flex overflow-hidden rounded-2xl border border-line bg-paper">
+                {/* Volgorde: een eigen strook langs de rand van het onderdeel, los van de invulvelden */}
+                <div className="flex w-12 shrink-0 flex-col items-center justify-center gap-1 border-r border-line bg-cream/60 py-2" role="group" aria-label={`Volgorde van onderdeel ${i + 1}`}>
                   <button
                     type="button"
-                    onClick={() => onChange({ items: block.items.filter((_, idx) => idx !== i) })}
-                    aria-label="Onderdeel verwijderen"
-                    className="grid size-11 shrink-0 place-items-center rounded-full text-clay hover:bg-blush/60"
+                    disabled={i === 0}
+                    onClick={() => moveItem(i, -1)}
+                    aria-label="Onderdeel omhoog verplaatsen"
+                    title="Omhoog"
+                    className="grid size-9 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-forest/40 hover:bg-sage/60 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-paper"
                   >
-                    <TrashIcon width={18} height={18} />
+                    <ChevronDownIcon width={18} height={18} className="rotate-180" />
                   </button>
+                  <span className="text-xs font-medium text-muted" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={i === block.items.length - 1}
+                    onClick={() => moveItem(i, 1)}
+                    aria-label="Onderdeel omlaag verplaatsen"
+                    title="Omlaag"
+                    className="grid size-9 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-forest/40 hover:bg-sage/60 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-paper"
+                  >
+                    <ChevronDownIcon width={18} height={18} />
+                  </button>
+                </div>
+                <div className="min-w-0 flex-1 p-3">
+                  <div className="grid grid-cols-[8rem_1fr] gap-3">
+                    <Input label="Tijd" type="time" value={it.time} onChange={(v) => setItem(i, { time: v })} />
+                    <Input label="Onderdeel" value={it.title} onChange={(v) => setItem(i, { title: v })} />
+                  </div>
+                  <div className="mt-3 flex items-end gap-3">
+                    <div className="min-w-0 flex-1">
+                      <Input label="Toelichting" value={it.subtitle} onChange={(v) => setItem(i, { subtitle: v })} />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onChange({ items: block.items.filter((_, idx) => idx !== i) })}
+                      aria-label="Onderdeel verwijderen"
+                      className="grid size-11 shrink-0 place-items-center rounded-full text-clay hover:bg-blush/60"
+                    >
+                      <TrashIcon width={18} height={18} />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
