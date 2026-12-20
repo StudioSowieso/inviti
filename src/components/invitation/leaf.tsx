@@ -7,7 +7,7 @@ import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { formatDateDots, formatDateLong, nameScale } from "@/lib/invitation/format";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
-import { ChapelIcon, EnvelopeIcon, NatureCountdown, programIcon } from "./nature";
+import { EnvelopeIcon, LocationPinIcon, NatureCountdown, programIcon } from "./nature";
 import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 /**
@@ -444,7 +444,7 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <LSection type="location" bg="surface" className="text-center">
           <div className="flex justify-center" style={{ color: col("accent") }}>
-            <ChapelIcon size={58} />
+            <LocationPinIcon size={58} />
           </div>
           <div className="mt-5">
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
