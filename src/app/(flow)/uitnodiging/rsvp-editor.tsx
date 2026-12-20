@@ -84,7 +84,7 @@ export function RsvpEditor({
   return (
     <div className="space-y-8">
       <div>
-        <p className="eyebrow text-clay">Altijd in het formulier</p>
+        <p className="eyebrow text-clay">Standaard in formulier, niet te verwijderen</p>
         <ul className="mt-3 space-y-2.5">
           <LockedRow title="Voor- en achternaam" hint="Zo weten jullie wie er reageert. Kan niet worden verwijderd." />
           <LockedRow title="Kom je wel of niet?" hint="Ja of nee. Heeft een gast een +1, dan vragen we ook of die meekomt." />
