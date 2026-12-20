@@ -46,6 +46,20 @@ export function newTextBlock(id = makeBlockId()): Block {
   };
 }
 
+/** Het blok Cadeauwensen: een tekstblok waarvan de knop naar de wensenlijst van het bruidspaar gaat. */
+export function newGiftBlock(wishlistUrl = "", id = makeBlockId()): Block {
+  return {
+    type: "text",
+    id,
+    enabled: true,
+    gift: true,
+    title: "Cadeauwensen",
+    text: "Jullie aanwezigheid is het mooiste cadeau. Willen jullie ons toch iets geven? Op onze wensenlijst vind je een paar ideeën.",
+    buttonLabel: "Bekijk onze wensenlijst",
+    buttonUrl: wishlistUrl,
+  };
+}
+
 export function newImageBlock(id = makeBlockId()): Block {
   return { type: "image", id, enabled: true, photo: "", caption: "" };
 }
@@ -243,6 +257,7 @@ export function mergeBlocks(rawList: unknown, base: Block[]): Block[] {
               text: str(rb.text, ""),
               buttonLabel: str(rb.buttonLabel, "", 40),
               buttonUrl: normalizeLinkUrl(rb.buttonUrl),
+              gift: rb.gift === true ? true : undefined,
             }
           : { type: "image", id, enabled, photo: photoUrl(rb.photo), caption: str(rb.caption, "", 200), bw: typeof rb.bw === "boolean" ? rb.bw : undefined },
       );

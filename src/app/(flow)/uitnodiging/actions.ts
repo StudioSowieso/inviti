@@ -8,9 +8,24 @@ import type { RsvpQuestion } from "@/lib/rsvp-questions";
 import { isExtraKind, normalizeExtraBlocks, savedAnimation } from "@/lib/invitation/extras";
 import { validPalette } from "@/lib/invitation/palettes";
 import { getThemes } from "@/lib/invitation/themes";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { logError } from "@/lib/log-error";
 import { cleanupInvitationPhotos } from "@/lib/invitation/photo-cleanup";
+
+/**
+ * Het blok Cadeauwensen krijgt als knop de link naar de wensenlijst van deze gebruiker. Heeft die (nog) geen
+ * wensenlijst, dan blijft de knop leeg en toont het blok geen knop.
+ */
+async function withWishlistLink<T extends { blocks: Block[] }>(supabase: Awaited<ReturnType<typeof createClient>>, config: T): Promise<T> {
+  if (!config.blocks.some((b) => b.type === "text" && b.gift)) return config;
+  const { data } = await supabase.from("wishlists").select("token").maybeSingle();
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const origin = host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : "";
+  const url = data?.token && origin ? `${origin}/w/${data.token}` : "";
+  return { ...config, blocks: config.blocks.map((b) => (b.type === "text" && b.gift ? { ...b, buttonUrl: url } : b)) };
+}
 
 /** Slaat de allereerste uitnodiging op met wat er in de editor staat en opent daarna het gevraagde onderdeel. */
 export async function createInvitation(themeSlug: string, rawConfig: unknown, tab: string): Promise<{ ok: false; error: string }> {
@@ -57,7 +72,7 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
     return { ok: false, error: "Dit thema bestaat niet meer. Kies een ander thema." };
   }
 
-  const config = normalizeConfig(rawConfig);
+  const config = await withWishlistLink(supabase, normalizeConfig(rawConfig));
   const theme = themes.find((t) => t.slug === themeSlug)!;
   config.palette = validPalette(theme, config.palette);
   // Zodra je een groepsuitnodiging zelf opslaat, geldt hij als aangepast.
@@ -247,7 +262,7 @@ export async function saveExtraInvitation(kind: string, rawBlocks: unknown, rawA
     .maybeSingle();
   if (!main) return { ok: false, error: "Maak eerst jullie trouwuitnodiging." };
 
-  const blocks = normalizeExtraBlocks(kind, rawBlocks, normalizeConfig(main.config));
+  const { blocks } = await withWishlistLink(supabase, { blocks: normalizeExtraBlocks(kind, rawBlocks, normalizeConfig(main.config)) });
   const animation = savedAnimation({ animation: rawAnimation }, "none");
   const { data, error } = await supabase
     .from("extra_invitations")

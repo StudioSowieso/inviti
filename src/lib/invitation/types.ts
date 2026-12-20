@@ -120,7 +120,7 @@ export type RsvpBlock = {
  * Een extra tekstblok met een titel en een beschrijving. Er kunnen er meerdere zijn; `id` onderscheidt ze.
  * `buttonUrl` (optioneel) geeft een knop naar een andere pagina; `buttonLabel` is de tekst erop.
  */
-export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string };
+export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string; /** Cadeauwensen: de knop wijst automatisch naar de wensenlijst (de link wordt bij het opslaan ingevuld). */ gift?: boolean };
 /** Een extra afbeelding (foto uit de eigen bucket) met een optioneel bijschrift. Er kunnen er meerdere zijn. */
 export type ImageBlock = { type: "image"; id: string; enabled: boolean; photo: string; caption: string; bw?: boolean };
 export type FooterBlock = { type: "footer"; enabled: boolean; closing: string; contactEmail: string; /** Tekst voor het e-mailadres; leeg = "Vragen? mail naar". */ contactLabel?: string };

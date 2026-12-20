@@ -19,6 +19,7 @@ import {
   SendIcon,
   SlidersIcon,
   Sparkle,
+  GiftIcon,
   TrashIcon,
   XIcon,
 } from "@/components/icons";
@@ -34,7 +35,7 @@ import type {
   InvitationTheme,
   ProgramItem,
 } from "@/lib/invitation/types";
-import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
+import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newGiftBlock, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
 import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, resolvePhoto, STORY_PLACEHOLDER, storePhoto } from "@/lib/invitation/placeholders";
 import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoIsBw } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
@@ -66,6 +67,9 @@ const BLOCK_META: Record<BlockType, { label: string; hint: string; icon: (p: { w
   footer: { label: "Afsluiting", hint: "Groet en contactgegevens", icon: (p) => <MailIcon {...p} /> },
 };
 
+/** Het blok Cadeauwensen is een tekstblok met een eigen naam en icoon. */
+const GIFT_META = { label: "Cadeauwensen", hint: "Knop naar jullie wensenlijst", icon: (p: { width?: number; height?: number }) => <GiftIcon {...p} /> };
+
 const noop = () => {};
 
 const FIXED: string[] = ["hero", "footer"];
@@ -95,6 +99,21 @@ export function Configurator({
   const [unsaved, setUnsaved] = useState(isNew);
   const [themeSlug, setThemeSlug] = useState(initialThemeSlug);
   const [config, setConfig] = useState(initialConfig);
+  // De link naar de wensenlijst (voor het blok Cadeauwensen); null = geen wensenlijst, undefined = nog aan het laden.
+  const [wishUrl, setWishUrl] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    createClient()
+      .from("wishlists")
+      .select("token")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive) setWishUrl(data?.token ? `${window.location.origin}/w/${data.token}` : null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [tab, setTab] = useState<Tab>(kind ? "blokken" : initialTab);
   const [openBlock, setOpenBlock] = useState<string | null>(null);
   const themeGroups = useMemo(() => groupThemes(themes), [themes]);
@@ -218,12 +237,14 @@ export function Configurator({
 
   const activeBlocks = config.blocks.filter((b) => b.enabled);
   const inactiveBlocks = config.blocks.filter((b) => !b.enabled && b.type !== "text" && b.type !== "image");
-  const textCount = config.blocks.filter((b) => b.type === "text").length;
+  const textCount = config.blocks.filter((b) => b.type === "text" && !b.gift).length;
+  const hasGift = config.blocks.some((b) => b.type === "text" && b.gift);
   const imageCount = config.blocks.filter((b) => b.type === "image").length;
   // Deze blokken kun je vaker toevoegen; weggooien haalt ze helemaal weg.
   const EXTRA_BLOCKS = [
-    { type: "text", label: "Tekstblok toevoegen", hint: "Titel en tekst, met een knop als je wilt", create: newTextBlock, show: textCount < MAX_TEXT_BLOCKS },
-    { type: "image", label: "Afbeelding toevoegen", hint: BLOCK_META.image.hint, create: newImageBlock, show: imageCount < MAX_IMAGE_BLOCKS },
+    { type: "gift", label: "Cadeauwensen toevoegen", hint: GIFT_META.hint, create: () => newGiftBlock(wishUrl ?? ""), show: !hasGift, icon: GIFT_META.icon },
+    { type: "text", icon: BLOCK_META.text.icon, label: "Tekstblok toevoegen", hint: "Titel en tekst, met een knop als je wilt", create: newTextBlock, show: textCount < MAX_TEXT_BLOCKS },
+    { type: "image", icon: BLOCK_META.image.icon, label: "Afbeelding toevoegen", hint: BLOCK_META.image.hint, create: newImageBlock, show: imageCount < MAX_IMAGE_BLOCKS },
   ] as const;
   const addable = EXTRA_BLOCKS.filter((x) => x.show);
 
@@ -842,7 +863,7 @@ export function Configurator({
                         const key = blockKey(b);
                         const fixed = FIXED.includes(b.type);
                         const open = openBlock === key;
-                        const meta = blockMeta(b.type);
+                        const meta = b.type === "text" && b.gift ? GIFT_META : blockMeta(b.type);
                         const removable = b.type === "text" || b.type === "image";
                         const movable = activeBlocks.filter((x) => !FIXED.includes(x.type));
                         const idx = movable.findIndex((x) => blockKey(x) === key);
@@ -935,6 +956,7 @@ export function Configurator({
                                   block={b}
                                   themeStyle={theme.style}
                                   onChange={(p) => patchBlock(key, p)}
+                                  wishUrl={wishUrl}
                                   details={kind ? { partner1: config.partner1, partner2: config.partner2, date: config.date, city: config.city } : undefined}
                                 />
                               </div>
@@ -957,7 +979,7 @@ export function Configurator({
                               className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-muted/60 bg-cream/40 p-2.5 text-left transition hover:bg-cream"
                             >
                               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest">
-                                {BLOCK_META[x.type].icon({ width: 18, height: 18 })}
+                                {x.icon({ width: 18, height: 18 })}
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block font-medium">{x.label}</span>
@@ -1568,12 +1590,15 @@ function BlockFields({
   onChange,
   themeStyle,
   details,
+  wishUrl,
 }: {
   block: Block;
   onChange: (p: Record<string, unknown>) => void;
   themeStyle?: string;
   /** Alleen bij Save the Date en After Wedding: de namen, datum en plaats die hier te wijzigen zijn. */
   details?: { partner1: string; partner2: string; date: string; city: string };
+  /** De link naar de wensenlijst; null = er is er nog geen, undefined = nog aan het laden. */
+  wishUrl?: string | null;
 }) {
   switch (block.type) {
     case "hero": {
@@ -1666,6 +1691,27 @@ function BlockFields({
       );
 
     case "text":
+      if (block.gift) {
+        return (
+          <>
+            <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
+            <TextArea format label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
+            <Input
+              label="Tekst op de knop"
+              hint='Leeg = "Bekijk meer"'
+              value={block.buttonLabel ?? ""}
+              onChange={(v) => onChange({ buttonLabel: v.slice(0, 40) })}
+            />
+            {wishUrl === null ? (
+              <p role="alert" className="text-sm text-clay">
+                Je hebt nog geen wensenlijst, dus gasten zien nog geen knop. <Link href="/wensenlijst" target="_blank" className="underline underline-offset-2">Maak eerst je wensenlijst</Link> en sla daarna deze uitnodiging nog een keer op.
+              </p>
+            ) : (
+              <p className="text-xs text-muted">De knop gaat automatisch naar jullie wensenlijst. Je hoeft hier geen link in te vullen.</p>
+            )}
+          </>
+        );
+      }
       return (
         <>
           <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
