@@ -117,6 +117,9 @@ export function Configurator({
   const [example, setExample] = useState({ first: "", second: "" });
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<{ kind: "idle" | "saved" | "error"; message?: string }>({ kind: "idle" });
+  // Welke groepsuitnodigingen zijn in deze sessie geopend? Bij Volgende op de stap Blokken wijzen we op de rest.
+  const [visited, setVisited] = useState<string[] | null>(null);
+  const [showOthers, setShowOthers] = useState(false);
 
   const snapshot = (slug: string, c: InvitationConfig) => JSON.stringify([slug, c]);
   const savedSnapshot = useRef(snapshot(initialThemeSlug, initialConfig));
@@ -347,6 +350,36 @@ export function Configurator({
   }
 
   const activeVariant = variants.find((v) => v.id === invitationId);
+
+  // Onthoud (per tabblad) welke groepen zijn bekeken; de editor laadt opnieuw bij het wisselen van groep.
+  useEffect(() => {
+    let list: string[] = [];
+    try {
+      const raw = JSON.parse(window.sessionStorage.getItem("uitnodiging-bekeken-groepen") ?? "[]");
+      if (Array.isArray(raw)) list = raw.filter((x): x is string => typeof x === "string");
+    } catch {}
+    if (!list.includes(invitationId)) list = [...list, invitationId];
+    try {
+      window.sessionStorage.setItem("uitnodiging-bekeken-groepen", JSON.stringify(list));
+    } catch {}
+    setVisited(list);
+  }, [invitationId]);
+
+  const unseenVariants = visited ? variants.filter((v) => v.id !== invitationId && !visited.includes(v.id)) : [];
+
+  useEffect(() => {
+    if (!showOthers) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowOthers(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showOthers]);
+
+  /** Volgende: bij de stap Blokken eerst wijzen op groepen waarvan je de uitnodiging nog niet hebt bekeken. */
+  function next() {
+    if (stepNumber === TABS.length) return save({ close: true });
+    if (tab === "blokken" && !kind && unseenVariants.length > 0) return setShowOthers(true);
+    goToTab(TABS[stepNumber].id);
+  }
 
   const statusText = pending
     ? "Opslaan…"
@@ -880,7 +913,7 @@ export function Configurator({
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => (stepNumber === TABS.length ? save({ close: true }) : goToTab(TABS[stepNumber].id))}
+                  onClick={next}
                   className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
                 >
                   {stepNumber === TABS.length
@@ -955,6 +988,70 @@ export function Configurator({
           </aside>
         </div>
       </main>
+
+      {showOthers && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/60 p-4 backdrop-blur-sm" onClick={() => setShowOthers(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="andere-groepen-titel"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-paper p-6 shadow-[0_30px_80px_-30px_rgb(31_36_32/0.6)]"
+          >
+            <h2 id="andere-groepen-titel" className="font-serif text-2xl font-medium">
+              Andere groepen nog niet bekeken
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/80">
+              Elke groep heeft zijn eigen uitnodiging. Je hebt de uitnodiging van {unseenVariants.length === 1 ? "deze groep" : "deze groepen"} nog niet bekeken of aangepast:
+            </p>
+            <ul className="mt-4 space-y-2">
+              {unseenVariants.map((v) => (
+                <li key={v.id}>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      setShowOthers(false);
+                      openVariant(v.id);
+                    }}
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-cream/60 px-4 py-3 text-left transition hover:border-forest/40 hover:bg-sage/50"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{v.name}</span>
+                      <span className="block text-xs text-muted">
+                        {v.guestCount} {v.guestCount === 1 ? "gast" : "gasten"}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-medium text-forest">Bekijk en pas aan</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-muted">
+              Wisselen kan ook altijd via "Uitnodiging voor" bovenaan de stap Blokken. Je wijzigingen worden eerst opgeslagen.
+            </p>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowOthers(false);
+                  goToTab(TABS[stepNumber].id);
+                }}
+                className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-medium transition hover:bg-cream"
+              >
+                Toch doorgaan
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowOthers(false)}
+                className="rounded-full bg-forest px-5 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep"
+              >
+                Terug naar Blokken
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {fullPreview && (
         <div
