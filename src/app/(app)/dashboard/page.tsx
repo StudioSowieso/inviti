@@ -84,7 +84,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const quick = [
     {
       title: "Maak jullie bruiloftsuitnodiging",
-      text: "Configureer helemaal naar jullie smaak",
+      text: "Creëer helemaal naar jullie smaak",
       icon: PenIcon,
       href: "/uitnodiging",
     },
