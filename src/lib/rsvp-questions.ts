@@ -78,6 +78,12 @@ export const RSVP_PRESETS: RsvpPreset[] = [
     question: { type: "text", label: "Wat is je telefoonnummer?", required: false },
   },
   {
+    key: "email",
+    title: "Wat is je emailadres?",
+    hint: "Kort antwoord, voor updates of een bericht voor de dag zelf",
+    question: { type: "text", label: "Wat is je emailadres?", required: false },
+  },
+  {
     key: "custom",
     title: "Eigen vraag",
     hint: "Bedenk zelf de vraag en het soort antwoord",
