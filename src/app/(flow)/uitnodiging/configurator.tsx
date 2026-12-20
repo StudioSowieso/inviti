@@ -686,7 +686,7 @@ export function Configurator({
                     <Input label="Naam 2" value={config.partner2} onChange={(v) => patch({ partner2: v })} />
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <Input label="Datum" type="date" value={config.date} onChange={(v) => v && patch({ date: v })} />
+                    <Input label="Datum bruiloft" type="date" value={config.date} onChange={(v) => v && patch({ date: v })} />
                     <Input
                       label="Starttijd"
                       hint="Voor het aftellen"
