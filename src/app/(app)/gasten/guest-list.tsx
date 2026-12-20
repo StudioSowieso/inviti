@@ -416,10 +416,10 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
   const [openId, setOpenId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [status, setStatus] = useState<RsvpStatus | "all">("all");
-  const [group, setGroup] = useState<string>("all");
+  const [groupSel, setGroupSel] = useState<string[]>([]); // leeg = alle groepen
   const [query, setQuery] = useState("");
   // Filters op dieetwensen en eigen vragen: "dietary" of een vraag-id → "all", ingevuld, niet ingevuld of een gekozen optie.
-  const [answerFilters, setAnswerFilters] = useState<Record<string, string>>({});
+  const [answerFilters, setAnswerFilters] = useState<Record<string, string[]>>({}); // per vraag; leeg = alles
   const [pending, startTransition] = useTransition();
   const columnCount = useColumnCount();
 
@@ -432,11 +432,13 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
   // zodat je bij een gekozen groep of zoekopdracht altijd de verdeling ja / nog niet / nee ziet.
   function matches(g: Guest, withStatus: boolean) {
     if (withStatus && status !== "all" && g.status !== status) return false;
-    if (group !== "all" && g.group !== group) return false;
+    if (groupSel.length > 0 && !groupSel.includes(g.group ?? "")) return false;
     for (const [key, want] of Object.entries(answerFilters)) {
-      if (want === "all") continue;
+      if (want.length === 0) continue;
       const value = key === "dietary" ? (g.dietary ?? "") : (g.answers[key]?.a ?? "");
-      if (want === FILLED ? !value.trim() : want === EMPTY ? !!value.trim() : value !== want) return false;
+      // Meerdere gekozen antwoorden gelden als "of"; verschillende vragen samen als "en".
+      const ok = want.some((w) => (w === FILLED ? !!value.trim() : w === EMPTY ? !value.trim() : value === w));
+      if (!ok) return false;
     }
     if (query) {
       const q = query.toLowerCase();
@@ -458,7 +460,7 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
   };
 
   const activeFilters =
-    (status !== "all" ? 1 : 0) + (group !== "all" ? 1 : 0) + Object.values(answerFilters).filter((v) => v !== "all").length;
+    (status !== "all" ? 1 : 0) + (groupSel.length > 0 ? 1 : 0) + Object.values(answerFilters).filter((v) => v.length > 0).length;
   const filterColumns: AnswerColumn[] = [{ id: "dietary", label: "Dieetwensen", type: "longtext", options: [] }, ...columns];
 
   function renderGuest(g: Guest) {
@@ -667,19 +669,34 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
                 : col.type === "choice"
                   ? col.options.map((o) => ({ v: o, l: o }))
                   : [];
-            const choices = [{ v: "all", l: "Alle" }, ...options, { v: FILLED, l: "Ingevuld" }, { v: EMPTY, l: "Niet ingevuld" }];
-            const current = answerFilters[col.id] ?? "all";
+            const choices = [...options, { v: FILLED, l: "Ingevuld" }, { v: EMPTY, l: "Niet ingevuld" }];
+            const current = answerFilters[col.id] ?? [];
             return (
               <div key={col.id}>
                 <p className="eyebrow mb-2 text-muted">{col.label}</p>
                 <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAnswerFilters((f) => ({ ...f, [col.id]: [] }))}
+                    className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                      current.length === 0 ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                    }`}
+                  >
+                    Alle
+                  </button>
                   {choices.map((o) => (
                     <button
                       key={o.v}
                       type="button"
-                      onClick={() => setAnswerFilters((f) => ({ ...f, [col.id]: o.v }))}
+                      aria-pressed={current.includes(o.v)}
+                      onClick={() =>
+                        setAnswerFilters((f) => {
+                          const cur = f[col.id] ?? [];
+                          return { ...f, [col.id]: cur.includes(o.v) ? cur.filter((x) => x !== o.v) : [...cur, o.v] };
+                        })
+                      }
                       className={`rounded-full px-3.5 py-1.5 text-sm transition ${
-                        current === o.v ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                        current.includes(o.v) ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
                       }`}
                     >
                       {o.l}
@@ -691,18 +708,28 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
           })}
           {groups.length > 0 && (
             <div>
-              <p className="eyebrow mb-2 text-muted">Groep</p>
+              <p className="eyebrow mb-2 text-muted">Groep (kies er één of meer)</p>
               <div className="flex flex-wrap gap-2">
-                {["all", ...groups].map((gr) => (
+                <button
+                  type="button"
+                  onClick={() => setGroupSel([])}
+                  className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                    groupSel.length === 0 ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                  }`}
+                >
+                  Alle groepen
+                </button>
+                {groups.map((gr) => (
                   <button
                     key={gr}
                     type="button"
-                    onClick={() => setGroup(gr)}
+                    aria-pressed={groupSel.includes(gr)}
+                    onClick={() => setGroupSel((sel) => (sel.includes(gr) ? sel.filter((x) => x !== gr) : [...sel, gr]))}
                     className={`rounded-full px-3.5 py-1.5 text-sm transition ${
-                      group === gr ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                      groupSel.includes(gr) ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
                     }`}
                   >
-                    {gr === "all" ? "Alle groepen" : gr}
+                    {gr}
                   </button>
                 ))}
               </div>
