@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon } from "@/components/icons";
+import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon, XIcon } from "@/components/icons";
 import { RSVP_LABEL, type RsvpStatus } from "@/lib/format";
 import type { RsvpQuestionType } from "@/lib/rsvp-questions";
 import { useRouter } from "next/navigation";
@@ -568,28 +568,40 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
         </span>
       </div>
 
-      <div role="group" className="mt-3 grid grid-cols-3 gap-2" aria-label="RSVP-status van de getoonde gasten">
+      <div role="group" className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3" aria-label="RSVP-status van de getoonde gasten">
         {(
           [
-            { s: "attending", label: "Komen", value: summary.attending, tone: "bg-sage text-forest" },
-            { s: "pending", label: "Nog niet", value: summary.pending, tone: "bg-cream text-ink" },
-            { s: "declined", label: "Komen niet", value: summary.declined, tone: "bg-blush text-clay" },
+            { s: "attending", label: "Komen", value: summary.attending, icon: CheckIcon, dot: "bg-forest text-paper" },
+            { s: "pending", label: "Nog niet", value: summary.pending, icon: ClockIcon, dot: "bg-clay text-paper" },
+            { s: "declined", label: "Komen niet", value: summary.declined, icon: XIcon, dot: "bg-ink/45 text-paper" },
           ] as const
-        ).map(({ s, label, value, tone }) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => setStatus(status === s ? "all" : s)}
-            aria-pressed={status === s}
-            className={`rounded-2xl px-3 py-2.5 text-left transition ${tone} ${status === s ? "ring-2 ring-forest/40" : "hover:brightness-95"}`}
-          >
-            <span className="block font-serif text-2xl leading-none">{value}</span>
-            <span className="mt-1 block text-xs">
-              {label}
-              {s === "attending" && summary.extra > 0 ? ` (+${summary.extra} introducée${summary.extra === 1 ? "" : "s"})` : ""}
-            </span>
-          </button>
-        ))}
+        ).map(({ s, label, value, icon: Icon, dot }) => {
+          const active = status === s;
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatus(active ? "all" : s)}
+              aria-pressed={active}
+              className={`rounded-2xl border bg-paper px-3 py-3 text-left shadow-[0_8px_20px_-16px_rgb(90_65_54/0.5)] transition sm:px-4 ${
+                active ? "border-forest ring-2 ring-forest/25" : "border-line hover:border-forest/40"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span className={`grid size-6 shrink-0 place-items-center rounded-full ${dot}`}>
+                  <Icon width={13} height={13} />
+                </span>
+                <span className="truncate text-sm font-medium">{label}</span>
+              </span>
+              <span className="mt-2 block font-serif text-3xl leading-none">{value}</span>
+              {s === "attending" && summary.extra > 0 && (
+                <span className="mt-1.5 block text-xs text-muted">
+                  + {summary.extra} introducée{summary.extra === 1 ? "" : "s"}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-3 flex flex-wrap justify-start gap-2 sm:justify-end">
