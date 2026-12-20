@@ -76,7 +76,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const todoPct = todoTotal ? Math.round((doneCount / todoTotal) * 100) : 0;
 
   const stats = [
-    { label: "Ja", value: yes, hint: "gasten komen", icon: CheckIcon, tone: "bg-forest text-paper", ring: "stroke-forest", dot: "bg-forest" },
+    {
+      label: "Ja",
+      value: yes + extra,
+      ringValue: yes,
+      hint: extra > 0 ? `personen komen, incl. ${extra} introducée${extra === 1 ? "" : "s"}` : "gasten komen",
+      icon: CheckIcon, tone: "bg-forest text-paper", ring: "stroke-forest", dot: "bg-forest" },
     { label: "Nog niet", value: pending, hint: "wachten nog", icon: ClockIcon, tone: "bg-clay text-paper", ring: "stroke-clay", dot: "bg-clay" },
     { label: "Nee", value: no, hint: "komen niet", icon: XIcon, tone: "bg-ink/45 text-paper", ring: "stroke-ink/45", dot: "bg-ink/45" },
   ];
@@ -136,8 +141,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <div className="relative flex min-h-[15rem] flex-col justify-center overflow-hidden rounded-[1.25rem] bg-paper py-6 text-center shadow-[0_10px_30px_-20px_rgb(90_65_54/0.5)]">
                   <p className="font-serif text-[2.6rem] leading-none">{total}</p>
                   <p className="mt-1.5 px-4 text-xs text-muted">Totaal uitgenodigde gasten</p>
-                  <svg viewBox="0 0 240 118" role="img" aria-label={`${yes} ja, ${pending} nog niet, ${no} nee, van ${total} gasten`} className="mt-3 block w-full">
-                    {stats.map(({ label, value, ring }, i) => {
+                  <svg viewBox="0 0 240 118" role="img" aria-label={`${yes + extra} ja, ${pending} nog niet, ${no} nee, van ${total} gasten`} className="mt-3 block w-full">
+                    {stats.map(({ label, value, ringValue, ring }, i) => {
                       const R = 260 - i * 24;
                       const cy = 280;
                       const A = 40; // halve boog in graden
@@ -148,7 +153,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       const d = `M ${x1} ${y} A ${R} ${R} 0 0 1 ${x2} ${y}`;
                       const visible = Math.asin(120 / R) * (180 / Math.PI); // deel van de boog dat in beeld is
                       const hidden = (A - visible) / (2 * A);
-                      const share = total ? value / total : 0;
+                      const share = total ? (ringValue ?? value) / total : 0;
                       const len = hidden + share * 0.9 * ((visible * 2) / (2 * A)); // 0.9: einde blijft net in beeld
                       return (
                         <g key={label} fill="none" strokeWidth="12" strokeLinecap="round">
