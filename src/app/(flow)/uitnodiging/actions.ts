@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizeConfig } from "@/lib/invitation/defaults";
+import type { Block } from "@/lib/invitation/types";
 import { isExtraKind, normalizeExtraBlocks, savedAnimation } from "@/lib/invitation/extras";
 import { validPalette } from "@/lib/invitation/palettes";
 import { getThemes } from "@/lib/invitation/themes";
@@ -58,6 +59,8 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
   const config = normalizeConfig(rawConfig);
   const theme = themes.find((t) => t.slug === themeSlug)!;
   config.palette = validPalette(theme, config.palette);
+  // Zodra je een groepsuitnodiging zelf opslaat, geldt hij als aangepast.
+  config.customized = true;
   const { data, error } = await supabase
     .from("invitations")
     .update({ theme_slug: themeSlug, config })
@@ -148,7 +151,7 @@ export async function createVariant(rawName: string, fromId: string): Promise<Va
 
   const { data, error } = await supabase
     .from("invitations")
-    .insert({ owner_id: user.id, group_id: groupId, theme_slug: source.theme_slug, config: source.config })
+    .insert({ owner_id: user.id, group_id: groupId, theme_slug: source.theme_slug, config: { ...normalizeConfig(source.config), customized: false } })
     .select("id")
     .single();
   if (error || !data) {
@@ -157,6 +160,15 @@ export async function createVariant(rawName: string, fromId: string): Promise<Va
   }
   revalidateVariants();
   return { ok: true, id: data.id as string };
+}
+
+/** De blokken van een andere groepsuitnodiging, om over te nemen in de uitnodiging die je nu bewerkt. */
+export async function getVariantBlocks(id: string): Promise<{ ok: true; blocks: Block[] } | { ok: false; error: string }> {
+  const { supabase, user } = await currentUser();
+  if (!user) return { ok: false, error: "Je bent uitgelogd." };
+  const { data } = await supabase.from("invitations").select("config").eq("id", id).maybeSingle();
+  if (!data) return { ok: false, error: "Deze uitnodiging is niet gevonden." };
+  return { ok: true, blocks: normalizeConfig(data.config).blocks };
 }
 
 /** Hernoemt de uitnodiging én de bijbehorende groep in de gastenlijst. */

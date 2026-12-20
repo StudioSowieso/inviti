@@ -40,7 +40,8 @@ import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoI
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
-import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions";
+import { createInvitation, getVariantBlocks, saveExtraInvitation, saveInvitation } from "./actions";
+import { CopyFromGroupDialog } from "./copy-from-group-dialog";
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
 import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
 import { preparePhoto } from "@/lib/prepare-photo";
@@ -326,7 +327,10 @@ export function Configurator({
         ? await saveExtraInvitation(kind, config.blocks, config.animation)
         : await saveInvitation(invitationId, themeSlug, config);
       if (res.ok) {
-        savedSnapshot.current = snapshot(themeSlug, config);
+        // Na opslaan geldt een groepsuitnodiging als aangepast (de server zet die markering ook).
+        const saved = config.customized === false && !kind ? { ...config, customized: true } : config;
+        if (saved !== config) setConfig(saved);
+        savedSnapshot.current = snapshot(themeSlug, saved);
         setUnsaved(false);
         setStatus({ kind: "saved" });
         if (close) router.push("/uitnodiging");
@@ -373,6 +377,61 @@ export function Configurator({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [showOthers]);
+
+  // Een andere groep als beginpunt kiezen (bij een groep die nog nooit is aangepast) of de hele uitnodiging overschrijven.
+  const [copyDialog, setCopyDialog] = useState<null | "first" | "overwrite">(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [promptDismissed, setPromptDismissed] = useState(false);
+  const [copying, startCopy] = useTransition();
+  const copySources = variants.filter((v) => v.id !== invitationId && v.customized);
+  const needsChoice = !kind && !isFirst && config.customized === false && copySources.length > 0;
+
+  useEffect(() => {
+    if (tab === "blokken" && needsChoice && !promptDismissed && copyDialog === null) setCopyDialog("first");
+  }, [tab, needsChoice, promptDismissed, copyDialog]);
+
+  /** Slaat de huidige inhoud op; vanaf nu geldt de uitnodiging van deze groep als aangepast. */
+  async function saveAsCustomized(next: InvitationConfig) {
+    const res = await saveInvitation(invitationId, themeSlug, next);
+    if (!res.ok) {
+      setCopyError(res.error);
+      return false;
+    }
+    const saved = { ...next, customized: true };
+    setConfig(saved);
+    savedSnapshot.current = snapshot(themeSlug, saved);
+    setUnsaved(false);
+    setStatus({ kind: "saved" });
+    return true;
+  }
+
+  function copyFrom(sourceId: string) {
+    const mode = copyDialog;
+    startCopy(async () => {
+      const res = await getVariantBlocks(sourceId);
+      if (!res.ok) return setCopyError(res.error);
+      const next = { ...config, blocks: res.blocks };
+      if (mode === "first") {
+        if (!(await saveAsCustomized(next))) return;
+      } else {
+        // Overschrijven: pas definitief na opslaan.
+        setConfig(next);
+        setStatus({ kind: "idle" });
+      }
+      setOpenBlock(null);
+      setCopyError(null);
+      setCopyDialog(null);
+    });
+  }
+
+  function startOwn() {
+    startCopy(async () => {
+      if (await saveAsCustomized(config)) {
+        setCopyError(null);
+        setCopyDialog(null);
+      }
+    });
+  }
 
   /** Volgende: bij de stap Blokken eerst wijzen op groepen waarvan je de uitnodiging nog niet hebt bekeken. */
   function next() {
@@ -739,7 +798,12 @@ export function Configurator({
 
               {tab === "blokken" && (
                 <div className="space-y-8">
-                  {!kind && <VariantSwitcher variants={variants} activeId={invitationId} onOpen={openVariant} />}
+                  {!kind && <VariantSwitcher
+                      variants={variants}
+                      activeId={invitationId}
+                      onOpen={openVariant}
+                      onCopyFrom={copySources.length > 0 ? () => { setCopyError(null); setCopyDialog("overwrite"); } : undefined}
+                    />}
                   <div>
                     <p className="eyebrow text-clay">Actieve blokken ({activeBlocks.length})</p>
                     <ul className="mt-3 space-y-2.5">
@@ -988,6 +1052,23 @@ export function Configurator({
           </aside>
         </div>
       </main>
+
+      {copyDialog && activeVariant && (
+        <CopyFromGroupDialog
+          mode={copyDialog}
+          targetName={activeVariant.name}
+          sources={copySources}
+          busy={copying}
+          error={copyError}
+          onPick={copyFrom}
+          onSkip={copyDialog === "first" ? startOwn : undefined}
+          onClose={() => {
+            if (copyDialog === "first") setPromptDismissed(true);
+            setCopyError(null);
+            setCopyDialog(null);
+          }}
+        />
+      )}
 
       {showOthers && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-ink/60 p-4 backdrop-blur-sm" onClick={() => setShowOthers(false)}>

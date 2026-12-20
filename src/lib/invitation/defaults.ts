@@ -288,5 +288,6 @@ export function normalizeConfig(raw: unknown, prefill: Prefill = {}): Invitation
     palette: typeof raw.palette === "string" && /^[a-z0-9-]{1,30}$/.test(raw.palette) ? raw.palette : "standaard",
     blocks,
     rsvpQuestions: normalizeRsvpQuestions(raw.rsvpQuestions),
+    ...(typeof raw.customized === "boolean" ? { customized: raw.customized } : {}),
   };
 }

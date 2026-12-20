@@ -164,6 +164,11 @@ export type InvitationConfig = {
   palette: string;
   /** Volgorde van de blokken; hero staat altijd eerst en footer altijd laatst. */
   blocks: Block[];
+  /**
+   * Alleen bij uitnodigingen per groep: false = automatisch gemaakt als kopie en nog nooit aangepast.
+   * true = de gebruiker heeft deze uitnodiging opgeslagen; afwezig = oudere uitnodiging.
+   */
+  customized?: boolean;
   /** Eigen vragen in het RSVP-formulier; ontbreekt het veld (oudere uitnodiging), dan geldt de standaardvraag. */
   rsvpQuestions?: RsvpQuestion[];
 };
