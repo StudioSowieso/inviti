@@ -37,16 +37,10 @@ export function defaultExtraBlocks(kind: ExtraKind, main: InvitationConfig): Blo
   const footer = fromMain("footer");
 
   if (kind === "save_the_date") {
+    // Een Save the Date is een teaser: standaard alleen de hero (namen, titel, datum en plaats). De rest kan erbij.
     return [
-      { ...hero, enabled: true, eyebrow: "Save the date", tagline: undefined, label: undefined, detail: undefined },
-      { ...fromMain("countdown"), enabled: true, eyebrow: "Nog even", title: "Zet de datum in je agenda" },
-      {
-        type: "text",
-        id: "volgt",
-        enabled: true,
-        title: "Uitnodiging volgt",
-        text: "We gaan trouwen en vieren dat graag met jou. Houd deze dag alvast vrij; de uitnodiging volgt later.",
-      },
+      { ...hero, enabled: true, eyebrow: "Save the Date", tagline: undefined, label: undefined, detail: undefined },
+      { ...fromMain("countdown"), enabled: false, eyebrow: "Nog even", title: "Zet de datum in je agenda" },
       { ...story, enabled: false },
       { ...fromMain("location"), enabled: false },
       { ...fromMain("program"), enabled: false },
@@ -86,7 +80,20 @@ export function normalizeExtraBlocks(kind: ExtraKind, raw: unknown, main: Invita
 export function buildExtraConfig(kind: ExtraKind, mainRaw: unknown, savedConfig: unknown): InvitationConfig {
   const main = normalizeConfig(mainRaw);
   const blocks = normalizeExtraBlocks(kind, (savedConfig as { blocks?: unknown } | null)?.blocks, main);
-  return { ...main, kind, animation: savedAnimation(savedConfig, "none"), blocks };
+  return withHeroDetails({ ...main, kind, animation: savedAnimation(savedConfig, "none"), blocks });
+}
+
+/** Namen, datum of plaats die in de hero van deze pagina zelf zijn ingevuld, gaan voor die van de trouwuitnodiging. */
+export function withHeroDetails(config: InvitationConfig): InvitationConfig {
+  const hero = config.blocks.find((b) => b.type === "hero");
+  if (!hero || hero.type !== "hero") return config;
+  return {
+    ...config,
+    partner1: hero.partner1 || config.partner1,
+    partner2: hero.partner2 || config.partner2,
+    date: hero.date || config.date,
+    city: hero.city || config.city,
+  };
 }
 
 /**

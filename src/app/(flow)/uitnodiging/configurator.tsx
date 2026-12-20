@@ -257,7 +257,16 @@ export function Configurator({
   }
 
   function patchBlock(key: string, p: Record<string, unknown>) {
-    setConfig((c) => ({ ...c, blocks: c.blocks.map((b) => (blockKey(b) === key ? ({ ...b, ...p } as Block) : b)) }));
+    setConfig((c) => {
+      const next = { ...c, blocks: c.blocks.map((b) => (blockKey(b) === key ? ({ ...b, ...p } as Block) : b)) };
+      // Save the Date en After Wedding: namen, datum en plaats uit de hero gelden meteen in het voorbeeld.
+      if (kind) {
+        for (const f of ["partner1", "partner2", "date", "city"] as const) {
+          if (f in p && typeof p[f] === "string") next[f] = p[f] as string;
+        }
+      }
+      return next;
+    });
     setStatus({ kind: "idle" });
   }
 
@@ -816,6 +825,16 @@ export function Configurator({
               {tab === "blokken" && (
                 <div className="space-y-8">
                   {variantSwitcher}
+                  {kind === "save_the_date" && (
+                    <div className="flex items-start gap-3 rounded-2xl border border-clay/30 bg-blush/40 p-4">
+                      <span className="mt-0.5 shrink-0 text-clay" aria-hidden="true">
+                        <Sparkle width={18} height={18} />
+                      </span>
+                      <p className="text-sm leading-relaxed">
+                        <strong className="font-medium">Tip: houd de Save the Date een teaser.</strong> We adviseren om er niet te veel in te zetten en niet al alles weg te geven. Namen, datum en locatie zijn genoeg. De rest bewaar je voor de echte uitnodiging. Je kunt wel extra blokken toevoegen als je dat wilt.
+                      </p>
+                    </div>
+                  )}
                   <div>
                     <p className="eyebrow text-clay">Actieve blokken ({activeBlocks.length})</p>
                     <ul className="mt-3 space-y-2.5">
@@ -912,7 +931,12 @@ export function Configurator({
                             </div>
                             {open && (
                               <div className="space-y-4 border-t border-line bg-cream/50 p-4 sm:p-5">
-                                <BlockFields block={b} themeStyle={theme.style} onChange={(p) => patchBlock(key, p)} />
+                                <BlockFields
+                                  block={b}
+                                  themeStyle={theme.style}
+                                  onChange={(p) => patchBlock(key, p)}
+                                  details={kind ? { partner1: config.partner1, partner2: config.partner2, date: config.date, city: config.city } : undefined}
+                                />
                               </div>
                             )}
                           </li>
@@ -1539,13 +1563,37 @@ function PhotoField({
 
 // ---------- Velden per blok ----------
 
-function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: (p: Record<string, unknown>) => void; themeStyle?: string }) {
+function BlockFields({
+  block,
+  onChange,
+  themeStyle,
+  details,
+}: {
+  block: Block;
+  onChange: (p: Record<string, unknown>) => void;
+  themeStyle?: string;
+  /** Alleen bij Save the Date en After Wedding: de namen, datum en plaats die hier te wijzigen zijn. */
+  details?: { partner1: string; partner2: string; date: string; city: string };
+}) {
   switch (block.type) {
     case "hero": {
       const tag = themeStyle ? HERO_TAGLINES[themeStyle] : undefined;
       return (
         <>
-          <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          <Input label={details ? "Titel" : "Kleine tekst boven de namen"} value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          {details && (
+            <>
+              <Row>
+                <Input label="Naam 1" value={details.partner1} onChange={(v) => onChange({ partner1: v })} />
+                <Input label="Naam 2" value={details.partner2} onChange={(v) => onChange({ partner2: v })} />
+              </Row>
+              <Row>
+                <Input label="Datum" type="date" value={details.date} onChange={(v) => v && onChange({ date: v })} />
+                <Input label="Locatie" value={details.city} onChange={(v) => onChange({ city: v })} />
+              </Row>
+              <p className="text-xs text-muted">Wijzigingen hier gelden alleen voor deze pagina. Jullie trouwuitnodiging blijft zoals hij is.</p>
+            </>
+          )}
           {themeStyle === "reis" && (
             <>
               <Input label="Kleine titel bovenaan het ticket" value={block.label ?? ""} hint="Leeg laten voor de standaardtekst: Huwelijksticket." onChange={(v) => onChange({ label: v })} />

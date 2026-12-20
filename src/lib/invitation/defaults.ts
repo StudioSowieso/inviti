@@ -141,7 +141,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 
   switch (base.type) {
     case "hero":
-      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: optStr(raw.tagline, 60), label: optStr(raw.label, 40), detail: optStr(raw.detail, 30), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
+      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: optStr(raw.tagline, 60), label: optStr(raw.label, 40), detail: optStr(raw.detail, 30), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined, partner1: optStr(raw.partner1, 60), partner2: optStr(raw.partner2, 60), date: typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : undefined, city: optStr(raw.city, 80) };
     case "countdown":
       return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), title: str(raw.title, base.title, 120) };
     case "story":
