@@ -1476,6 +1476,13 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
     case "program": {
       const setItem = (i: number, p: Partial<ProgramItem>) =>
         onChange({ items: block.items.map((it, idx) => (idx === i ? { ...it, ...p } : it)) });
+      const moveItem = (i: number, dir: -1 | 1) => {
+        const j = i + dir;
+        if (j < 0 || j >= block.items.length) return;
+        const items = [...block.items];
+        [items[i], items[j]] = [items[j], items[i]];
+        onChange({ items });
+      };
       return (
         <>
           <Row>
@@ -1492,6 +1499,10 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
                 <div className="mt-3 flex items-end gap-3">
                   <div className="min-w-0 flex-1">
                     <Input label="Toelichting" value={it.subtitle} onChange={(v) => setItem(i, { subtitle: v })} />
+                  </div>
+                  <div className="flex shrink-0 flex-col items-center justify-center">
+                    <MoveButton dir={-1} disabled={i === 0} onClick={() => moveItem(i, -1)} />
+                    <MoveButton dir={1} disabled={i === block.items.length - 1} onClick={() => moveItem(i, 1)} />
                   </div>
                   <button
                     type="button"
