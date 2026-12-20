@@ -90,7 +90,7 @@ export function InvitationPreview({ variants }: { variants: PreviewVariant[] }) 
         </dl>
 
         <Link
-          href={`/uitnodiging/trouwuitnodiging?v=${current.id}`}
+          href={`/uitnodiging/trouwuitnodiging?v=${current.id}&tab=blokken`}
           className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-forest px-6 py-3 text-sm font-medium text-paper transition hover:bg-forest-deep sm:mt-auto"
         >
           Uitnodiging bewerken
