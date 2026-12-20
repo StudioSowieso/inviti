@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizeConfig } from "@/lib/invitation/defaults";
 import type { Block } from "@/lib/invitation/types";
+import type { RsvpQuestion } from "@/lib/rsvp-questions";
 import { isExtraKind, normalizeExtraBlocks, savedAnimation } from "@/lib/invitation/extras";
 import { validPalette } from "@/lib/invitation/palettes";
 import { getThemes } from "@/lib/invitation/themes";
@@ -74,7 +75,7 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
     return { ok: false, error: "Opslaan is niet gelukt. Probeer het opnieuw." };
   }
 
-  // Thema, kleuren, animatie, details en RSVP-vragen gelden voor alle uitnodigingen; alleen de blokken verschillen per groep.
+  // Thema, kleuren, animatie en details gelden voor alle uitnodigingen; de blokken en RSVP-vragen verschillen per groep.
   const { data: others } = await supabase.from("invitations").select("id, config").neq("id", id);
   for (const o of others ?? []) {
     const oc = normalizeConfig(o.config);
@@ -91,7 +92,6 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
           city: config.city,
           animation: config.animation,
           palette: config.palette,
-          rsvpQuestions: config.rsvpQuestions,
         },
       })
       .eq("id", o.id as string);
@@ -163,12 +163,13 @@ export async function createVariant(rawName: string, fromId: string): Promise<Va
 }
 
 /** De blokken van een andere groepsuitnodiging, om over te nemen in de uitnodiging die je nu bewerkt. */
-export async function getVariantBlocks(id: string): Promise<{ ok: true; blocks: Block[] } | { ok: false; error: string }> {
+export async function getVariantBlocks(id: string): Promise<{ ok: true; blocks: Block[]; rsvpQuestions: RsvpQuestion[] } | { ok: false; error: string }> {
   const { supabase, user } = await currentUser();
   if (!user) return { ok: false, error: "Je bent uitgelogd." };
   const { data } = await supabase.from("invitations").select("config").eq("id", id).maybeSingle();
   if (!data) return { ok: false, error: "Deze uitnodiging is niet gevonden." };
-  return { ok: true, blocks: normalizeConfig(data.config).blocks };
+  const config = normalizeConfig(data.config);
+  return { ok: true, blocks: config.blocks, rsvpQuestions: config.rsvpQuestions ?? [] };
 }
 
 /** Hernoemt de uitnodiging én de bijbehorende groep in de gastenlijst. */

@@ -53,10 +53,10 @@ export function CopyFromGroupDialog({
               Uitnodiging overschrijven?
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
-              De hele uitnodiging van <strong>{targetName}</strong> wordt vervangen door die van <strong>{chosen.name}</strong>: alle teksten, foto's, blokken en de volgorde. Wat je nu bij {targetName} hebt staan, gaat daarbij verloren.
+              De hele uitnodiging van <strong>{targetName}</strong> wordt vervangen door die van <strong>{chosen.name}</strong>: alle teksten, foto's, blokken, de volgorde en de RSVP-vragen. Wat je nu bij {targetName} hebt staan, gaat daarbij verloren.
             </p>
             <p className="mt-3 text-xs text-muted">
-              Thema, kleuren, gegevens en RSVP-vragen zijn voor alle groepen gelijk en blijven zoals ze zijn. De wijziging is pas definitief als je opslaat.
+              Thema, kleuren en gegevens zijn voor alle groepen gelijk en blijven zoals ze zijn. De wijziging is pas definitief als je opslaat.
             </p>
             {error && (
               <p role="alert" className="mt-3 text-sm text-clay">
@@ -79,7 +79,7 @@ export function CopyFromGroupDialog({
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">
               {mode === "first"
-                ? `Je hebt de uitnodiging voor ${targetName} nog niet aangepast. Welke uitnodiging wil je kopiëren als beginpunt? Dan staat er al iets en hoef je alleen nog te veranderen wat anders is.`
+                ? `Je hebt de uitnodiging voor ${targetName} nog niet aangepast. Welke uitnodiging wil je kopiëren als beginpunt? Blokken en RSVP-vragen worden overgenomen, dan staat er al iets en hoef je alleen nog te veranderen wat anders is.`
                 : "Kies de groep waarvan je de volledige uitnodiging wilt overnemen. Je kunt daarna alles nog aanpassen."}
             </p>
             <ul className="mt-4 space-y-2">

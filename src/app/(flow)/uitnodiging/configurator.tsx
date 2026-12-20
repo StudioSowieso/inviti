@@ -405,12 +405,21 @@ export function Configurator({
     return true;
   }
 
+  const variantSwitcher = kind ? null : (
+    <VariantSwitcher
+      variants={variants}
+      activeId={invitationId}
+      onOpen={openVariant}
+      onCopyFrom={copySources.length > 0 ? () => { setCopyError(null); setCopyDialog("overwrite"); } : undefined}
+    />
+  );
+
   function copyFrom(sourceId: string) {
     const mode = copyDialog;
     startCopy(async () => {
       const res = await getVariantBlocks(sourceId);
       if (!res.ok) return setCopyError(res.error);
-      const next = { ...config, blocks: res.blocks };
+      const next = { ...config, blocks: res.blocks, rsvpQuestions: res.rsvpQuestions };
       if (mode === "first") {
         if (!(await saveAsCustomized(next))) return;
       } else {
@@ -793,17 +802,20 @@ export function Configurator({
               )}
 
               {tab === "rsvp" && (
-                <RsvpEditor questions={config.rsvpQuestions ?? []} onChange={(rsvpQuestions) => patch({ rsvpQuestions })} />
+                <div className="space-y-8">
+                  {variantSwitcher}
+                  {variantSwitcher && activeVariant && (
+                    <p className="-mt-4 text-sm text-muted">
+                      Deze vragen krijgen alleen gasten uit de groep <strong className="font-medium text-ink">{activeVariant.name}</strong>. Wissel hierboven van groep om de vragen van een andere groep in te stellen.
+                    </p>
+                  )}
+                  <RsvpEditor questions={config.rsvpQuestions ?? []} onChange={(rsvpQuestions) => patch({ rsvpQuestions })} />
+                </div>
               )}
 
               {tab === "blokken" && (
                 <div className="space-y-8">
-                  {!kind && <VariantSwitcher
-                      variants={variants}
-                      activeId={invitationId}
-                      onOpen={openVariant}
-                      onCopyFrom={copySources.length > 0 ? () => { setCopyError(null); setCopyDialog("overwrite"); } : undefined}
-                    />}
+                  {variantSwitcher}
                   <div>
                     <p className="eyebrow text-clay">Actieve blokken ({activeBlocks.length})</p>
                     <ul className="mt-3 space-y-2.5">

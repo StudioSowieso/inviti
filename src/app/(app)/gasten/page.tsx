@@ -69,7 +69,7 @@ export default async function GuestsPage({
     };
   });
 
-  // Kolommen: de vragen die het bruidspaar nu stelt (gedeeld door alle uitnodigingen), plus oudere vragen
+  // Kolommen: de vragen die het bruidspaar nu stelt (per groep verschillend, hier samengevoegd), plus oudere vragen
   // waar gasten nog een antwoord op hebben, zodat er niets uit de lijst of export verdwijnt.
   const columns: AnswerColumn[] = [];
   for (const inv of invConfigs ?? []) {
