@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
@@ -448,7 +449,7 @@ export function NatureBlockSection({
             <TornEdge fill={col("background")} seed={index * 3 + 7} className="bottom-0" />
           </div>
           <p className={`mt-7 text-center ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </NSection>
       );
@@ -467,7 +468,7 @@ export function NatureBlockSection({
           {block.title && <SectionHead eyebrow="" title={block.title} />}
           {block.text && (
             <p className={`mt-7 text-center ${body}`} style={{ color: col("muted") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>
@@ -542,7 +543,7 @@ export function NatureBlockSection({
         <NSection type="dresscode" bg="surfaceAlt" index={index} className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-6 flex justify-center gap-3">
@@ -568,7 +569,7 @@ export function NatureBlockSection({
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
           </div>
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           <div className="mt-6">
             <PillButton>{block.buttonLabel}</PillButton>

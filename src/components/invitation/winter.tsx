@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -186,7 +187,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
             <Title title={block.title} eyebrow={block.eyebrow} tone="paper" />
           </div>
           <Text tone="paper" className="mt-[6cqw]">
-            {block.text}
+            {rich(block.text)}
           </Text>
         </Wrap>
       );
@@ -207,7 +208,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
               {block.title}
             </InvHeading>
           )}
-          {block.text && <Text tone="paper" className="mt-[5cqw]">{block.text}</Text>}
+          {block.text && <Text tone="paper" className="mt-[5cqw]">{rich(block.text)}</Text>}
           <TextCta block={block}>
             {(cta) => (
               <Button tone="paper" href={cta.href}>
@@ -259,7 +260,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
         <Wrap type="dresscode" tone="paper" pad="8cqw 9cqw 16cqw">
           <PineSprig className="mx-auto" style={{ width: "34cqw", color: col("accent"), marginBottom: "6cqw", transform: "scaleX(-1)" }} />
           <Title title={block.title} eyebrow={block.eyebrow} tone="paper" size={8} />
-          <Text tone="paper" className="mt-[6cqw]">{block.text}</Text>
+          <Text tone="paper" className="mt-[6cqw]">{rich(block.text)}</Text>
           {block.colors.length > 0 && (
             <div className="flex justify-center" style={{ gap: "3.4cqw", marginTop: "8cqw" }}>
               {block.colors.map((c, i) => (
@@ -275,7 +276,7 @@ export function WinterBlockSection({ block, config }: { block: Block; config: In
         <Wrap type="rsvp" tone="sand" pad="14cqw 8cqw 16cqw">
           <PineCone className="mx-auto" style={{ width: "12cqw", color: col("accent"), marginBottom: "8cqw" }} />
           <Title title={block.title} eyebrow={block.eyebrow} tone="sand" size={9} />
-          <Text tone="sand" className="mt-[6cqw]">{block.text}</Text>
+          <Text tone="sand" className="mt-[6cqw]">{rich(block.text)}</Text>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="sand">{block.buttonLabel}</Button>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import type { CSSProperties, ReactNode } from "react";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -294,7 +295,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <Night type="story" pad="9cqw 8cqw 6cqw">
           <Title title={block.title} eyebrow={block.eyebrow} />
-          <Text>{block.text}</Text>
+          <Text>{rich(block.text)}</Text>
           <div className="relative overflow-hidden" style={{ aspectRatio: "6 / 5", borderRadius: "4cqw", background: mix(CREAM, 12), marginTop: "8cqw" }}>
             {block.photo ? (
               <StoryImg src={block.photo} />
@@ -327,7 +328,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
                 <Title title={block.title} size={7.2} />
               </div>
             )}
-            {block.text && <Text>{block.text}</Text>}
+            {block.text && <Text>{rich(block.text)}</Text>}
             <TextCta block={block}>{(cta) => <Button href={cta.href}>{cta.label}</Button>}</TextCta>
           </div>
         </Night>
@@ -395,7 +396,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
         <section data-block="dresscode" className="relative overflow-hidden text-center" style={{ background: col("surface"), color: INK, ...CONTAINER }}>
           <div style={{ padding: "13cqw 8cqw 9cqw" }}>
             <Title title={block.title} eyebrow={block.eyebrow} size={7.8} />
-            <Text>{block.text}</Text>
+            <Text>{rich(block.text)}</Text>
             {block.colors.length > 0 && (
               <div className="flex flex-wrap justify-center" style={{ gap: "3.4cqw", marginTop: "8cqw" }}>
                 {block.colors.map((c, i) => (
@@ -416,7 +417,7 @@ export function ReisBlockSection({ block, config }: { block: Block; config: Invi
             <Perforation />
             <div style={{ padding: "4cqw 7cqw 5cqw" }}>
               <Title title={block.title} eyebrow={block.eyebrow} size={9.4} />
-              <Text>{block.text}</Text>
+              <Text>{rich(block.text)}</Text>
               <div style={{ marginTop: "8cqw" }}>
                 <Button solid wide>
                   {block.buttonLabel}

@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -199,7 +200,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
           <Title>{block.title}</Title>
           {block.photo && <ArchPhoto src={block.photo} shape="arch" ratio="4 / 5" className="mx-auto mt-10 w-[72%]" />}
           <p className={`mx-auto mt-9 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </Sec>
       );
@@ -217,7 +218,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
           {block.title && <Title>{block.title}</Title>}
           {block.text && (
             <p className={`mx-auto mt-6 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>{(cta) => <Button href={cta.href} outline>{cta.label}</Button>}</TextCta>
@@ -275,7 +276,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
           <Title>{block.title}</Title>
           <Rule className="mt-6" />
           <p className={`mx-auto mt-6 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-3">
@@ -294,7 +295,7 @@ export function StijlvolBlockSection({ block, config }: { block: Block; config: 
             <Eyebrow>{block.eyebrow}</Eyebrow>
             <Title size="1.7rem">{block.title}</Title>
             <p className={`mx-auto mt-5 max-w-[14rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
             <div className="mt-8">
               <Button>{block.buttonLabel}</Button>

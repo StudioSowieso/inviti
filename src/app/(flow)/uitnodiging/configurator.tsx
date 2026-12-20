@@ -1045,16 +1045,92 @@ function TextArea({
   value,
   onChange,
   rows = 4,
+  format = false,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   rows?: number;
+  /** Toon de knoppen voor vet en schuin (opgeslagen als **vet** en *schuin*). */
+  format?: boolean;
 }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  /** Zet vet (**) of schuin (*) om de selectie, of haal het weg als het er al omheen staat. */
+  function toggle(marker: "**" | "*") {
+    const el = ref.current;
+    if (!el) return;
+    const { selectionStart: start, selectionEnd: end } = el;
+    const before = value.slice(0, start);
+    const sel = value.slice(start, end);
+    const after = value.slice(end);
+    // Het aantal sterretjes direct om de selectie bepaalt wat er al aan staat: 1 = schuin, 2 = vet, 3 = beide.
+    const run = Math.min(before.length - before.replace(/\*+$/, "").length, after.length - after.replace(/^\*+/, "").length);
+    const on = marker === "**" ? run >= 2 : run === 1 || run === 3;
+    const n = marker.length;
+    let next: string;
+    let from: number;
+    let to: number;
+    if (on) {
+      next = value.slice(0, start - n) + sel + value.slice(end + n);
+      from = start - n;
+      to = end - n;
+    } else {
+      next = before + marker + sel + marker + after;
+      from = start + n;
+      to = end + n;
+    }
+    onChange(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(from, to);
+    });
+  }
+
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-medium">{label}</span>
-      <textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)} className="field resize-y" />
+      <span className="mb-2 flex items-center justify-between text-sm font-medium">
+        {label}
+        {format && (
+          <span className="flex items-center gap-1">
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => toggle("**")}
+              aria-label="Vet (selecteer eerst tekst)"
+              title="Vet (Ctrl+B)"
+              className="grid size-7 place-items-center rounded-lg border border-line bg-paper text-sm font-bold hover:bg-cream"
+            >
+              B
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => toggle("*")}
+              aria-label="Schuin (selecteer eerst tekst)"
+              title="Schuin (Ctrl+I)"
+              className="grid size-7 place-items-center rounded-lg border border-line bg-paper font-serif text-sm italic hover:bg-cream"
+            >
+              I
+            </button>
+          </span>
+        )}
+      </span>
+      <textarea
+        ref={ref}
+        value={value}
+        rows={rows}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (!format || !(e.ctrlKey || e.metaKey)) return;
+          const k = e.key.toLowerCase();
+          if (k === "b" || k === "i") {
+            e.preventDefault();
+            toggle(k === "b" ? "**" : "*");
+          }
+        }}
+        className="field resize-y"
+      />
     </label>
   );
 }
@@ -1416,7 +1492,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Kleine tekst" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
             <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
-          <TextArea label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
+          <TextArea format label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
           <PhotoField value={resolvePhoto(block.photo, STORY_PLACEHOLDER)} onChange={(url) => onChange({ photo: storePhoto(url) })} />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
         </>
@@ -1426,7 +1502,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
       return (
         <>
           <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
-          <TextArea label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
+          <TextArea format label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
           <fieldset className="space-y-4 rounded-2xl border border-line bg-paper p-4">
             <legend className="px-1 text-sm font-medium">Knop naar een andere pagina</legend>
             <Row>
@@ -1579,7 +1655,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Kleine tekst" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
             <Input label="Dresscode" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
-          <TextArea label="Toelichting" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
+          <TextArea format label="Toelichting" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
           <div>
             <p className="mb-2 text-sm font-medium">Kleurenpalet</p>
             <div className="flex flex-wrap items-center gap-3">
@@ -1624,7 +1700,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Kleine tekst" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
             <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
-          <TextArea label="Tekst" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
+          <TextArea format label="Tekst" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
           <Input label="Tekst op de knop" value={block.buttonLabel} onChange={(v) => onChange({ buttonLabel: v })} />
         </>
       );

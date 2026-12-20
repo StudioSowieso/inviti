@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -240,7 +241,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
           </div>
           <Flourish className="mx-auto" color={col("accent")} />
           <Text tone="cream" className="mt-[4cqw]">
-            {block.text}
+            {rich(block.text)}
           </Text>
         </Arch>
       );
@@ -259,7 +260,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
         <Green type={blockKey(block)}>
           {block.title && <Title title={block.title} tone="green" />}
           <Flourish className="mx-auto mt-[4cqw] w-[30cqw]" color={col("surface")} />
-          {block.text && <Text tone="green" className="mt-[4cqw]">{block.text}</Text>}
+          {block.text && <Text tone="green" className="mt-[4cqw]">{rich(block.text)}</Text>}
           <TextCta block={block}>
             {(cta) => (
               <PillButton tone="green" href={cta.href}>
@@ -309,7 +310,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
         <Green type="dresscode">
           <Title eyebrow={block.eyebrow} title={block.title} tone="green" />
           <Flourish className="mx-auto mt-[4cqw] w-[30cqw]" color={col("surface")} />
-          <Text tone="green" className="mt-[4cqw]">{block.text}</Text>
+          <Text tone="green" className="mt-[4cqw]">{rich(block.text)}</Text>
           {block.colors.length > 0 && (
             <div className="flex justify-center" style={{ gap: "3.4cqw", marginTop: "7cqw" }}>
               {block.colors.map((c, i) => (
@@ -329,7 +330,7 @@ export function LandgoedBlockSection({ block, config }: { block: Block; config: 
         <Arch type="rsvp">
           <Title eyebrow={block.eyebrow} title={block.title} tone="cream" />
           <Flourish className="mx-auto mt-[3cqw] w-[26cqw]" color={col("accent")} />
-          <Text tone="cream" className="mt-[4cqw]">{block.text}</Text>
+          <Text tone="cream" className="mt-[4cqw]">{rich(block.text)}</Text>
           <div style={{ marginTop: "6cqw" }}>
             <PillButton tone="cream">{block.buttonLabel}</PillButton>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -165,7 +166,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
               </div>
             </div>
           )}
-          <p className={`mx-auto mt-12 max-w-[19rem] ${body}`}>{block.text}</p>
+          <p className={`mx-auto mt-12 max-w-[19rem] ${body}`}>{rich(block.text)}</p>
         </Sec>
       );
 
@@ -180,7 +181,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
       return (
         <Sec type={blockKey(block)} bg="surface">
           {block.title && <Title>{block.title}</Title>}
-          {block.text && <p className={`mx-auto mt-6 max-w-[19rem] ${body}`}>{block.text}</p>}
+          {block.text && <p className={`mx-auto mt-6 max-w-[19rem] ${body}`}>{rich(block.text)}</p>}
           <TextCta block={block}>{(cta) => <div className="mt-8"><Button href={cta.href}>{cta.label}</Button></div>}</TextCta>
         </Sec>
       );
@@ -224,7 +225,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
         <Sec type="dresscode" bg="surface">
           <Eyebrow>{block.eyebrow}</Eyebrow>
           <Title size="2.6rem">{block.title}</Title>
-          <p className={`mx-auto mt-5 max-w-[17rem] ${body}`}>{block.text}</p>
+          <p className={`mx-auto mt-5 max-w-[17rem] ${body}`}>{rich(block.text)}</p>
           {block.colors.length > 0 && (
             <div className="mt-8 flex justify-center gap-3">
               {block.colors.map((c, i) => (
@@ -244,7 +245,7 @@ export function AuroraBlockSection({ block, config }: { block: Block; config: In
               {block.title}
             </Title>
             <span aria-hidden="true" className="mt-7 block h-px w-9" style={{ background: "currentColor" }} />
-            <p className={`mx-auto mt-7 max-w-[14rem] ${body}`}>{block.text}</p>
+            <p className={`mx-auto mt-7 max-w-[14rem] ${body}`}>{rich(block.text)}</p>
             <div className="mt-9">
               <Button>{block.buttonLabel}</Button>
             </div>

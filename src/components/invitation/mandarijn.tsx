@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -149,7 +150,7 @@ export function MandarijnBlockSection({ block, config }: { block: Block; config:
             </div>
           )}
           <p className={`mx-auto mt-9 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </Sec>
       );
@@ -167,7 +168,7 @@ export function MandarijnBlockSection({ block, config }: { block: Block; config:
           {block.title && <Title>{block.title}</Title>}
           {block.text && (
             <p className={`mx-auto mt-5 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>{(cta) => <Button href={cta.href}>{cta.label}</Button>}</TextCta>
@@ -229,7 +230,7 @@ export function MandarijnBlockSection({ block, config }: { block: Block; config:
           <Eyebrow className="mt-7">{block.eyebrow}</Eyebrow>
           <Title>{block.title}</Title>
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-3">
@@ -250,7 +251,7 @@ export function MandarijnBlockSection({ block, config }: { block: Block; config:
               <InvHeading className="text-[2.6rem] leading-[1] font-bold tracking-[0.04em] uppercase text-balance" style={{ ...display, textShadow: `0.07em 0.07em 0 ${peach}` }}>
                 {block.title}
               </InvHeading>
-              <p className={`mx-auto mt-5 max-w-[14rem] ${body}`}>{block.text}</p>
+              <p className={`mx-auto mt-5 max-w-[14rem] ${body}`}>{rich(block.text)}</p>
               <div className="mt-7">
                 <Button light>{block.buttonLabel}</Button>
               </div>

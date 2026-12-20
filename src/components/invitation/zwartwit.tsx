@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -211,7 +212,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
             </div>
           )}
           <p className={`mt-8 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </Sec>
       );
@@ -229,7 +230,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
           {block.title && <Script size="2.1rem">{block.title}</Script>}
           {block.text && (
             <p className={`mx-auto mt-5 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>{(cta) => <Button href={cta.href} outline>{cta.label}</Button>}</TextCta>
@@ -291,7 +292,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
           <Eyebrow>{block.eyebrow}</Eyebrow>
           <Script size="2.1rem">{block.title}</Script>
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-3">
@@ -310,7 +311,7 @@ export function ZwartwitBlockSection({ block, config }: { block: Block; config: 
             <Eyebrow>{block.eyebrow}</Eyebrow>
             <Script size="2.5rem">{block.title}</Script>
             <p className={`mx-auto mt-5 max-w-[16rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
             <div className="mt-8">
               <Button>{block.buttonLabel}</Button>

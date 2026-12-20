@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, resolvePhoto, STORY_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -725,7 +726,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
             )}
           </div>
           <p className="mt-5 text-center text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </Section>
       );
@@ -743,7 +744,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
           {block.title && <SectionHead eyebrow="" title={block.title} />}
           {block.text && (
             <p className="mt-5 text-center text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>
@@ -802,7 +803,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
         <Section type="dresscode" bg="surfaceAlt" className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
           <p className="mt-5 text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-5 flex justify-center gap-2.5">
@@ -819,7 +820,7 @@ function BlockSection({ block, config }: { block: Block; config: InvitationConfi
         <Section type="rsvp" bg="background" className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
           <p className="mx-auto mt-5 max-w-[16rem] text-[0.68rem] leading-relaxed whitespace-pre-line" style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           <button
             type="button"
