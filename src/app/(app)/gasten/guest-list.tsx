@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon, XIcon } from "@/components/icons";
+import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, DownloadIcon, PenIcon, PlusIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon, XIcon } from "@/components/icons";
 import { RSVP_LABEL, type RsvpStatus } from "@/lib/format";
 import type { RsvpQuestionType } from "@/lib/rsvp-questions";
 import { useRouter } from "next/navigation";
@@ -422,11 +422,32 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
   const [answerFilters, setAnswerFilters] = useState<Record<string, string[]>>({}); // per vraag; leeg = alles
   const [pending, startTransition] = useTransition();
   const columnCount = useColumnCount();
+  const router = useRouter();
+  // Een nieuwe groep aanmaken vanuit het filter.
+  const [addingGroup, setAddingGroup] = useState(false);
+  const [newGroupName, setNewGroupName] = useState("");
+  const [groupError, setGroupError] = useState<string | null>(null);
+  const [creating, startCreate] = useTransition();
 
+  // Alle groepen, ook nieuwe groepen zonder gasten.
   const groups = useMemo(
-    () => Array.from(new Set(guests.map((g) => g.group).filter((g): g is string => !!g))).sort(),
-    [guests],
+    () => Array.from(new Set([...allGroups.map((g) => g.name), ...guests.map((g) => g.group).filter((g): g is string => !!g)])).sort(),
+    [guests, allGroups],
   );
+
+  function submitNewGroup() {
+    const name = newGroupName.trim().replace(/\s+/g, " ").slice(0, 60);
+    if (!name) return setGroupError("Geef de groep een naam.");
+    startCreate(async () => {
+      const res = await createGroup(name);
+      if (!res.ok) return setGroupError(res.error);
+      setGroupError(null);
+      setAddingGroup(false);
+      setNewGroupName("");
+      setGroupSel((sel) => (sel.includes(name) ? sel : [...sel, name]));
+      router.refresh();
+    });
+  }
 
   // Voldoet de gast aan de filters? Voor de RSVP-samenvatting bovenaan laten we het statusfilter buiten beschouwing,
   // zodat je bij een gekozen groep of zoekopdracht altijd de verdeling ja / nog niet / nee ziet.
@@ -706,7 +727,7 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
               </div>
             );
           })}
-          {groups.length > 0 && (
+          {(
             <div>
               <p className="eyebrow mb-2 text-muted">Groep (kies er één of meer)</p>
               <div className="flex flex-wrap gap-2">
@@ -732,7 +753,57 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
                     {gr}
                   </button>
                 ))}
+                {addingGroup ? (
+                  <form
+                    className="flex items-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      submitNewGroup();
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      value={newGroupName}
+                      onChange={(e) => setNewGroupName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          setAddingGroup(false);
+                          setGroupError(null);
+                        }
+                      }}
+                      maxLength={60}
+                      placeholder="Naam van de groep"
+                      aria-label="Naam van de nieuwe groep"
+                      className="field w-44! rounded-full! px-4! py-1.5! text-sm!"
+                    />
+                    <button type="submit" disabled={creating} className="rounded-full bg-forest px-3.5 py-1.5 text-sm text-paper disabled:opacity-60">
+                      {creating ? "Aanmaken…" : "Toevoegen"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddingGroup(false);
+                        setGroupError(null);
+                        setNewGroupName("");
+                      }}
+                      className="rounded-full px-2.5 py-1.5 text-sm text-muted hover:bg-cream"
+                    >
+                      Annuleren
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label="Nieuwe groep aanmaken"
+                    title="Nieuwe groep aanmaken"
+                    onClick={() => setAddingGroup(true)}
+                    className="grid size-8 place-items-center rounded-full border border-dashed border-forest/40 text-forest transition hover:bg-sage/60"
+                  >
+                    <PlusIcon width={15} height={15} />
+                  </button>
+                )}
               </div>
+              {groupError && <p role="alert" className="mt-2 text-sm text-clay">{groupError}</p>}
             </div>
           )}
         </div>
