@@ -428,8 +428,10 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
     [guests],
   );
 
-  const filtered = guests.filter((g) => {
-    if (status !== "all" && g.status !== status) return false;
+  // Voldoet de gast aan de filters? Voor de RSVP-samenvatting bovenaan laten we het statusfilter buiten beschouwing,
+  // zodat je bij een gekozen groep of zoekopdracht altijd de verdeling ja / nog niet / nee ziet.
+  function matches(g: Guest, withStatus: boolean) {
+    if (withStatus && status !== "all" && g.status !== status) return false;
     if (group !== "all" && g.group !== group) return false;
     for (const [key, want] of Object.entries(answerFilters)) {
       if (want === "all") continue;
@@ -442,7 +444,18 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
       if (!hay.includes(q)) return false;
     }
     return true;
-  });
+  }
+
+  const filtered = guests.filter((g) => matches(g, true));
+
+  const scoped = guests.filter((g) => matches(g, false));
+  const summary = {
+    attending: scoped.filter((g) => g.status === "attending").length,
+    pending: scoped.filter((g) => g.status === "pending").length,
+    declined: scoped.filter((g) => g.status === "declined").length,
+    // Introducées die volgens het RSVP-formulier meekomen met een gast die komt.
+    extra: scoped.filter((g) => g.status === "attending" && g.plusOne && g.plusOneComing === true).length,
+  };
 
   const activeFilters =
     (status !== "all" ? 1 : 0) + (group !== "all" ? 1 : 0) + Object.values(answerFilters).filter((v) => v !== "all").length;
@@ -553,6 +566,30 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
             ? `${guests.length} ${guests.length === 1 ? "gast" : "gasten"}`
             : `${filtered.length} van ${guests.length}`}
         </span>
+      </div>
+
+      <div role="group" className="mt-3 grid grid-cols-3 gap-2" aria-label="RSVP-status van de getoonde gasten">
+        {(
+          [
+            { s: "attending", label: "Komen", value: summary.attending, tone: "bg-sage text-forest" },
+            { s: "pending", label: "Nog niet", value: summary.pending, tone: "bg-cream text-ink" },
+            { s: "declined", label: "Komen niet", value: summary.declined, tone: "bg-blush text-clay" },
+          ] as const
+        ).map(({ s, label, value, tone }) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => setStatus(status === s ? "all" : s)}
+            aria-pressed={status === s}
+            className={`rounded-2xl px-3 py-2.5 text-left transition ${tone} ${status === s ? "ring-2 ring-forest/40" : "hover:brightness-95"}`}
+          >
+            <span className="block font-serif text-2xl leading-none">{value}</span>
+            <span className="mt-1 block text-xs">
+              {label}
+              {s === "attending" && summary.extra > 0 ? ` (+${summary.extra} introducée${summary.extra === 1 ? "" : "s"})` : ""}
+            </span>
+          </button>
+        ))}
       </div>
 
       <div className="mt-3 flex flex-wrap justify-start gap-2 sm:justify-end">
