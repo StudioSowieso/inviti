@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { HERO_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
@@ -183,7 +184,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
             <Title title={block.title} eyebrow={block.eyebrow} tone="cream" />
           </div>
           <Text tone="cream" className="mt-[6cqw]">
-            {block.text}
+            {rich(block.text)}
           </Text>
         </Wrap>
       );
@@ -205,7 +206,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
           <div style={{ border: `0.5cqw solid ${col("text")}`, padding: "2.4cqw" }}>
             <div style={{ border: `0.5cqw solid ${col("text")}`, padding: "12cqw 6cqw" }}>
               {block.title && <p style={{ ...script, color: col("text"), fontSize: "11cqw", lineHeight: 1.1 }}>{block.title}</p>}
-              {block.text && <Text tone="cream" className="mt-[5cqw]">{block.text}</Text>}
+              {block.text && <Text tone="cream" className="mt-[5cqw]">{rich(block.text)}</Text>}
               <TextCta block={block}>
                 {(cta) => (
                   <Button tone="cream" href={cta.href}>
@@ -269,7 +270,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
               {block.eyebrow}
             </p>
           )}
-          <Text tone="cream" className="mt-[6cqw]">{block.text}</Text>
+          <Text tone="cream" className="mt-[6cqw]">{rich(block.text)}</Text>
           {block.colors.length > 0 && (
             <div className="flex justify-center" style={{ gap: "3.4cqw", marginTop: "8cqw" }}>
               {block.colors.map((c, i) => (
@@ -290,7 +291,7 @@ export function LagoBlockSection({ block, config }: { block: Block; config: Invi
               </InvHeading>
               {block.eyebrow && <p style={{ ...script, color: soft("green"), fontSize: "6cqw", marginTop: "2cqw" }}>{block.eyebrow}</p>}
               <p className="whitespace-pre-line" style={{ ...body, color: soft("green"), fontSize: "4cqw", lineHeight: 1.65, marginTop: "6cqw" }}>
-                {block.text}
+                {rich(block.text)}
               </p>
               <div style={{ marginTop: "8cqw" }}>
                 <Button tone="green">{block.buttonLabel}</Button>

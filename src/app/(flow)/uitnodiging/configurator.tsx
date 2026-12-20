@@ -1,5 +1,6 @@
 "use client";
 
+import { RichEditor } from "./rich-editor";
 import { startTransition, useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   CheckIcon,
@@ -18,6 +19,7 @@ import {
   SendIcon,
   SlidersIcon,
   Sparkle,
+  GiftIcon,
   TrashIcon,
   XIcon,
 } from "@/components/icons";
@@ -33,13 +35,14 @@ import type {
   InvitationTheme,
   ProgramItem,
 } from "@/lib/invitation/types";
-import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
+import { MAX_IMAGE_BLOCKS, MAX_TEXT_BLOCKS, newGiftBlock, newImageBlock, newTextBlock, PHOTO_BUCKET } from "@/lib/invitation/defaults";
 import { HERO_PLACEHOLDER, LOCATION_PLACEHOLDER, resolvePhoto, STORY_PLACEHOLDER, storePhoto } from "@/lib/invitation/placeholders";
 import { blockKey, DEFAULT_CTA_LABEL, normalizeLinkUrl, normalizeMapsUrl, photoIsBw } from "@/lib/invitation/format";
 import { applyPalette, validPalette } from "@/lib/invitation/palettes";
 import { DEFAULT_OPEN_CATEGORY, groupThemes, homeCategoryId } from "@/lib/invitation/theme-categories";
 import { createClient } from "@/lib/supabase/client";
-import { createInvitation, saveExtraInvitation, saveInvitation } from "./actions";
+import { createInvitation, getVariantBlocks, saveExtraInvitation, saveInvitation } from "./actions";
+import { CopyFromGroupDialog } from "./copy-from-group-dialog";
 import { EXTRA_PAGES } from "@/lib/invitation/extras";
 import { RsvpSheet } from "@/app/u/[token]/rsvp-sheet";
 import { preparePhoto } from "@/lib/prepare-photo";
@@ -63,6 +66,9 @@ const BLOCK_META: Record<BlockType, { label: string; hint: string; icon: (p: { w
   image: { label: "Afbeelding", hint: "Een eigen foto, met een bijschrift als je wilt", icon: (p) => <ImageIcon {...p} /> },
   footer: { label: "Afsluiting", hint: "Groet en contactgegevens", icon: (p) => <MailIcon {...p} /> },
 };
+
+/** Het blok Cadeauwensen is een tekstblok met een eigen naam en icoon. */
+const GIFT_META = { label: "Cadeauwensen", hint: "Knop naar jullie wensenlijst", icon: (p: { width?: number; height?: number }) => <GiftIcon {...p} /> };
 
 const noop = () => {};
 
@@ -93,6 +99,21 @@ export function Configurator({
   const [unsaved, setUnsaved] = useState(isNew);
   const [themeSlug, setThemeSlug] = useState(initialThemeSlug);
   const [config, setConfig] = useState(initialConfig);
+  // De link naar de wensenlijst (voor het blok Cadeauwensen); null = geen wensenlijst, undefined = nog aan het laden.
+  const [wishUrl, setWishUrl] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    createClient()
+      .from("wishlists")
+      .select("token")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive) setWishUrl(data?.token ? `${window.location.origin}/w/${data.token}` : null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [tab, setTab] = useState<Tab>(kind ? "blokken" : initialTab);
   const [openBlock, setOpenBlock] = useState<string | null>(null);
   const themeGroups = useMemo(() => groupThemes(themes), [themes]);
@@ -116,6 +137,9 @@ export function Configurator({
   const [example, setExample] = useState({ first: "", second: "" });
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<{ kind: "idle" | "saved" | "error"; message?: string }>({ kind: "idle" });
+  // Welke groepsuitnodigingen zijn in deze sessie geopend? Bij Volgende op de stap Blokken wijzen we op de rest.
+  const [visited, setVisited] = useState<string[] | null>(null);
+  const [showOthers, setShowOthers] = useState(false);
 
   const snapshot = (slug: string, c: InvitationConfig) => JSON.stringify([slug, c]);
   const savedSnapshot = useRef(snapshot(initialThemeSlug, initialConfig));
@@ -213,12 +237,14 @@ export function Configurator({
 
   const activeBlocks = config.blocks.filter((b) => b.enabled);
   const inactiveBlocks = config.blocks.filter((b) => !b.enabled && b.type !== "text" && b.type !== "image");
-  const textCount = config.blocks.filter((b) => b.type === "text").length;
+  const textCount = config.blocks.filter((b) => b.type === "text" && !b.gift).length;
+  const hasGift = config.blocks.some((b) => b.type === "text" && b.gift);
   const imageCount = config.blocks.filter((b) => b.type === "image").length;
   // Deze blokken kun je vaker toevoegen; weggooien haalt ze helemaal weg.
   const EXTRA_BLOCKS = [
-    { type: "text", label: "Tekstblok toevoegen", hint: "Titel en tekst, met een knop als je wilt", create: newTextBlock, show: textCount < MAX_TEXT_BLOCKS },
-    { type: "image", label: "Afbeelding toevoegen", hint: BLOCK_META.image.hint, create: newImageBlock, show: imageCount < MAX_IMAGE_BLOCKS },
+    { type: "gift", label: "Cadeauwensen toevoegen", hint: GIFT_META.hint, create: () => newGiftBlock(wishUrl ?? ""), show: !hasGift, icon: GIFT_META.icon },
+    { type: "text", icon: BLOCK_META.text.icon, label: "Tekstblok toevoegen", hint: "Titel en tekst, met een knop als je wilt", create: newTextBlock, show: textCount < MAX_TEXT_BLOCKS },
+    { type: "image", icon: BLOCK_META.image.icon, label: "Afbeelding toevoegen", hint: BLOCK_META.image.hint, create: newImageBlock, show: imageCount < MAX_IMAGE_BLOCKS },
   ] as const;
   const addable = EXTRA_BLOCKS.filter((x) => x.show);
 
@@ -252,7 +278,16 @@ export function Configurator({
   }
 
   function patchBlock(key: string, p: Record<string, unknown>) {
-    setConfig((c) => ({ ...c, blocks: c.blocks.map((b) => (blockKey(b) === key ? ({ ...b, ...p } as Block) : b)) }));
+    setConfig((c) => {
+      const next = { ...c, blocks: c.blocks.map((b) => (blockKey(b) === key ? ({ ...b, ...p } as Block) : b)) };
+      // Save the Date en After Wedding: namen, datum en plaats uit de hero gelden meteen in het voorbeeld.
+      if (kind) {
+        for (const f of ["partner1", "partner2", "date", "city"] as const) {
+          if (f in p && typeof p[f] === "string") next[f] = p[f] as string;
+        }
+      }
+      return next;
+    });
     setStatus({ kind: "idle" });
   }
 
@@ -322,7 +357,10 @@ export function Configurator({
         ? await saveExtraInvitation(kind, config.blocks, config.animation)
         : await saveInvitation(invitationId, themeSlug, config);
       if (res.ok) {
-        savedSnapshot.current = snapshot(themeSlug, config);
+        // Na opslaan geldt een groepsuitnodiging als aangepast (de server zet die markering ook).
+        const saved = config.customized === false && !kind ? { ...config, customized: true } : config;
+        if (saved !== config) setConfig(saved);
+        savedSnapshot.current = snapshot(themeSlug, saved);
         setUnsaved(false);
         setStatus({ kind: "saved" });
         if (close) router.push("/uitnodiging");
@@ -346,6 +384,100 @@ export function Configurator({
   }
 
   const activeVariant = variants.find((v) => v.id === invitationId);
+
+  // Onthoud (per tabblad) welke groepen zijn bekeken; de editor laadt opnieuw bij het wisselen van groep.
+  useEffect(() => {
+    let list: string[] = [];
+    try {
+      const raw = JSON.parse(window.sessionStorage.getItem("uitnodiging-bekeken-groepen") ?? "[]");
+      if (Array.isArray(raw)) list = raw.filter((x): x is string => typeof x === "string");
+    } catch {}
+    if (!list.includes(invitationId)) list = [...list, invitationId];
+    try {
+      window.sessionStorage.setItem("uitnodiging-bekeken-groepen", JSON.stringify(list));
+    } catch {}
+    setVisited(list);
+  }, [invitationId]);
+
+  const unseenVariants = visited ? variants.filter((v) => v.id !== invitationId && !visited.includes(v.id)) : [];
+
+  useEffect(() => {
+    if (!showOthers) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowOthers(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showOthers]);
+
+  // Een andere groep als beginpunt kiezen (bij een groep die nog nooit is aangepast) of de hele uitnodiging overschrijven.
+  const [copyDialog, setCopyDialog] = useState<null | "first" | "overwrite">(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [promptDismissed, setPromptDismissed] = useState(false);
+  const [copying, startCopy] = useTransition();
+  const copySources = variants.filter((v) => v.id !== invitationId && v.customized);
+  const needsChoice = !kind && !isFirst && config.customized === false && copySources.length > 0;
+
+  useEffect(() => {
+    if (tab === "blokken" && needsChoice && !promptDismissed && copyDialog === null) setCopyDialog("first");
+  }, [tab, needsChoice, promptDismissed, copyDialog]);
+
+  /** Slaat de huidige inhoud op; vanaf nu geldt de uitnodiging van deze groep als aangepast. */
+  async function saveAsCustomized(next: InvitationConfig) {
+    const res = await saveInvitation(invitationId, themeSlug, next);
+    if (!res.ok) {
+      setCopyError(res.error);
+      return false;
+    }
+    const saved = { ...next, customized: true };
+    setConfig(saved);
+    savedSnapshot.current = snapshot(themeSlug, saved);
+    setUnsaved(false);
+    setStatus({ kind: "saved" });
+    return true;
+  }
+
+  const variantSwitcher = kind ? null : (
+    <VariantSwitcher
+      variants={variants}
+      activeId={invitationId}
+      onOpen={openVariant}
+      onCopyFrom={copySources.length > 0 ? () => { setCopyError(null); setCopyDialog("overwrite"); } : undefined}
+    />
+  );
+
+  function copyFrom(sourceId: string) {
+    const mode = copyDialog;
+    startCopy(async () => {
+      const res = await getVariantBlocks(sourceId);
+      if (!res.ok) return setCopyError(res.error);
+      const next = { ...config, blocks: res.blocks, rsvpQuestions: res.rsvpQuestions };
+      if (mode === "first") {
+        if (!(await saveAsCustomized(next))) return;
+      } else {
+        // Overschrijven: pas definitief na opslaan.
+        setConfig(next);
+        setStatus({ kind: "idle" });
+      }
+      setOpenBlock(null);
+      setCopyError(null);
+      setCopyDialog(null);
+    });
+  }
+
+  function startOwn() {
+    startCopy(async () => {
+      if (await saveAsCustomized(config)) {
+        setCopyError(null);
+        setCopyDialog(null);
+      }
+    });
+  }
+
+  /** Volgende: bij de stap Blokken eerst wijzen op groepen waarvan je de uitnodiging nog niet hebt bekeken. */
+  function next() {
+    if (stepNumber === TABS.length) return save({ close: true });
+    if (tab === "blokken" && !kind && unseenVariants.length > 0) return setShowOthers(true);
+    goToTab(TABS[stepNumber].id);
+  }
 
   const statusText = pending
     ? "Opslaan…"
@@ -686,7 +818,7 @@ export function Configurator({
                     <Input label="Naam 2" value={config.partner2} onChange={(v) => patch({ partner2: v })} />
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <Input label="Datum" type="date" value={config.date} onChange={(v) => v && patch({ date: v })} />
+                    <Input label="Datum bruiloft" type="date" value={config.date} onChange={(v) => v && patch({ date: v })} />
                     <Input
                       label="Starttijd"
                       hint="Voor het aftellen"
@@ -700,12 +832,30 @@ export function Configurator({
               )}
 
               {tab === "rsvp" && (
-                <RsvpEditor questions={config.rsvpQuestions ?? []} onChange={(rsvpQuestions) => patch({ rsvpQuestions })} />
+                <div className="space-y-8">
+                  {variantSwitcher}
+                  {variantSwitcher && activeVariant && (
+                    <p className="-mt-4 text-sm text-muted">
+                      Deze vragen krijgen alleen gasten uit de groep <strong className="font-medium text-ink">{activeVariant.name}</strong>. Wissel hierboven van groep om de vragen van een andere groep in te stellen.
+                    </p>
+                  )}
+                  <RsvpEditor questions={config.rsvpQuestions ?? []} onChange={(rsvpQuestions) => patch({ rsvpQuestions })} />
+                </div>
               )}
 
               {tab === "blokken" && (
                 <div className="space-y-8">
-                  {!kind && <VariantSwitcher variants={variants} activeId={invitationId} onOpen={openVariant} />}
+                  {variantSwitcher}
+                  {kind === "save_the_date" && (
+                    <div className="flex items-start gap-3 rounded-2xl border border-clay/30 bg-blush/40 p-4">
+                      <span className="mt-0.5 shrink-0 text-clay" aria-hidden="true">
+                        <Sparkle width={18} height={18} />
+                      </span>
+                      <p className="text-sm leading-relaxed">
+                        <strong className="font-medium">Tip: houd de Save the Date een teaser.</strong> We adviseren om er niet te veel in te zetten en niet al alles weg te geven. Namen, datum en locatie zijn genoeg. De rest bewaar je voor de echte uitnodiging. Je kunt wel extra blokken toevoegen als je dat wilt.
+                      </p>
+                    </div>
+                  )}
                   <div>
                     <p className="eyebrow text-clay">Actieve blokken ({activeBlocks.length})</p>
                     <ul className="mt-3 space-y-2.5">
@@ -713,7 +863,7 @@ export function Configurator({
                         const key = blockKey(b);
                         const fixed = FIXED.includes(b.type);
                         const open = openBlock === key;
-                        const meta = blockMeta(b.type);
+                        const meta = b.type === "text" && b.gift ? GIFT_META : blockMeta(b.type);
                         const removable = b.type === "text" || b.type === "image";
                         const movable = activeBlocks.filter((x) => !FIXED.includes(x.type));
                         const idx = movable.findIndex((x) => blockKey(x) === key);
@@ -802,7 +952,13 @@ export function Configurator({
                             </div>
                             {open && (
                               <div className="space-y-4 border-t border-line bg-cream/50 p-4 sm:p-5">
-                                <BlockFields block={b} themeStyle={theme.style} onChange={(p) => patchBlock(key, p)} />
+                                <BlockFields
+                                  block={b}
+                                  themeStyle={theme.style}
+                                  onChange={(p) => patchBlock(key, p)}
+                                  wishUrl={wishUrl}
+                                  details={kind ? { partner1: config.partner1, partner2: config.partner2, date: config.date, city: config.city } : undefined}
+                                />
                               </div>
                             )}
                           </li>
@@ -823,7 +979,7 @@ export function Configurator({
                               className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-muted/60 bg-cream/40 p-2.5 text-left transition hover:bg-cream"
                             >
                               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest">
-                                {BLOCK_META[x.type].icon({ width: 18, height: 18 })}
+                                {x.icon({ width: 18, height: 18 })}
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block font-medium">{x.label}</span>
@@ -879,7 +1035,7 @@ export function Configurator({
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => (stepNumber === TABS.length ? save({ close: true }) : goToTab(TABS[stepNumber].id))}
+                  onClick={next}
                   className="rounded-full bg-forest px-6 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep disabled:opacity-40"
                 >
                   {stepNumber === TABS.length
@@ -954,6 +1110,87 @@ export function Configurator({
           </aside>
         </div>
       </main>
+
+      {copyDialog && activeVariant && (
+        <CopyFromGroupDialog
+          mode={copyDialog}
+          targetName={activeVariant.name}
+          sources={copySources}
+          busy={copying}
+          error={copyError}
+          onPick={copyFrom}
+          onSkip={copyDialog === "first" ? startOwn : undefined}
+          onClose={() => {
+            if (copyDialog === "first") setPromptDismissed(true);
+            setCopyError(null);
+            setCopyDialog(null);
+          }}
+        />
+      )}
+
+      {showOthers && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/60 p-4 backdrop-blur-sm" onClick={() => setShowOthers(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="andere-groepen-titel"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-paper p-6 shadow-[0_30px_80px_-30px_rgb(31_36_32/0.6)]"
+          >
+            <h2 id="andere-groepen-titel" className="font-serif text-2xl font-medium">
+              Andere groepen nog niet bekeken
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/80">
+              Elke groep heeft zijn eigen uitnodiging. Je hebt de uitnodiging van {unseenVariants.length === 1 ? "deze groep" : "deze groepen"} nog niet bekeken of aangepast:
+            </p>
+            <ul className="mt-4 space-y-2">
+              {unseenVariants.map((v) => (
+                <li key={v.id}>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      setShowOthers(false);
+                      openVariant(v.id);
+                    }}
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-cream/60 px-4 py-3 text-left transition hover:border-forest/40 hover:bg-sage/50"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{v.name}</span>
+                      <span className="block text-xs text-muted">
+                        {v.guestCount} {v.guestCount === 1 ? "gast" : "gasten"}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-medium text-forest">Bekijk en pas aan</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-muted">
+              Wisselen kan ook altijd via "Uitnodiging voor" bovenaan de stap Blokken. Je wijzigingen worden eerst opgeslagen.
+            </p>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowOthers(false);
+                  goToTab(TABS[stepNumber].id);
+                }}
+                className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-medium transition hover:bg-cream"
+              >
+                Toch doorgaan
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowOthers(false)}
+                className="rounded-full bg-forest px-5 py-2.5 text-sm font-medium text-paper transition hover:bg-forest-deep"
+              >
+                Terug naar Blokken
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {fullPreview && (
         <div
@@ -1045,12 +1282,16 @@ function TextArea({
   value,
   onChange,
   rows = 4,
+  format = false,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   rows?: number;
+  /** Tekstvak met vet en schuin zichtbaar in het vak zelf (opgeslagen als **vet** en *schuin*). */
+  format?: boolean;
 }) {
+  if (format) return <RichEditor label={label} value={value} onChange={onChange} rows={rows} />;
   return (
     <label className="block">
       <span className="mb-2 block text-sm font-medium">{label}</span>
@@ -1344,13 +1585,40 @@ function PhotoField({
 
 // ---------- Velden per blok ----------
 
-function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: (p: Record<string, unknown>) => void; themeStyle?: string }) {
+function BlockFields({
+  block,
+  onChange,
+  themeStyle,
+  details,
+  wishUrl,
+}: {
+  block: Block;
+  onChange: (p: Record<string, unknown>) => void;
+  themeStyle?: string;
+  /** Alleen bij Save the Date en After Wedding: de namen, datum en plaats die hier te wijzigen zijn. */
+  details?: { partner1: string; partner2: string; date: string; city: string };
+  /** De link naar de wensenlijst; null = er is er nog geen, undefined = nog aan het laden. */
+  wishUrl?: string | null;
+}) {
   switch (block.type) {
     case "hero": {
       const tag = themeStyle ? HERO_TAGLINES[themeStyle] : undefined;
       return (
         <>
-          <Input label="Kleine tekst boven de namen" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          <Input label={details ? "Titel" : "Kleine tekst boven de namen"} value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
+          {details && (
+            <>
+              <Row>
+                <Input label="Naam 1" value={details.partner1} onChange={(v) => onChange({ partner1: v })} />
+                <Input label="Naam 2" value={details.partner2} onChange={(v) => onChange({ partner2: v })} />
+              </Row>
+              <Row>
+                <Input label="Datum" type="date" value={details.date} onChange={(v) => v && onChange({ date: v })} />
+                <Input label="Locatie" value={details.city} onChange={(v) => onChange({ city: v })} />
+              </Row>
+              <p className="text-xs text-muted">Wijzigingen hier gelden alleen voor deze pagina. Jullie trouwuitnodiging blijft zoals hij is.</p>
+            </>
+          )}
           {themeStyle === "reis" && (
             <>
               <Input label="Kleine titel bovenaan het ticket" value={block.label ?? ""} hint="Leeg laten voor de standaardtekst: Huwelijksticket." onChange={(v) => onChange({ label: v })} />
@@ -1416,17 +1684,38 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Kleine tekst" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
             <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
-          <TextArea label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
+          <TextArea format label="Jullie verhaal" value={block.text} onChange={(v) => onChange({ text: v })} />
           <PhotoField value={resolvePhoto(block.photo, STORY_PLACEHOLDER)} onChange={(url) => onChange({ photo: storePhoto(url) })} />
           <PhotoTone block={block} themeStyle={themeStyle} onChange={onChange} />
         </>
       );
 
     case "text":
+      if (block.gift) {
+        return (
+          <>
+            <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
+            <TextArea format label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
+            <Input
+              label="Tekst op de knop"
+              hint='Leeg = "Bekijk meer"'
+              value={block.buttonLabel ?? ""}
+              onChange={(v) => onChange({ buttonLabel: v.slice(0, 40) })}
+            />
+            {wishUrl === null ? (
+              <p role="alert" className="text-sm text-clay">
+                Je hebt nog geen wensenlijst, dus gasten zien nog geen knop. <Link href="/wensenlijst" target="_blank" className="underline underline-offset-2">Maak eerst je wensenlijst</Link> en sla daarna deze uitnodiging nog een keer op.
+              </p>
+            ) : (
+              <p className="text-xs text-muted">De knop gaat automatisch naar jullie wensenlijst. Je hoeft hier geen link in te vullen.</p>
+            )}
+          </>
+        );
+      }
       return (
         <>
           <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
-          <TextArea label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
+          <TextArea format label="Beschrijving" value={block.text} onChange={(v) => onChange({ text: v })} rows={5} />
           <fieldset className="space-y-4 rounded-2xl border border-line bg-paper p-4">
             <legend className="px-1 text-sm font-medium">Knop naar een andere pagina</legend>
             <Row>
@@ -1476,6 +1765,13 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
     case "program": {
       const setItem = (i: number, p: Partial<ProgramItem>) =>
         onChange({ items: block.items.map((it, idx) => (idx === i ? { ...it, ...p } : it)) });
+      const moveItem = (i: number, dir: -1 | 1) => {
+        const j = i + dir;
+        if (j < 0 || j >= block.items.length) return;
+        const items = [...block.items];
+        [items[i], items[j]] = [items[j], items[i]];
+        onChange({ items });
+      };
       return (
         <>
           <Row>
@@ -1484,23 +1780,51 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
           </Row>
           <div className="space-y-3">
             {block.items.map((it, i) => (
-              <div key={i} className="rounded-2xl border border-line bg-paper p-3">
-                <div className="grid grid-cols-[8rem_1fr] gap-3">
-                  <Input label="Tijd" type="time" value={it.time} onChange={(v) => setItem(i, { time: v })} />
-                  <Input label="Onderdeel" value={it.title} onChange={(v) => setItem(i, { title: v })} />
-                </div>
-                <div className="mt-3 flex items-end gap-3">
-                  <div className="min-w-0 flex-1">
-                    <Input label="Toelichting" value={it.subtitle} onChange={(v) => setItem(i, { subtitle: v })} />
-                  </div>
+              <div key={i} className="flex overflow-hidden rounded-2xl border border-line bg-paper">
+                {/* Volgorde: een eigen strook langs de rand van het onderdeel, los van de invulvelden */}
+                <div className="flex w-12 shrink-0 flex-col items-center justify-center gap-1 border-r border-line bg-cream/60 py-2" role="group" aria-label={`Volgorde van onderdeel ${i + 1}`}>
                   <button
                     type="button"
-                    onClick={() => onChange({ items: block.items.filter((_, idx) => idx !== i) })}
-                    aria-label="Onderdeel verwijderen"
-                    className="grid size-11 shrink-0 place-items-center rounded-full text-clay hover:bg-blush/60"
+                    disabled={i === 0}
+                    onClick={() => moveItem(i, -1)}
+                    aria-label="Onderdeel omhoog verplaatsen"
+                    title="Omhoog"
+                    className="grid size-9 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-forest/40 hover:bg-sage/60 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-paper"
                   >
-                    <TrashIcon width={18} height={18} />
+                    <ChevronDownIcon width={18} height={18} className="rotate-180" />
                   </button>
+                  <span className="text-xs font-medium text-muted" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={i === block.items.length - 1}
+                    onClick={() => moveItem(i, 1)}
+                    aria-label="Onderdeel omlaag verplaatsen"
+                    title="Omlaag"
+                    className="grid size-9 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-forest/40 hover:bg-sage/60 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-paper"
+                  >
+                    <ChevronDownIcon width={18} height={18} />
+                  </button>
+                </div>
+                <div className="min-w-0 flex-1 p-3">
+                  <div className="grid grid-cols-[8rem_1fr] gap-3">
+                    <Input label="Tijd" type="time" value={it.time} onChange={(v) => setItem(i, { time: v })} />
+                    <Input label="Onderdeel" value={it.title} onChange={(v) => setItem(i, { title: v })} />
+                  </div>
+                  <div className="mt-3 flex items-end gap-3">
+                    <div className="min-w-0 flex-1">
+                      <Input label="Toelichting" value={it.subtitle} onChange={(v) => setItem(i, { subtitle: v })} />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onChange({ items: block.items.filter((_, idx) => idx !== i) })}
+                      aria-label="Onderdeel verwijderen"
+                      className="grid size-11 shrink-0 place-items-center rounded-full text-clay hover:bg-blush/60"
+                    >
+                      <TrashIcon width={18} height={18} />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -1568,7 +1892,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Kleine tekst" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
             <Input label="Dresscode" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
-          <TextArea label="Toelichting" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
+          <TextArea format label="Toelichting" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
           <div>
             <p className="mb-2 text-sm font-medium">Kleurenpalet</p>
             <div className="flex flex-wrap items-center gap-3">
@@ -1613,7 +1937,7 @@ function BlockFields({ block, onChange, themeStyle }: { block: Block; onChange: 
             <Input label="Kleine tekst" value={block.eyebrow} onChange={(v) => onChange({ eyebrow: v })} />
             <Input label="Titel" value={block.title} onChange={(v) => onChange({ title: v })} />
           </Row>
-          <TextArea label="Tekst" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
+          <TextArea format label="Tekst" value={block.text} onChange={(v) => onChange({ text: v })} rows={3} />
           <Input label="Tekst op de knop" value={block.buttonLabel} onChange={(v) => onChange({ buttonLabel: v })} />
         </>
       );

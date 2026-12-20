@@ -8,6 +8,7 @@ import {
   MAX_RSVP_QUESTIONS,
   QUESTION_TYPES,
   RSVP_PRESETS,
+  dependsOn,
   questionFromPreset,
   type RsvpPreset,
   type RsvpQuestion,
@@ -67,7 +68,8 @@ export function RsvpEditor({
   }
 
   function remove(id: string) {
-    onChange(questions.filter((q) => q.id !== id));
+    // Vragen die alleen bij een antwoord op deze vraag verschenen, worden weer gewone vragen.
+    onChange(questions.filter((q) => q.id !== id).map((q) => (q.showIf?.id === id ? { ...q, showIf: undefined } : q)));
     if (openId === id) setOpenId(null);
   }
 
@@ -84,7 +86,7 @@ export function RsvpEditor({
   return (
     <div className="space-y-8">
       <div>
-        <p className="eyebrow text-clay">Altijd in het formulier</p>
+        <p className="eyebrow text-clay">Standaard in formulier, niet te verwijderen</p>
         <ul className="mt-3 space-y-2.5">
           <LockedRow title="Voor- en achternaam" hint="Zo weten jullie wie er reageert. Kan niet worden verwijderd." />
           <LockedRow title="Kom je wel of niet?" hint="Ja of nee. Heeft een gast een +1, dan vragen we ook of die meekomt." />
@@ -157,6 +159,7 @@ export function RsvpEditor({
                       <span className="block truncate text-sm text-muted">
                         {typeLabel(q)}
                         {q.required ? " · verplicht" : ""}
+                        {conditionLabel(q, questions)}
                       </span>
                     </span>
                     <ChevronDownIcon width={16} height={16} className={`shrink-0 text-muted transition ${open ? "rotate-180" : ""}`} />
@@ -174,7 +177,7 @@ export function RsvpEditor({
                     <TrashIcon width={17} height={17} />
                   </button>
                 </div>
-                {open && <QuestionFields q={q} onChange={(p) => patch(q.id, p)} />}
+                {open && <QuestionFields q={q} questions={questions} onChange={(p) => patch(q.id, p)} />}
               </li>
             );
           })}
@@ -247,6 +250,13 @@ function typeLabel(q: RsvpQuestion) {
   return q.type === "choice" ? `${t} · ${q.options?.filter((o) => o.trim()).length ?? 0} opties` : t;
 }
 
+/** " · alleen bij: <vraag> = <antwoord>" voor een vraag met een voorwaarde. */
+function conditionLabel(q: RsvpQuestion, all: RsvpQuestion[]) {
+  if (!q.showIf) return "";
+  const src = all.find((x) => x.id === q.showIf!.id);
+  return src ? ` · alleen bij "${src.label}": ${q.showIf.answer}` : "";
+}
+
 function LockedRow({ title, hint }: { title: string; hint: string }) {
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-line bg-cream/60 p-2.5 pr-4">
@@ -275,8 +285,15 @@ function MiniMove({ dir, disabled, onClick }: { dir: -1 | 1; disabled: boolean; 
   );
 }
 
-function QuestionFields({ q, onChange }: { q: RsvpQuestion; onChange: (p: Partial<RsvpQuestion>) => void }) {
+function QuestionFields({ q, questions, onChange }: { q: RsvpQuestion; questions: RsvpQuestion[]; onChange: (p: Partial<RsvpQuestion>) => void }) {
   const isDietary = q.id === DIETARY_ID;
+  // Alleen keuzevragen en ja/nee-vragen kunnen een voorwaarde zijn, en nooit een vraag die zelf van deze vraag afhangt.
+  const byId = new Map(questions.map((x) => [x.id, x]));
+  const sources = questions.filter((x) => x.id !== q.id && x.id !== DIETARY_ID && (x.type === "choice" || x.type === "yesno") && !dependsOn(x.id, q.id, byId));
+  const answersOf = (s: RsvpQuestion) => (s.type === "yesno" ? ["Ja", "Nee"] : (s.options ?? []).filter((o) => o.trim()));
+  const source = q.showIf ? byId.get(q.showIf.id) : undefined;
+  const sourceAnswers = source ? answersOf(source) : [];
+  const brokenCondition = !!q.showIf && (!source || !sourceAnswers.includes(q.showIf.answer));
   const options = q.options ?? [];
   const filled = options.filter((o) => o.trim()).length;
 
@@ -355,6 +372,54 @@ function QuestionFields({ q, onChange }: { q: RsvpQuestion; onChange: (p: Partia
           )}
         </div>
       )}
+
+      <div>
+        <p className="mb-2 text-sm font-medium">Laat deze vraag alleen zien bij reactie op andere vraag met</p>
+        {sources.length === 0 ? (
+          <p className="text-sm text-muted">Voeg eerst een keuzevraag of ja/nee-vraag toe. Daarop kun je deze vraag laten afhangen.</p>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <select
+              aria-label="Andere vraag"
+              value={q.showIf?.id ?? ""}
+              onChange={(e) => {
+                const s = sources.find((x) => x.id === e.target.value);
+                onChange({ showIf: s ? { id: s.id, answer: answersOf(s)[0] ?? "" } : undefined });
+              }}
+              className="field"
+            >
+              <option value="">Altijd tonen</option>
+              {sources.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            {q.showIf && (
+              <select
+                aria-label="Antwoord op die vraag"
+                value={sourceAnswers.includes(q.showIf.answer) ? q.showIf.answer : ""}
+                onChange={(e) => onChange({ showIf: { id: q.showIf!.id, answer: e.target.value } })}
+                className="field"
+              >
+                <option value="" disabled>
+                  Kies een antwoord
+                </option>
+                {sourceAnswers.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        )}
+        {brokenCondition && (
+          <p role="alert" className="mt-2 text-sm text-clay">
+            Het gekozen antwoord of de andere vraag bestaat niet meer. Kies opnieuw, anders wordt deze vraag altijd getoond.
+          </p>
+        )}
+      </div>
 
       <div className="flex items-center justify-between gap-4">
         <span className="text-sm font-medium">

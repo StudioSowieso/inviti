@@ -5,7 +5,11 @@ type Db = Awaited<ReturnType<typeof createClient>>;
 export const DAY_GROUP = "Dag-gasten";
 export const EVENING_GROUP = "Avond-gasten";
 
-export type Variant = { id: string; groupId: string; name: string; guestCount: number };
+export type Variant = { id: string; groupId: string; name: string; guestCount: number; /** false = automatisch gemaakte kopie die nog nooit is aangepast. */ customized: boolean };
+
+function isUncustomized(config: unknown) {
+  return typeof config === "object" && config !== null && (config as { customized?: unknown }).customized === false;
+}
 
 type InvRow = { id: string; group_id: string | null; theme_slug: string; config: unknown };
 
@@ -39,7 +43,12 @@ export async function ensureVariants(supabase: Db, userId: string): Promise<{ va
   async function addVariant(gid: string) {
     const { data } = await supabase
       .from("invitations")
-      .insert({ owner_id: userId, group_id: gid, theme_slug: base.theme_slug, config: base.config })
+      .insert({
+        owner_id: userId,
+        group_id: gid,
+        theme_slug: base.theme_slug,
+        config: { ...(typeof base.config === "object" && base.config ? (base.config as Record<string, unknown>) : {}), customized: false },
+      })
       .select("id, group_id, theme_slug, config")
       .single();
     if (data) rows.push(data as InvRow);
@@ -66,7 +75,7 @@ export async function ensureVariants(supabase: Db, userId: string): Promise<{ va
     .filter((r) => r.group_id)
     .map((r) => {
       const g = allGroups.find((x) => x.id === r.group_id);
-      return { id: r.id, groupId: r.group_id as string, name: g?.name ?? "Groep", guestCount: counts.get(r.group_id as string) ?? 0 };
+      return { id: r.id, groupId: r.group_id as string, name: g?.name ?? "Groep", guestCount: counts.get(r.group_id as string) ?? 0, customized: !isUncustomized(r.config) };
     });
   return { variants, rows };
 }

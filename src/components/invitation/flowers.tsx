@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -310,7 +311,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
             )}
           </div>
           <p className={`mt-8 text-center ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </FSection>
       );
@@ -329,7 +330,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
           {block.title && <SectionHead title={block.title} />}
           {block.text && (
             <p className={`mt-6 text-center ${body}`} style={{ color: col("muted") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>
@@ -384,7 +385,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
         <FSection type="dresscode" bg="surface" corners={corners} seed={index * 5 + 2} className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
           <p className={`mx-auto mt-5 max-w-[16rem] ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-6 flex justify-center gap-3">
@@ -401,7 +402,7 @@ export function FlowersBlockSection({ block, config, index }: { block: Block; co
         <FSection type="rsvp" bg="background" corners={corners} seed={index * 5 + 2} className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
           <p className={`mx-auto mt-5 max-w-[16rem] ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           <div className="mt-6">
             <PillButton>{block.buttonLabel}</PillButton>

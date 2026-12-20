@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { contrast } from "@/lib/contrast";
 import { fontStack } from "@/lib/invitation/fonts";
 import type { InvitationTheme, ThemeColors } from "@/lib/invitation/types";
-import { DIETARY_ID, type RsvpQuestion } from "@/lib/rsvp-questions";
+import { DIETARY_ID, isQuestionVisible, type RsvpQuestion } from "@/lib/rsvp-questions";
 import type { RsvpLookup, RsvpStatusCode } from "@/lib/rsvp";
 import { lookupRsvp, submitRsvp } from "./actions";
 
@@ -110,13 +110,15 @@ export function RsvpSheet({
     else setError(MESSAGES[r.status] ?? MESSAGES.error!);
   }
 
+  const visibleQuestions = questions.filter((q) => isQuestionVisible(q, questions, answers));
+
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (busy || preview) return;
     if (attending === null) return setError("Laat even weten of je komt.");
     if (attending && guest?.plusOneName && plusOne === null) return setError(`Laat ook weten of ${guest.plusOneName} meekomt.`);
     if (attending) {
-      const missing = questions.find((q) => q.required && !(q.id === DIETARY_ID ? dietary : (answers[q.id] ?? "")).trim());
+      const missing = visibleQuestions.find((q) => q.required && !(q.id === DIETARY_ID ? dietary : (answers[q.id] ?? "")).trim());
       if (missing) return setError(`Vul nog even in: ${missing.label}`);
     }
     setBusy(true);
@@ -125,8 +127,9 @@ export function RsvpSheet({
       name: guest?.via === "group" ? name : undefined,
       attending,
       plusOne: plusOne === true,
-      dietary: attending ? dietary : "",
-      answers: attending ? answers : {},
+      dietary: attending && visibleQuestions.some((q) => q.id === DIETARY_ID) ? dietary : "",
+      // Antwoorden op vragen die de gast niet te zien kreeg (bijvoorbeeld na een gewijzigd antwoord) sturen we niet mee.
+      answers: attending ? Object.fromEntries(visibleQuestions.filter((q) => q.id !== DIETARY_ID).map((q) => [q.id, answers[q.id] ?? ""]).filter(([, v]) => v)) : {},
     }).catch(() => ({ status: "error" as const }));
     setBusy(false);
     if (r.status === "ok") setStep("done");
@@ -248,7 +251,7 @@ export function RsvpSheet({
                 />
               )}
               {attending &&
-                questions.map((q) => (
+                visibleQuestions.map((q) => (
                   <QuestionField
                     key={q.id}
                     q={q}

@@ -104,6 +104,10 @@ function GroupField({ groups, initial }: { groups: string[]; initial: string }) 
 export function GuestForm({ groups, guest }: { groups: string[]; guest?: GuestDefaults }) {
   const [state, formAction, pending] = useActionState(guest ? updateGuest.bind(null, guest.id) : addGuest, initialState);
 
+  // De introducee wordt als één naam opgeslagen; het eerste woord is de voornaam, de rest de achternaam.
+  const [plusOneFirst, ...plusOneRest] = (guest?.plusOne ?? "").trim().split(/\s+/);
+  const plusOneLast = plusOneRest.join(" ");
+
   return (
     <form action={formAction} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -112,7 +116,11 @@ export function GuestForm({ groups, guest }: { groups: string[]; guest?: GuestDe
       </div>
       <Field label="E-mailadres" name="email" defaultValue={guest?.email} type="email" placeholder="jasmijn@voorbeeld.nl" autoComplete="off" />
       <Field label="Mobiel nummer" name="phone" defaultValue={guest?.phone} type="tel" placeholder="06 12345678" autoComplete="off" />
-      <Field label="Introducée" name="plus_one_name" defaultValue={guest?.plusOne} placeholder="Joost" hint="Optioneel" help="Degene die de gast mag meenemen" />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Voornaam introducée" name="plus_one_first_name" defaultValue={plusOneFirst} placeholder="Joost" hint="Optioneel" autoComplete="off" />
+        <Field label="Achternaam introducée" name="plus_one_last_name" defaultValue={plusOneLast} placeholder="Smit" hint="Optioneel" autoComplete="off" />
+      </div>
+      <p className="-mt-3 text-xs text-muted">Degene die de gast mag meenemen</p>
       <GroupField groups={groups} initial={guest?.group ?? ""} />
       <Field label="Dieetwensen" name="dietary" defaultValue={guest?.dietary} placeholder="Geen" />
 

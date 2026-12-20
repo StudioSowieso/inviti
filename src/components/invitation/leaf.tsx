@@ -1,12 +1,13 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
 import { formatDateDots, formatDateLong, nameScale } from "@/lib/invitation/format";
 import type { Block, BlockType, InvitationConfig, ThemeColors } from "@/lib/invitation/types";
-import { ChapelIcon, EnvelopeIcon, NatureCountdown, programIcon } from "./nature";
+import { EnvelopeIcon, LocationPinIcon, NatureCountdown, programIcon } from "./nature";
 import { blockKey, mapsHref } from "@/lib/invitation/format";
 
 /**
@@ -370,7 +371,7 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
             </div>
           </div>
           <p className={`mt-9 text-center ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </LSection>
       );
@@ -388,7 +389,7 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
           {block.title && <SectionHead eyebrow="" title={block.title} />}
           {block.text && (
             <p className={`mt-9 text-center ${body}`} style={{ color: col("muted") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>
@@ -443,7 +444,7 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
       return (
         <LSection type="location" bg="surface" className="text-center">
           <div className="flex justify-center" style={{ color: col("accent") }}>
-            <ChapelIcon size={58} />
+            <LocationPinIcon size={58} />
           </div>
           <div className="mt-5">
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
@@ -468,7 +469,7 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
           >
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
             <p className={`mx-auto mt-5 max-w-[16rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
             {block.colors.length > 0 && (
               <div className="mt-6 flex justify-center gap-3">
@@ -495,7 +496,7 @@ export function LeafBlockSection({ block, config }: { block: Block; config: Invi
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
           </div>
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           <div className="mt-6">
             <PillButton>{block.buttonLabel}</PillButton>

@@ -170,7 +170,7 @@ async function readGuestForm(
       last_name: clean(formData.get("last_name")),
       email,
       phone: clean(formData.get("phone")),
-      plus_one_name: clean(formData.get("plus_one_name")),
+      plus_one_name: [clean(formData.get("plus_one_first_name")), clean(formData.get("plus_one_last_name"))].filter(Boolean).join(" ") || null,
       dietary: clean(formData.get("dietary")),
       group_id: groupId,
     },

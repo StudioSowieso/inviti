@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -273,7 +274,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
         <Section type="story" index={index}>
           <Head eyebrow={block.eyebrow} title={block.title} />
           <BourgPhoto src={block.photo} />
-          <Body className="mt-8">{block.text}</Body>
+          <Body className="mt-8">{rich(block.text)}</Body>
         </Section>
       );
 
@@ -288,7 +289,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
       return (
         <Section type={blockKey(block)} index={index}>
           {block.title && <Head title={block.title} />}
-          {block.text && <Body className="mt-5">{block.text}</Body>}
+          {block.text && <Body className="mt-5">{rich(block.text)}</Body>}
           <TextCta block={block}>
             {(cta) => (
               <PillButton href={cta.href}>
@@ -345,7 +346,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
       return (
         <Section type="dresscode" index={index}>
           <Head eyebrow={block.eyebrow} title={block.title} />
-          <Body className="mt-5">{block.text}</Body>
+          <Body className="mt-5">{rich(block.text)}</Body>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-3">
               {block.colors.map((c, i) => (
@@ -364,7 +365,7 @@ export function BourgBlockSection({ block, config, index = 0 }: { block: Block; 
       return (
         <Section type="rsvp" index={index}>
           <Head eyebrow={block.eyebrow} title={block.title} />
-          <Body className="mt-5">{block.text}</Body>
+          <Body className="mt-5">{rich(block.text)}</Body>
           <div className="mt-6">
             <PillButton>{block.buttonLabel}</PillButton>
           </div>

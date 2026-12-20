@@ -46,6 +46,20 @@ export function newTextBlock(id = makeBlockId()): Block {
   };
 }
 
+/** Het blok Cadeauwensen: een tekstblok waarvan de knop naar de wensenlijst van het bruidspaar gaat. */
+export function newGiftBlock(wishlistUrl = "", id = makeBlockId()): Block {
+  return {
+    type: "text",
+    id,
+    enabled: true,
+    gift: true,
+    title: "Cadeauwensen",
+    text: "Jullie aanwezigheid is het mooiste cadeau. Willen jullie ons toch iets geven? Op onze wensenlijst vind je een paar ideeën.",
+    buttonLabel: "Bekijk onze wensenlijst",
+    buttonUrl: wishlistUrl,
+  };
+}
+
 export function newImageBlock(id = makeBlockId()): Block {
   return { type: "image", id, enabled: true, photo: "", caption: "" };
 }
@@ -141,7 +155,7 @@ function normalizeBlock(base: Block, raw: Record<string, unknown>): Block {
 
   switch (base.type) {
     case "hero":
-      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: optStr(raw.tagline, 60), label: optStr(raw.label, 40), detail: optStr(raw.detail, 30), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined };
+      return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), tagline: optStr(raw.tagline, 60), label: optStr(raw.label, 40), detail: optStr(raw.detail, 30), photo: optionalPhoto(raw.photo), bw: typeof raw.bw === "boolean" ? raw.bw : undefined, partner1: optStr(raw.partner1, 60), partner2: optStr(raw.partner2, 60), date: typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : undefined, city: optStr(raw.city, 80) };
     case "countdown":
       return { ...base, enabled, eyebrow: str(raw.eyebrow, base.eyebrow, 80), title: str(raw.title, base.title, 120) };
     case "story":
@@ -243,6 +257,7 @@ export function mergeBlocks(rawList: unknown, base: Block[]): Block[] {
               text: str(rb.text, ""),
               buttonLabel: str(rb.buttonLabel, "", 40),
               buttonUrl: normalizeLinkUrl(rb.buttonUrl),
+              gift: rb.gift === true ? true : undefined,
             }
           : { type: "image", id, enabled, photo: photoUrl(rb.photo), caption: str(rb.caption, "", 200), bw: typeof rb.bw === "boolean" ? rb.bw : undefined },
       );
@@ -288,5 +303,6 @@ export function normalizeConfig(raw: unknown, prefill: Prefill = {}): Invitation
     palette: typeof raw.palette === "string" && /^[a-z0-9-]{1,30}$/.test(raw.palette) ? raw.palette : "standaard",
     blocks,
     rsvpQuestions: normalizeRsvpQuestions(raw.rsvpQuestions),
+    ...(typeof raw.customized === "boolean" ? { customized: raw.customized } : {}),
   };
 }

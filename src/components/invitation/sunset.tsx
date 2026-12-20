@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { InvHeading } from "./inv-title";
@@ -226,7 +227,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
                 )}
               </div>
               <p className={`mx-auto mt-6 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
-                {block.text}
+                {rich(block.text)}
               </p>
             </div>
           </WavyCard>
@@ -249,7 +250,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
             {block.title && <SerifTitle>{block.title}</SerifTitle>}
             {block.text && (
               <p className={`mx-auto mt-4 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
-                {block.text}
+                {rich(block.text)}
               </p>
             )}
             <TextCta block={block}>
@@ -322,7 +323,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
             <div style={{ color: col("buttonText") }}>
               {block.eyebrow && <p className={`mb-2 text-[0.52rem] opacity-80 ${CAPS}`}>{block.eyebrow}</p>}
               <SerifTitle color="buttonText">{block.title}</SerifTitle>
-              <p className={`mx-auto mt-4 max-w-[16rem] ${body}`}>{block.text}</p>
+              <p className={`mx-auto mt-4 max-w-[16rem] ${body}`}>{rich(block.text)}</p>
               {block.colors.length > 0 && (
                 <div className="mt-6 flex justify-center gap-3">
                   {block.colors.map((c, i) => (
@@ -342,7 +343,7 @@ export function SunsetBlockSection({ block, config, index }: { block: Block; con
             {block.eyebrow && <Eyebrow>{block.eyebrow}</Eyebrow>}
             <SerifTitle size="2rem">{block.title}</SerifTitle>
             <p className={`mx-auto mt-3 max-w-[15rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
             <div className="mt-6">
               <Button>{block.buttonLabel}</Button>

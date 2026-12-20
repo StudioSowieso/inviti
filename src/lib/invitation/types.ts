@@ -75,7 +75,7 @@ export type ProgramItem = { time: string; title: string; subtitle: string };
 
 /** `photo` (optioneel) is de achtergrondfoto van het beginscherm in thema's die dat ondersteunen (zoals "lago"). */
 /** `bw` (optioneel) bij blokken met een foto: true = zwart-wit, false = kleur, leeg = de standaard van het thema. */
-export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; /** Slotregel onderaan de hero (ticket bij "Jullie reis", "good times to follow" bij "Funky"); leeg of afwezig = standaardtekst. */ tagline?: string; /** Kleine titel bovenaan het ticket van "Jullie reis"; leeg = standaardtekst. */ label?: string; /** Tekst achter "Klasse" op het ticket van "Jullie reis"; leeg = standaardtekst. */ detail?: string; photo?: string; bw?: boolean };
+export type HeroBlock = { type: "hero"; enabled: boolean; eyebrow: string; /** Slotregel onderaan de hero (ticket bij "Jullie reis", "good times to follow" bij "Funky"); leeg of afwezig = standaardtekst. */ tagline?: string; /** Kleine titel bovenaan het ticket van "Jullie reis"; leeg = standaardtekst. */ label?: string; /** Tekst achter "Klasse" op het ticket van "Jullie reis"; leeg = standaardtekst. */ detail?: string; photo?: string; bw?: boolean; /** Alleen bij Save the Date en After Wedding: eigen namen, datum (YYYY-MM-DD) en plaats in plaats van die van de trouwuitnodiging; leeg = overnemen. */ partner1?: string; partner2?: string; date?: string; city?: string };
 export type CountdownBlock = { type: "countdown"; enabled: boolean; eyebrow: string; title: string };
 /** `photo` is de openbare URL van een geüploade foto in de bucket "invitation-photos" (leeg = geen foto). */
 export type StoryBlock = { type: "story"; enabled: boolean; eyebrow: string; title: string; text: string; photo?: string; bw?: boolean };
@@ -120,7 +120,7 @@ export type RsvpBlock = {
  * Een extra tekstblok met een titel en een beschrijving. Er kunnen er meerdere zijn; `id` onderscheidt ze.
  * `buttonUrl` (optioneel) geeft een knop naar een andere pagina; `buttonLabel` is de tekst erop.
  */
-export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string };
+export type TextBlock = { type: "text"; id: string; enabled: boolean; title: string; text: string; buttonLabel?: string; buttonUrl?: string; /** Cadeauwensen: de knop wijst automatisch naar de wensenlijst (de link wordt bij het opslaan ingevuld). */ gift?: boolean };
 /** Een extra afbeelding (foto uit de eigen bucket) met een optioneel bijschrift. Er kunnen er meerdere zijn. */
 export type ImageBlock = { type: "image"; id: string; enabled: boolean; photo: string; caption: string; bw?: boolean };
 export type FooterBlock = { type: "footer"; enabled: boolean; closing: string; contactEmail: string; /** Tekst voor het e-mailadres; leeg = "Vragen? mail naar". */ contactLabel?: string };
@@ -164,6 +164,11 @@ export type InvitationConfig = {
   palette: string;
   /** Volgorde van de blokken; hero staat altijd eerst en footer altijd laatst. */
   blocks: Block[];
+  /**
+   * Alleen bij uitnodigingen per groep: false = automatisch gemaakt als kopie en nog nooit aangepast.
+   * true = de gebruiker heeft deze uitnodiging opgeslagen; afwezig = oudere uitnodiging.
+   */
+  customized?: boolean;
   /** Eigen vragen in het RSVP-formulier; ontbreekt het veld (oudere uitnodiging), dan geldt de standaardvraag. */
   rsvpQuestions?: RsvpQuestion[];
 };

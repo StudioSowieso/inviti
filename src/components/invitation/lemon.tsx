@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -341,7 +342,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
         <Card type="story">
           <Head eyebrow={block.eyebrow} title={block.title} />
           <LemonPhoto src={block.photo} />
-          <Body className="mt-8">{block.text}</Body>
+          <Body className="mt-8">{rich(block.text)}</Body>
         </Card>
       );
 
@@ -356,7 +357,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
       return (
         <Card type={blockKey(block)}>
           {block.title ? <Head title={block.title} /> : <LemonSprig className="mx-auto" />}
-          {block.text && <Body className="mt-5">{block.text}</Body>}
+          {block.text && <Body className="mt-5">{rich(block.text)}</Body>}
           <TextCta block={block}>
             {(cta) => (
               <PillButton href={cta.href}>
@@ -414,7 +415,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
       return (
         <Card type="dresscode">
           <Head eyebrow={block.eyebrow} title={block.title} />
-          <Body className="mt-5">{block.text}</Body>
+          <Body className="mt-5">{rich(block.text)}</Body>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-2.5">
               {block.colors.map((c, i) => (
@@ -429,7 +430,7 @@ export function LemonBlockSection({ block, config }: { block: Block; config: Inv
       return (
         <Card type="rsvp">
           <Head eyebrow={block.eyebrow} title={block.title} />
-          <Body className="mt-5">{block.text}</Body>
+          <Body className="mt-5">{rich(block.text)}</Body>
           <div className="mt-6">
             <PillButton>{block.buttonLabel}</PillButton>
           </div>

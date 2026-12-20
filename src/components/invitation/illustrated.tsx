@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -219,7 +220,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
             <Title title={block.title} eyebrow={block.eyebrow} tone="paper" />
           </div>
           <Text tone="paper" className="mt-[6cqw]">
-            {block.text}
+            {rich(block.text)}
           </Text>
         </Wrap>
       );
@@ -242,7 +243,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
                 {block.title}
               </InvHeading>
             )}
-            {block.text && <Text tone="paper" className="mt-[5cqw]">{block.text}</Text>}
+            {block.text && <Text tone="paper" className="mt-[5cqw]">{rich(block.text)}</Text>}
             <TextCta block={block}>
               {(cta) => (
                 <Button tone="paper" href={cta.href}>
@@ -300,7 +301,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
         <Wrap type="dresscode" tone="paper" pad="8cqw 9cqw 16cqw">
           <Bow className="mx-auto inv-sway-soft" style={{ width: "22cqw", color: col("text"), marginBottom: "6cqw" }} />
           <Title title={block.title} eyebrow={block.eyebrow} tone="paper" size={11} />
-          <Text tone="paper" className="mt-[6cqw]">{block.text}</Text>
+          <Text tone="paper" className="mt-[6cqw]">{rich(block.text)}</Text>
           {block.colors.length > 0 && (
             <div className="flex justify-center" style={{ gap: "3.4cqw", marginTop: "8cqw" }}>
               {block.colors.map((c, i) => (
@@ -316,7 +317,7 @@ export function IllustratedBlockSection({ block, config }: { block: Block; confi
         <Wrap type="rsvp" tone="sky" pad="15cqw 8cqw 14cqw">
           <Title title={block.title} eyebrow={block.eyebrow} tone="sky" size={12} />
           <p className="mx-auto whitespace-pre-line" style={{ ...body, color: col("text"), fontSize: "4.2cqw", lineHeight: 1.7, maxWidth: "74cqw", marginTop: "6cqw" }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           <div style={{ marginTop: "9cqw" }}>
             <Button tone="sky">{block.buttonLabel}</Button>

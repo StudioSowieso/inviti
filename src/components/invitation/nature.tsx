@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
@@ -160,19 +161,24 @@ function LineIcon({ children, size = 44, className = "" }: { children: ReactNode
   );
 }
 
-export function ChapelIcon(p: { size?: number; className?: string }) {
+/** Algemene locatiemarker, voor elke soort plek (kerk, zaal, tuin, strand, ...). */
+export function LocationPinIcon(p: { size?: number; className?: string }) {
   return (
     <LineIcon {...p}>
-      <path d="M24 3v7M21.5 5.5h5" />
-      <path d="m18 18 6-7 6 7" />
-      <path d="M18 18v22M30 18v22" />
-      <path d="m18 28-7 3.5V40M30 28l7 3.5V40" />
-      <path d="M6 40h36" />
-      <path d="M21.5 40v-6.5a2.5 2.5 0 0 1 5 0V40" />
-      <circle cx="24" cy="23.5" r="2.2" />
-      <path d="M4.5 40v-5M43.5 40v-5" />
-      <ellipse cx="4.5" cy="30.5" rx="3" ry="5" />
-      <ellipse cx="43.5" cy="30.5" rx="3" ry="5" />
+      <path d="M24 43s-13-12.2-13-22a13 13 0 0 1 26 0c0 9.8-13 22-13 22Z" />
+      <circle cx="24" cy="21" r="5" />
+      <path d="M15 45.5h18" />
+    </LineIcon>
+  );
+}
+
+/** Twee in elkaar grijpende ringen: past bij elke ceremonie, ongeacht waar of hoe. */
+function RingsIcon(p: { size?: number; className?: string }) {
+  return (
+    <LineIcon {...p}>
+      <circle cx="18" cy="30" r="10" />
+      <circle cx="30" cy="30" r="10" />
+      <path d="m18 8 3 4-3 4-3-4z" />
     </LineIcon>
   );
 }
@@ -244,7 +250,7 @@ export function EnvelopeIcon(p: { size?: number; className?: string }) {
 /** Kiest een lijnicoon bij een programma-onderdeel op basis van de titel. */
 export function programIcon(title: string) {
   const t = title.toLowerCase();
-  if (/(ceremon|huwelijk|trouw|jawoord|kerk|kapel)/.test(t)) return ChapelIcon;
+  if (/(ceremon|huwelijk|trouw|jawoord|kerk|kapel)/.test(t)) return RingsIcon;
   if (/(borrel|toast|proost|receptie|drink|bubbel|cocktail|taart)/.test(t)) return GlassesIcon;
   if (/(diner|dinner|eten|lunch|brunch|maaltijd|buffet|ontbijt)/.test(t)) return PlateIcon;
   if (/(feest|party|dans|disco|dj|band|muziek)/.test(t)) return DiscoIcon;
@@ -448,7 +454,7 @@ export function NatureBlockSection({
             <TornEdge fill={col("background")} seed={index * 3 + 7} className="bottom-0" />
           </div>
           <p className={`mt-7 text-center ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </NSection>
       );
@@ -467,7 +473,7 @@ export function NatureBlockSection({
           {block.title && <SectionHead eyebrow="" title={block.title} />}
           {block.text && (
             <p className={`mt-7 text-center ${body}`} style={{ color: col("muted") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>
@@ -521,7 +527,7 @@ export function NatureBlockSection({
       return (
         <NSection type="location" bg="background" index={index} className="text-center">
           <div className="flex justify-center" style={{ color: col("accent") }}>
-            <ChapelIcon size={58} />
+            <LocationPinIcon size={58} />
           </div>
           <div className="mt-5">
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
@@ -542,7 +548,7 @@ export function NatureBlockSection({
         <NSection type="dresscode" bg="surfaceAlt" index={index} className="text-center">
           <SectionHead eyebrow={block.eyebrow} title={block.title} />
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-6 flex justify-center gap-3">
@@ -568,7 +574,7 @@ export function NatureBlockSection({
             <SectionHead eyebrow={block.eyebrow} title={block.title} />
           </div>
           <p className={`mx-auto mt-5 max-w-[17rem] ${body}`} style={{ color: col("muted") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           <div className="mt-6">
             <PillButton>{block.buttonLabel}</PillButton>

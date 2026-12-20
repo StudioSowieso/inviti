@@ -3,12 +3,29 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizeConfig } from "@/lib/invitation/defaults";
+import type { Block } from "@/lib/invitation/types";
+import type { RsvpQuestion } from "@/lib/rsvp-questions";
 import { isExtraKind, normalizeExtraBlocks, savedAnimation } from "@/lib/invitation/extras";
 import { validPalette } from "@/lib/invitation/palettes";
 import { getThemes } from "@/lib/invitation/themes";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { logError } from "@/lib/log-error";
 import { cleanupInvitationPhotos } from "@/lib/invitation/photo-cleanup";
+
+/**
+ * Het blok Cadeauwensen krijgt als knop de link naar de wensenlijst van deze gebruiker. Heeft die (nog) geen
+ * wensenlijst, dan blijft de knop leeg en toont het blok geen knop.
+ */
+async function withWishlistLink<T extends { blocks: Block[] }>(supabase: Awaited<ReturnType<typeof createClient>>, config: T): Promise<T> {
+  if (!config.blocks.some((b) => b.type === "text" && b.gift)) return config;
+  const { data } = await supabase.from("wishlists").select("token").maybeSingle();
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const origin = host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : "";
+  const url = data?.token && origin ? `${origin}/w/${data.token}` : "";
+  return { ...config, blocks: config.blocks.map((b) => (b.type === "text" && b.gift ? { ...b, buttonUrl: url } : b)) };
+}
 
 /** Slaat de allereerste uitnodiging op met wat er in de editor staat en opent daarna het gevraagde onderdeel. */
 export async function createInvitation(themeSlug: string, rawConfig: unknown, tab: string): Promise<{ ok: false; error: string }> {
@@ -55,9 +72,11 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
     return { ok: false, error: "Dit thema bestaat niet meer. Kies een ander thema." };
   }
 
-  const config = normalizeConfig(rawConfig);
+  const config = await withWishlistLink(supabase, normalizeConfig(rawConfig));
   const theme = themes.find((t) => t.slug === themeSlug)!;
   config.palette = validPalette(theme, config.palette);
+  // Zodra je een groepsuitnodiging zelf opslaat, geldt hij als aangepast.
+  config.customized = true;
   const { data, error } = await supabase
     .from("invitations")
     .update({ theme_slug: themeSlug, config })
@@ -71,7 +90,7 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
     return { ok: false, error: "Opslaan is niet gelukt. Probeer het opnieuw." };
   }
 
-  // Thema, kleuren, animatie, details en RSVP-vragen gelden voor alle uitnodigingen; alleen de blokken verschillen per groep.
+  // Thema, kleuren, animatie en details gelden voor alle uitnodigingen; de blokken en RSVP-vragen verschillen per groep.
   const { data: others } = await supabase.from("invitations").select("id, config").neq("id", id);
   for (const o of others ?? []) {
     const oc = normalizeConfig(o.config);
@@ -88,7 +107,6 @@ export async function saveInvitation(id: string, themeSlug: string, rawConfig: u
           city: config.city,
           animation: config.animation,
           palette: config.palette,
-          rsvpQuestions: config.rsvpQuestions,
         },
       })
       .eq("id", o.id as string);
@@ -148,7 +166,7 @@ export async function createVariant(rawName: string, fromId: string): Promise<Va
 
   const { data, error } = await supabase
     .from("invitations")
-    .insert({ owner_id: user.id, group_id: groupId, theme_slug: source.theme_slug, config: source.config })
+    .insert({ owner_id: user.id, group_id: groupId, theme_slug: source.theme_slug, config: { ...normalizeConfig(source.config), customized: false } })
     .select("id")
     .single();
   if (error || !data) {
@@ -157,6 +175,16 @@ export async function createVariant(rawName: string, fromId: string): Promise<Va
   }
   revalidateVariants();
   return { ok: true, id: data.id as string };
+}
+
+/** De blokken van een andere groepsuitnodiging, om over te nemen in de uitnodiging die je nu bewerkt. */
+export async function getVariantBlocks(id: string): Promise<{ ok: true; blocks: Block[]; rsvpQuestions: RsvpQuestion[] } | { ok: false; error: string }> {
+  const { supabase, user } = await currentUser();
+  if (!user) return { ok: false, error: "Je bent uitgelogd." };
+  const { data } = await supabase.from("invitations").select("config").eq("id", id).maybeSingle();
+  if (!data) return { ok: false, error: "Deze uitnodiging is niet gevonden." };
+  const config = normalizeConfig(data.config);
+  return { ok: true, blocks: config.blocks, rsvpQuestions: config.rsvpQuestions ?? [] };
 }
 
 /** Hernoemt de uitnodiging én de bijbehorende groep in de gastenlijst. */
@@ -234,7 +262,7 @@ export async function saveExtraInvitation(kind: string, rawBlocks: unknown, rawA
     .maybeSingle();
   if (!main) return { ok: false, error: "Maak eerst jullie trouwuitnodiging." };
 
-  const blocks = normalizeExtraBlocks(kind, rawBlocks, normalizeConfig(main.config));
+  const { blocks } = await withWishlistLink(supabase, { blocks: normalizeExtraBlocks(kind, rawBlocks, normalizeConfig(main.config)) });
   const animation = savedAnimation({ animation: rawAnimation }, "none");
   const { data, error } = await supabase
     .from("extra_invitations")

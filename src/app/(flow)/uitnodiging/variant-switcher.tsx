@@ -2,19 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { CopyIcon } from "@/components/icons";
 import { createVariant, deleteVariant, renameVariant } from "./actions";
 
-export type VariantItem = { id: string; name: string; guestCount: number };
+export type VariantItem = { id: string; name: string; guestCount: number; /** false = automatisch gemaakte kopie die nog nooit is aangepast. */ customized: boolean };
 
 /** Wisselen tussen de uitnodigingen per groep (Dag-gasten, Avond-gasten, ...). Groepen zijn die uit de gastenlijst. */
 export function VariantSwitcher({
   variants,
   activeId,
   onOpen,
+  onCopyFrom,
 }: {
   variants: VariantItem[];
   activeId: string;
   onOpen: (id: string) => void;
+  /** Opent het kiezen van een andere groep waarvan de hele uitnodiging wordt overgenomen. Ontbreekt = geen knop. */
+  onCopyFrom?: () => void;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<"idle" | "rename" | "new">("idle");
@@ -52,7 +56,21 @@ export function VariantSwitcher({
 
   return (
     <div className="rounded-2xl border border-line bg-cream/60 p-4">
-      <p className="eyebrow text-clay">Uitnodiging voor</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="eyebrow text-clay">Uitnodiging voor</p>
+        {onCopyFrom && (
+          <button
+            type="button"
+            onClick={onCopyFrom}
+            aria-label="Uitnodiging overnemen van een andere groep"
+            title="Overnemen van een andere groep"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink/80 transition hover:border-forest/40 hover:bg-sage/50"
+          >
+            <CopyIcon width={15} height={15} />
+            <span className="hidden sm:inline">Overnemen van groep</span>
+          </button>
+        )}
+      </div>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Uitnodiging voor groep">
         {variants.map((v) => (
           <button

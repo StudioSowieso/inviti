@@ -14,6 +14,8 @@ export type RsvpQuestion = {
   /** Alleen bij `choice`: de antwoorden waaruit de gast kiest. */
   options?: string[];
   required: boolean;
+  /** Toon deze vraag alleen als de gast bij vraag `id` (een keuzevraag of ja/nee-vraag) dit `answer` koos. */
+  showIf?: { id: string; answer: string };
 };
 
 export const DIETARY_ID = "dietary";
@@ -78,6 +80,12 @@ export const RSVP_PRESETS: RsvpPreset[] = [
     question: { type: "text", label: "Wat is je telefoonnummer?", required: false },
   },
   {
+    key: "email",
+    title: "Wat is je emailadres?",
+    hint: "Kort antwoord, voor updates of een bericht voor de dag zelf",
+    question: { type: "text", label: "Wat is je emailadres?", required: false },
+  },
+  {
     key: "custom",
     title: "Eigen vraag",
     hint: "Bedenk zelf de vraag en het soort antwoord",
@@ -109,6 +117,7 @@ export function normalizeRsvpQuestions(raw: unknown): RsvpQuestion[] {
   if (!Array.isArray(raw)) return DEFAULT_RSVP_QUESTIONS.map((q) => ({ ...q }));
   const seen = new Set<string>();
   const out: RsvpQuestion[] = [];
+  const conditions = new Map<string, { id: string; answer: string }>();
   for (const r of raw) {
     if (out.length >= MAX_RSVP_QUESTIONS) break;
     if (typeof r !== "object" || r === null) continue;
@@ -127,10 +136,41 @@ export function normalizeRsvpQuestions(raw: unknown): RsvpQuestion[] {
       if (options.length < 2) continue;
       question.options = options;
     }
+    const cond = typeof rec.showIf === "object" && rec.showIf !== null ? (rec.showIf as Record<string, unknown>) : null;
+    if (cond && typeof cond.id === "string" && typeof cond.answer === "string") conditions.set(id, { id: cond.id, answer: cond.answer });
     seen.add(id);
     out.push(question);
   }
+
+  // Een voorwaarde blijft alleen staan als de andere vraag bestaat, het antwoord daar echt een optie is en er geen lus ontstaat.
+  const byId = new Map(out.map((q) => [q.id, q]));
+  for (const q of out) {
+    const c = conditions.get(q.id);
+    if (!c) continue;
+    const src = byId.get(c.id);
+    const valid = !!src && src.id !== q.id && (src.type === "yesno" ? c.answer === "Ja" || c.answer === "Nee" : src.type === "choice" && !!src.options?.includes(c.answer));
+    if (!valid) continue;
+    q.showIf = c;
+    if (dependsOn(c.id, q.id, byId)) delete q.showIf;
+  }
   return out;
+}
+
+/** Hangt vraag `id` (direct of via andere vragen) af van een antwoord op vraag `target`? */
+export function dependsOn(id: string, target: string, byId: Map<string, RsvpQuestion>, depth = 0): boolean {
+  if (depth > MAX_RSVP_QUESTIONS) return true;
+  const next = byId.get(id)?.showIf?.id;
+  if (!next) return false;
+  return next === target || dependsOn(next, target, byId, depth + 1);
+}
+
+/** Krijgt de gast deze vraag te zien, gegeven wat die tot nu toe antwoordde? */
+export function isQuestionVisible(q: RsvpQuestion, all: RsvpQuestion[], answers: Record<string, string>, depth = 0): boolean {
+  if (!q.showIf) return true;
+  if (depth > MAX_RSVP_QUESTIONS) return false;
+  const src = all.find((x) => x.id === q.showIf!.id);
+  if (!src) return true;
+  return isQuestionVisible(src, all, answers, depth + 1) && (answers[src.id] ?? "") === q.showIf.answer;
 }
 
 /** De antwoorden die een gast gaf, per vraag-id. */

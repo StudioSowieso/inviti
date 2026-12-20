@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { HERO_PLACEHOLDER } from "@/lib/invitation/placeholders";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
@@ -150,7 +151,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
           </Marker>
           {block.photo && <WavyPhoto src={block.photo} mono={false} className="mx-auto mt-6 w-[78%]" />}
           <p className={`mt-6 ml-auto max-w-[19rem] text-right ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
         </Sec>
       );
@@ -168,7 +169,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
           {block.title && <Marker size="2.8rem">{block.title}</Marker>}
           {block.text && (
             <p className={`mx-auto mt-4 max-w-[19rem] ${body}`} style={{ color: col("text") }}>
-              {block.text}
+              {rich(block.text)}
             </p>
           )}
           <TextCta block={block}>{(cta) => <Button href={cta.href}>{cta.label}</Button>}</TextCta>
@@ -235,7 +236,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
           )}
           <Marker size="2.8rem">{block.title}</Marker>
           <p className={`mx-auto mt-4 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           {block.colors.length > 0 && (
             <div className="mt-6 flex justify-center gap-3">
@@ -257,7 +258,7 @@ export function CheersBlockSection({ block, config }: { block: Block; config: In
           )}
           <Marker size="3.2rem">{block.title}</Marker>
           <p className={`mx-auto mt-4 max-w-[17rem] ${body}`} style={{ color: col("text") }}>
-            {block.text}
+            {rich(block.text)}
           </p>
           <div className="mt-7">
             <Button>{block.buttonLabel}</Button>

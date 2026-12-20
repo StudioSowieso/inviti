@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, TextCta, LocationPhoto } from "./block-extras";
 import { StoryImg } from "./story-photo";
 import { useId, type CSSProperties, type ReactNode } from "react";
@@ -293,7 +294,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
             </Vertical>
           </div>
           <Script>{block.title}</Script>
-          <Muted className="mx-auto mt-5 max-w-[17rem] text-center">{block.text}</Muted>
+          <Muted className="mx-auto mt-5 max-w-[17rem] text-center">{rich(block.text)}</Muted>
         </Card>
       );
 
@@ -308,7 +309,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
       return (
         <Card type={blockKey(block)}>
           {block.title && <Script className="text-center">{block.title}</Script>}
-          {block.text && <Muted className="mx-auto mt-5 max-w-[17rem] text-center">{block.text}</Muted>}
+          {block.text && <Muted className="mx-auto mt-5 max-w-[17rem] text-center">{rich(block.text)}</Muted>}
           <TextCta block={block}>
             {(cta) => (
               <SquareButton href={cta.href}>
@@ -369,7 +370,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
       return (
         <Card type="dresscode" className="text-center">
           <Script>{block.title}</Script>
-          <Muted className="mx-auto mt-4 max-w-[16rem]">{block.text}</Muted>
+          <Muted className="mx-auto mt-4 max-w-[16rem]">{rich(block.text)}</Muted>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-2.5">
               {block.colors.map((c, i) => (
@@ -384,7 +385,7 @@ export function ModernBlockSection({ block, config }: { block: Block; config: In
       return (
         <Card type="rsvp" className="text-center">
           <Script>{block.title}</Script>
-          <Muted className="mx-auto mt-4 max-w-[16rem]">{block.text}</Muted>
+          <Muted className="mx-auto mt-4 max-w-[16rem]">{rich(block.text)}</Muted>
           <div className="mt-6">
             <SquareButton>{block.buttonLabel}</SquareButton>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { rich } from "./rich-text";
 import { BlockImage, LocationPhoto, TextCta } from "./block-extras";
 import type { CSSProperties, ReactNode } from "react";
 import { InvHeading, InvTitle } from "./inv-title";
@@ -149,7 +150,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
               </div>
             </WavyCard>
           )}
-          <p className={`mx-auto mt-9 max-w-[19rem] ${body}`}>{block.text}</p>
+          <p className={`mx-auto mt-9 max-w-[19rem] ${body}`}>{rich(block.text)}</p>
         </Sec>
       );
 
@@ -164,7 +165,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
       return (
         <Sec type={blockKey(block)} bg={col("surface")}>
           {block.title && <Title>{block.title}</Title>}
-          {block.text && <p className={`mx-auto mt-5 max-w-[19rem] ${body}`}>{block.text}</p>}
+          {block.text && <p className={`mx-auto mt-5 max-w-[19rem] ${body}`}>{rich(block.text)}</p>}
           <TextCta block={block}>{(cta) => <div className="mt-7"><Button href={cta.href}>{cta.label}</Button></div>}</TextCta>
         </Sec>
       );
@@ -220,7 +221,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
           <Daisy className="absolute right-4 bottom-5 w-12 -rotate-6" />
           <Eyebrow color={col("muted")}>{block.eyebrow}</Eyebrow>
           <Title size="2.5rem">{block.title}</Title>
-          <p className={`mx-auto mt-5 max-w-[17rem] ${body}`}>{block.text}</p>
+          <p className={`mx-auto mt-5 max-w-[17rem] ${body}`}>{rich(block.text)}</p>
           {block.colors.length > 0 && (
             <div className="mt-7 flex justify-center gap-3">
               {block.colors.map((c, i) => (
@@ -239,7 +240,7 @@ export function GroovyBlockSection({ block, config }: { block: Block; config: In
             <div className="min-w-0 pt-3">
               <Eyebrow color={col("accent")}>{block.eyebrow}</Eyebrow>
               <Title size="1.9rem">{block.title}</Title>
-              <p className={`mt-4 ${body}`}>{block.text}</p>
+              <p className={`mt-4 ${body}`}>{rich(block.text)}</p>
               <div className="mt-6">
                 <Button>{block.buttonLabel}</Button>
               </div>

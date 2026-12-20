@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PenIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon } from "@/components/icons";
+import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, DownloadIcon, PenIcon, PlusIcon, SlidersIcon, Sparkle, TrashIcon, UploadIcon, XIcon } from "@/components/icons";
 import { RSVP_LABEL, type RsvpStatus } from "@/lib/format";
 import type { RsvpQuestionType } from "@/lib/rsvp-questions";
 import { useRouter } from "next/navigation";
@@ -416,25 +416,50 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
   const [openId, setOpenId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [status, setStatus] = useState<RsvpStatus | "all">("all");
-  const [group, setGroup] = useState<string>("all");
+  const [groupSel, setGroupSel] = useState<string[]>([]); // leeg = alle groepen
   const [query, setQuery] = useState("");
   // Filters op dieetwensen en eigen vragen: "dietary" of een vraag-id → "all", ingevuld, niet ingevuld of een gekozen optie.
-  const [answerFilters, setAnswerFilters] = useState<Record<string, string>>({});
+  const [answerFilters, setAnswerFilters] = useState<Record<string, string[]>>({}); // per vraag; leeg = alles
   const [pending, startTransition] = useTransition();
   const columnCount = useColumnCount();
+  const router = useRouter();
+  // Een nieuwe groep aanmaken vanuit het filter.
+  const [addingGroup, setAddingGroup] = useState(false);
+  const [newGroupName, setNewGroupName] = useState("");
+  const [groupError, setGroupError] = useState<string | null>(null);
+  const [creating, startCreate] = useTransition();
 
+  // Alle groepen, ook nieuwe groepen zonder gasten.
   const groups = useMemo(
-    () => Array.from(new Set(guests.map((g) => g.group).filter((g): g is string => !!g))).sort(),
-    [guests],
+    () => Array.from(new Set([...allGroups.map((g) => g.name), ...guests.map((g) => g.group).filter((g): g is string => !!g)])).sort(),
+    [guests, allGroups],
   );
 
-  const filtered = guests.filter((g) => {
-    if (status !== "all" && g.status !== status) return false;
-    if (group !== "all" && g.group !== group) return false;
+  function submitNewGroup() {
+    const name = newGroupName.trim().replace(/\s+/g, " ").slice(0, 60);
+    if (!name) return setGroupError("Geef de groep een naam.");
+    startCreate(async () => {
+      const res = await createGroup(name);
+      if (!res.ok) return setGroupError(res.error);
+      setGroupError(null);
+      setAddingGroup(false);
+      setNewGroupName("");
+      setGroupSel((sel) => (sel.includes(name) ? sel : [...sel, name]));
+      router.refresh();
+    });
+  }
+
+  // Voldoet de gast aan de filters? Voor de RSVP-samenvatting bovenaan laten we het statusfilter buiten beschouwing,
+  // zodat je bij een gekozen groep of zoekopdracht altijd de verdeling ja / nog niet / nee ziet.
+  function matches(g: Guest, withStatus: boolean) {
+    if (withStatus && status !== "all" && g.status !== status) return false;
+    if (groupSel.length > 0 && !groupSel.includes(g.group ?? "")) return false;
     for (const [key, want] of Object.entries(answerFilters)) {
-      if (want === "all") continue;
+      if (want.length === 0) continue;
       const value = key === "dietary" ? (g.dietary ?? "") : (g.answers[key]?.a ?? "");
-      if (want === FILLED ? !value.trim() : want === EMPTY ? !!value.trim() : value !== want) return false;
+      // Meerdere gekozen antwoorden gelden als "of"; verschillende vragen samen als "en".
+      const ok = want.some((w) => (w === FILLED ? !!value.trim() : w === EMPTY ? !value.trim() : value === w));
+      if (!ok) return false;
     }
     if (query) {
       const q = query.toLowerCase();
@@ -442,10 +467,21 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
       if (!hay.includes(q)) return false;
     }
     return true;
-  });
+  }
+
+  const filtered = guests.filter((g) => matches(g, true));
+
+  const scoped = guests.filter((g) => matches(g, false));
+  const summary = {
+    attending: scoped.filter((g) => g.status === "attending").length,
+    pending: scoped.filter((g) => g.status === "pending").length,
+    declined: scoped.filter((g) => g.status === "declined").length,
+    // Introducées die volgens het RSVP-formulier meekomen met een gast die komt.
+    extra: scoped.filter((g) => g.status === "attending" && g.plusOne && g.plusOneComing === true).length,
+  };
 
   const activeFilters =
-    (status !== "all" ? 1 : 0) + (group !== "all" ? 1 : 0) + Object.values(answerFilters).filter((v) => v !== "all").length;
+    (status !== "all" ? 1 : 0) + (groupSel.length > 0 ? 1 : 0) + Object.values(answerFilters).filter((v) => v.length > 0).length;
   const filterColumns: AnswerColumn[] = [{ id: "dietary", label: "Dieetwensen", type: "longtext", options: [] }, ...columns];
 
   function renderGuest(g: Guest) {
@@ -555,6 +591,42 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
         </span>
       </div>
 
+      <div role="group" className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3" aria-label="RSVP-status van de getoonde gasten">
+        {(
+          [
+            { s: "attending", label: "Komen", value: summary.attending, icon: CheckIcon, dot: "bg-forest text-paper" },
+            { s: "pending", label: "Nog niet", value: summary.pending, icon: ClockIcon, dot: "bg-clay text-paper" },
+            { s: "declined", label: "Komen niet", value: summary.declined, icon: XIcon, dot: "bg-ink/45 text-paper" },
+          ] as const
+        ).map(({ s, label, value, icon: Icon, dot }) => {
+          const active = status === s;
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatus(active ? "all" : s)}
+              aria-pressed={active}
+              className={`rounded-2xl border bg-paper px-3 py-3 text-left shadow-[0_8px_20px_-16px_rgb(90_65_54/0.5)] transition sm:px-4 ${
+                active ? "border-forest ring-2 ring-forest/25" : "border-line hover:border-forest/40"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span className={`grid size-6 shrink-0 place-items-center rounded-full ${dot}`}>
+                  <Icon width={13} height={13} />
+                </span>
+                <span className="truncate text-sm font-medium">{label}</span>
+              </span>
+              <span className="mt-2 block font-serif text-3xl leading-none">{value}</span>
+              {s === "attending" && summary.extra > 0 && (
+                <span className="mt-1.5 block text-xs text-muted">
+                  + {summary.extra} introducée{summary.extra === 1 ? "" : "s"}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="mt-3 flex flex-wrap justify-start gap-2 sm:justify-end">
         <button
           type="button"
@@ -618,19 +690,34 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
                 : col.type === "choice"
                   ? col.options.map((o) => ({ v: o, l: o }))
                   : [];
-            const choices = [{ v: "all", l: "Alle" }, ...options, { v: FILLED, l: "Ingevuld" }, { v: EMPTY, l: "Niet ingevuld" }];
-            const current = answerFilters[col.id] ?? "all";
+            const choices = [...options, { v: FILLED, l: "Ingevuld" }, { v: EMPTY, l: "Niet ingevuld" }];
+            const current = answerFilters[col.id] ?? [];
             return (
               <div key={col.id}>
                 <p className="eyebrow mb-2 text-muted">{col.label}</p>
                 <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAnswerFilters((f) => ({ ...f, [col.id]: [] }))}
+                    className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                      current.length === 0 ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                    }`}
+                  >
+                    Alle
+                  </button>
                   {choices.map((o) => (
                     <button
                       key={o.v}
                       type="button"
-                      onClick={() => setAnswerFilters((f) => ({ ...f, [col.id]: o.v }))}
+                      aria-pressed={current.includes(o.v)}
+                      onClick={() =>
+                        setAnswerFilters((f) => {
+                          const cur = f[col.id] ?? [];
+                          return { ...f, [col.id]: cur.includes(o.v) ? cur.filter((x) => x !== o.v) : [...cur, o.v] };
+                        })
+                      }
                       className={`rounded-full px-3.5 py-1.5 text-sm transition ${
-                        current === o.v ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                        current.includes(o.v) ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
                       }`}
                     >
                       {o.l}
@@ -640,23 +727,83 @@ export function GuestList({ guests, groups: allGroups, columns }: { guests: Gues
               </div>
             );
           })}
-          {groups.length > 0 && (
+          {(
             <div>
-              <p className="eyebrow mb-2 text-muted">Groep</p>
+              <p className="eyebrow mb-2 text-muted">Groep (kies er één of meer)</p>
               <div className="flex flex-wrap gap-2">
-                {["all", ...groups].map((gr) => (
+                <button
+                  type="button"
+                  onClick={() => setGroupSel([])}
+                  className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                    groupSel.length === 0 ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                  }`}
+                >
+                  Alle groepen
+                </button>
+                {groups.map((gr) => (
                   <button
                     key={gr}
                     type="button"
-                    onClick={() => setGroup(gr)}
+                    aria-pressed={groupSel.includes(gr)}
+                    onClick={() => setGroupSel((sel) => (sel.includes(gr) ? sel.filter((x) => x !== gr) : [...sel, gr]))}
                     className={`rounded-full px-3.5 py-1.5 text-sm transition ${
-                      group === gr ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
+                      groupSel.includes(gr) ? "bg-forest text-paper" : "bg-cream text-ink hover:bg-sage/60"
                     }`}
                   >
-                    {gr === "all" ? "Alle groepen" : gr}
+                    {gr}
                   </button>
                 ))}
+                {addingGroup ? (
+                  <form
+                    className="flex items-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      submitNewGroup();
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      value={newGroupName}
+                      onChange={(e) => setNewGroupName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          setAddingGroup(false);
+                          setGroupError(null);
+                        }
+                      }}
+                      maxLength={60}
+                      placeholder="Naam van de groep"
+                      aria-label="Naam van de nieuwe groep"
+                      className="field w-44! rounded-full! px-4! py-1.5! text-sm!"
+                    />
+                    <button type="submit" disabled={creating} className="rounded-full bg-forest px-3.5 py-1.5 text-sm text-paper disabled:opacity-60">
+                      {creating ? "Aanmaken…" : "Toevoegen"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddingGroup(false);
+                        setGroupError(null);
+                        setNewGroupName("");
+                      }}
+                      className="rounded-full px-2.5 py-1.5 text-sm text-muted hover:bg-cream"
+                    >
+                      Annuleren
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label="Nieuwe groep aanmaken"
+                    title="Nieuwe groep aanmaken"
+                    onClick={() => setAddingGroup(true)}
+                    className="grid size-8 place-items-center rounded-full border border-dashed border-forest/40 text-forest transition hover:bg-sage/60"
+                  >
+                    <PlusIcon width={15} height={15} />
+                  </button>
+                )}
               </div>
+              {groupError && <p role="alert" className="mt-2 text-sm text-clay">{groupError}</p>}
             </div>
           )}
         </div>
