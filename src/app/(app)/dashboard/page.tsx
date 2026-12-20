@@ -23,11 +23,12 @@ import { getThemes, pickTheme } from "@/lib/invitation/themes";
 import { InvitationPreview, type PreviewVariant } from "./invitation-preview";
 import { DashCard } from "./dash-card";
 import { DeleteInvitation } from "./delete-invitation";
+import { GroupFilter } from "./group-filter";
 import { TodoItem } from "./todo-item";
 
 export const metadata: Metadata = { title: "Dashboard — Proost Mee" };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ betaald?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ betaald?: string; groep?: string }> }) {
   const [supabase, user, hasPaid, sp] = await Promise.all([createClient(), getUser(), getHasPaid(), searchParams]);
 
   await syncSystemTodos(supabase, user!.id);
@@ -36,7 +37,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase.from("profiles").select("full_name, partner_name").eq("id", user!.id).maybeSingle(),
     supabase
       .from("guests")
-      .select("id, first_name, last_name, plus_one_name, dietary, rsvp_status, rsvp_response, rsvp_responded_at, rsvp_plus_one"),
+      .select("id, group_id, first_name, last_name, plus_one_name, dietary, rsvp_status, rsvp_response, rsvp_responded_at, rsvp_plus_one"),
     supabase
       .from("todos")
       .select("id, title, due_date, done")
@@ -58,12 +59,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const name = profile?.full_name ?? user?.user_metadata?.full_name ?? "";
   const list = guests ?? [];
-  const total = list.length;
-  const yes = list.filter((g) => g.rsvp_status === "attending").length;
-  const no = list.filter((g) => g.rsvp_status === "declined").length;
+  // Verwachte personen over alle gasten, voor de regel bij "Laatste reacties".
+  const allYes = list.filter((g) => g.rsvp_status === "attending").length;
+  const allExtra = list.filter((g) => g.rsvp_status === "attending" && g.rsvp_plus_one && g.plus_one_name).length;
+
+  // Het RSVP-overzicht kan worden beperkt tot één groep (of tot gasten zonder groep).
+  const groupList = groups ?? [];
+  const filter = sp.groep === "geen" || groupList.some((g) => g.id === sp.groep) ? (sp.groep as string) : "";
+  const scoped = filter === "" ? list : list.filter((g) => (filter === "geen" ? !g.group_id : g.group_id === filter));
+  const total = scoped.length;
+  const yes = scoped.filter((g) => g.rsvp_status === "attending").length;
+  const no = scoped.filter((g) => g.rsvp_status === "declined").length;
   const pending = total - yes - no;
   // Introducées die zich via het formulier hebben aangemeld, bij gasten die komen.
-  const extra = list.filter((g) => g.rsvp_status === "attending" && g.rsvp_plus_one && g.plus_one_name).length;
+  const extra = scoped.filter((g) => g.rsvp_status === "attending" && g.rsvp_plus_one && g.plus_one_name).length;
   const replies = list
     .filter((g) => g.rsvp_response && g.rsvp_responded_at)
     .sort((a, b) => Date.parse(b.rsvp_responded_at as string) - Date.parse(a.rsvp_responded_at as string))
@@ -134,13 +143,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8 2xl:gap-12">
             {/* RSVP-overzicht */}
             <section className="relative order-1 overflow-hidden rounded-[1.5rem] bg-sage p-5 text-ink shadow-[0_18px_40px_-26px_rgb(90_65_54/0.45)] sm:p-6 xl:p-8">
-              <h2 className="relative mb-5 font-serif text-2xl font-medium sm:mb-6">RSVP-overzicht</h2>
+              <div className="relative mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mb-6">
+                <h2 className="font-serif text-2xl font-medium">RSVP-overzicht</h2>
+                {groupList.length > 0 && <GroupFilter groups={groupList as { id: string; name: string }[]} value={filter} />}
+              </div>
               <div className="relative grid gap-5 sm:grid-cols-[minmax(0,17rem)_1fr] sm:gap-8">
                 {/* Ringen zoals in het ontwerp: brede bogen die links en rechts buiten beeld lopen.
                     Bovenste ring Ja, middelste Nog niet, onderste Nee; elk toont zijn aandeel van alle gasten. */}
                 <div className="relative flex min-h-[15rem] flex-col justify-center overflow-hidden rounded-[1.25rem] bg-paper py-6 text-center shadow-[0_10px_30px_-20px_rgb(90_65_54/0.5)]">
                   <p className="font-serif text-[2.6rem] leading-none">{total}</p>
-                  <p className="mt-1.5 px-4 text-xs text-muted">Totaal uitgenodigde gasten</p>
+                  <p className="mt-1.5 px-4 text-xs text-muted">
+                    {filter === "" ? "Totaal uitgenodigde gasten" : filter === "geen" ? "Gasten zonder groep" : `Gasten in ${groupList.find((g) => g.id === filter)?.name}`}
+                  </p>
                   <svg viewBox="0 0 240 118" role="img" aria-label={`${yes + extra} ja, ${pending} nog niet, ${no} nee, van ${total} gasten`} className="mt-3 block w-full">
                     {stats.map(({ label, value, ringValue, ring }, i) => {
                       const R = 260 - i * 24;
@@ -272,10 +286,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </Link>
               }
             >
-              {yes > 0 && (
+              {allYes > 0 && (
                 <p className="text-sm text-muted">
-                  Verwacht: {yes + extra} {yes + extra === 1 ? "persoon" : "personen"}
-                  {extra > 0 ? ` (waarvan ${extra} introducée${extra === 1 ? "" : "s"})` : ""}
+                  Verwacht: {allYes + allExtra} {allYes + allExtra === 1 ? "persoon" : "personen"}
+                  {allExtra > 0 ? ` (waarvan ${allExtra} introducée${allExtra === 1 ? "" : "s"})` : ""}
                 </p>
               )}
               {replies.length === 0 ? (
